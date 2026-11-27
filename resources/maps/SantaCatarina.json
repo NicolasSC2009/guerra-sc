@@ -1,0 +1,2986 @@
+{
+ "name": "SantaCatarina",
+ "width": 2000,
+ "height": 1362,
+ "nations": [
+  {
+   "coordinates": [
+    1744,
+    156
+   ],
+   "name": "República de Joinville",
+   "strength": 3,
+   "flag": ""
+  },
+  {
+   "coordinates": [
+    1845,
+    661
+   ],
+   "name": "República de Florianópolis",
+   "strength": 3,
+   "flag": ""
+  },
+  {
+   "coordinates": [
+    1664,
+    397
+   ],
+   "name": "República de Blumenau",
+   "strength": 3,
+   "flag": ""
+  },
+  {
+   "coordinates": [
+    1807,
+    392
+   ],
+   "name": "República de Itajaí",
+   "strength": 3,
+   "flag": ""
+  },
+  {
+   "coordinates": [
+    443,
+    469
+   ],
+   "name": "República de Chapecó",
+   "strength": 3,
+   "flag": ""
+  },
+  {
+   "coordinates": [
+    1562,
+    1081
+   ],
+   "name": "República de Criciúma",
+   "strength": 2,
+   "flag": ""
+  },
+  {
+   "coordinates": [
+    1661,
+    227
+   ],
+   "name": "República de Jaraguá do Sul",
+   "strength": 2,
+   "flag": ""
+  },
+  {
+   "coordinates": [
+    1232,
+    746
+   ],
+   "name": "República de Lages",
+   "strength": 2,
+   "flag": ""
+  },
+  {
+   "coordinates": [
+    1717,
+    465
+   ],
+   "name": "República de Brusque",
+   "strength": 2,
+   "flag": ""
+  },
+  {
+   "coordinates": [
+    1687,
+    1006
+   ],
+   "name": "República de Tubarão",
+   "strength": 2,
+   "flag": ""
+  },
+  {
+   "coordinates": [
+    1558,
+    136
+   ],
+   "name": "República de São Bento do Sul",
+   "strength": 1,
+   "flag": ""
+  },
+  {
+   "coordinates": [
+    647,
+    518
+   ],
+   "name": "República de Concórdia",
+   "strength": 1,
+   "flag": ""
+  },
+  {
+   "coordinates": [
+    1821,
+    466
+   ],
+   "name": "República de Itapema",
+   "strength": 1,
+   "flag": ""
+  },
+  {
+   "coordinates": [
+    996,
+    341
+   ],
+   "name": "República de Caçador",
+   "strength": 1,
+   "flag": ""
+  },
+  {
+   "coordinates": [
+    1468,
+    512
+   ],
+   "name": "República de Rio do Sul",
+   "strength": 1,
+   "flag": ""
+  },
+  {
+   "coordinates": [
+    1523,
+    1182
+   ],
+   "name": "República de Araranguá",
+   "strength": 1,
+   "flag": ""
+  },
+  {
+   "coordinates": [
+    1609,
+    388
+   ],
+   "name": "República de Indaial",
+   "strength": 1,
+   "flag": ""
+  },
+  {
+   "coordinates": [
+    948,
+    429
+   ],
+   "name": "República de Videira",
+   "strength": 1,
+   "flag": ""
+  },
+  {
+   "coordinates": [
+    1412,
+    87
+   ],
+   "name": "República de Mafra",
+   "strength": 1,
+   "flag": ""
+  },
+  {
+   "coordinates": [
+    1210,
+    108
+   ],
+   "name": "República de Canoinhas",
+   "strength": 1,
+   "flag": ""
+  },
+  {
+   "coordinates": [
+    1814,
+    134
+   ],
+   "name": "República de São Francisco do Sul",
+   "strength": 1,
+   "flag": ""
+  },
+  {
+   "coordinates": [
+    1805,
+    911
+   ],
+   "name": "República de Imbituba",
+   "strength": 1,
+   "flag": ""
+  },
+  {
+   "coordinates": [
+    516,
+    380
+   ],
+   "name": "República de Xanxerê",
+   "strength": 1,
+   "flag": ""
+  },
+  {
+   "coordinates": [
+    1815,
+    521
+   ],
+   "name": "República de Tijucas",
+   "strength": 1,
+   "flag": ""
+  },
+  {
+   "coordinates": [
+    1798,
+    285
+   ],
+   "name": "República de Barra Velha",
+   "strength": 1,
+   "flag": ""
+  },
+  {
+   "coordinates": [
+    132,
+    322
+   ],
+   "name": "República de São Miguel do Oeste",
+   "strength": 1,
+   "flag": ""
+  },
+  {
+   "coordinates": [
+    1765,
+    1006
+   ],
+   "name": "República de Laguna",
+   "strength": 1,
+   "flag": ""
+  },
+  {
+   "coordinates": [
+    1144,
+    539
+   ],
+   "name": "República de Curitibanos",
+   "strength": 1,
+   "flag": ""
+  },
+  {
+   "coordinates": [
+    922,
+    585
+   ],
+   "name": "República de Campos Novos",
+   "strength": 1,
+   "flag": ""
+  },
+  {
+   "coordinates": [
+    1629,
+    328
+   ],
+   "name": "República de Pomerode",
+   "strength": 1,
+   "flag": ""
+  },
+  {
+   "coordinates": [
+    1633,
+    924
+   ],
+   "name": "República de Braço do Norte",
+   "strength": 1,
+   "flag": ""
+  },
+  {
+   "coordinates": [
+    1028,
+    437
+   ],
+   "name": "República de Fraiburgo",
+   "strength": 1,
+   "flag": ""
+  },
+  {
+   "coordinates": [
+    971,
+    130
+   ],
+   "name": "República de Porto União",
+   "strength": 1,
+   "flag": ""
+  },
+  {
+   "coordinates": [
+    1743,
+    536
+   ],
+   "name": "República de São João Batista",
+   "strength": 1,
+   "flag": ""
+  },
+  {
+   "coordinates": [
+    471,
+    413
+   ],
+   "name": "República de Xaxim",
+   "strength": 1,
+   "flag": ""
+  },
+  {
+   "coordinates": [
+    1825,
+    70
+   ],
+   "name": "República de Itapoá",
+   "strength": 1,
+   "flag": ""
+  },
+  {
+   "coordinates": [
+    824,
+    496
+   ],
+   "name": "República de Joaçaba",
+   "strength": 1,
+   "flag": ""
+  },
+  {
+   "coordinates": [
+    1471,
+    1251
+   ],
+   "name": "República de Sombrio",
+   "strength": 1,
+   "flag": ""
+  },
+  {
+   "coordinates": [
+    1823,
+    827
+   ],
+   "name": "República de Garopaba",
+   "strength": 1,
+   "flag": ""
+  },
+  {
+   "coordinates": [
+    250,
+    335
+   ],
+   "name": "República de Maravilha",
+   "strength": 1,
+   "flag": ""
+  }
+ ],
+ "botNames": [
+  "Tribo de Abdon Batista",
+  "Tribo de Abelardo Luz",
+  "Tribo de Agrolândia",
+  "Tribo de Agronômica",
+  "Tribo de Alfredo Wagner",
+  "Tribo de Alto Bela Vista",
+  "Tribo de Anchieta",
+  "Tribo de Angelina",
+  "Tribo de Anita Garibaldi",
+  "Tribo de Anitápolis",
+  "Tribo de Antônio Carlos",
+  "Tribo de Apiúna",
+  "Tribo de Arabutã",
+  "Tribo de Araquari",
+  "Tribo de Armazém",
+  "Tribo de Arroio Trinta",
+  "Tribo de Arvoredo",
+  "Tribo de Ascurra",
+  "Tribo de Atalanta",
+  "Tribo de Aurora",
+  "Tribo de Balneário Arroio do Silva",
+  "Tribo de Balneário Barra do Sul",
+  "Tribo de Balneário Camboriú",
+  "Tribo de Balneário Gaivota",
+  "Tribo de Balneário Piçarras",
+  "Tribo de Balneário Rincão",
+  "Tribo de Bandeirante",
+  "Tribo de Barra Bonita",
+  "Tribo de Bela Vista do Toldo",
+  "Tribo de Belmonte",
+  "Tribo de Benedito Novo",
+  "Tribo de Biguaçu",
+  "Tribo de Bocaina do Sul",
+  "Tribo de Bom Jardim da Serra",
+  "Tribo de Bom Jesus",
+  "Tribo de Bom Jesus do Oeste",
+  "Tribo de Bom Retiro",
+  "Tribo de Bombinhas",
+  "Tribo de Botuverá",
+  "Tribo de Braço do Trombudo",
+  "Tribo de Brunópolis",
+  "Tribo de Caibi",
+  "Tribo de Calmon",
+  "Tribo de Camboriú",
+  "Tribo de Campo Alegre",
+  "Tribo de Campo Belo do Sul",
+  "Tribo de Campo Erê",
+  "Tribo de Canelinha",
+  "Tribo de Capinzal",
+  "Tribo de Capivari de Baixo",
+  "Tribo de Capão Alto",
+  "Tribo de Catanduvas",
+  "Tribo de Caxambu do Sul",
+  "Tribo de Celso Ramos",
+  "Tribo de Cerro Negro",
+  "Tribo de Chapadão do Lageado",
+  "Tribo de Cocal do Sul",
+  "Tribo de Cordilheira Alta",
+  "Tribo de Coronel Freitas",
+  "Tribo de Coronel Martins",
+  "Tribo de Correia Pinto",
+  "Tribo de Corupá",
+  "Tribo de Cunha Porã",
+  "Tribo de Cunhataí",
+  "Tribo de Descanso",
+  "Tribo de Dionísio Cerqueira",
+  "Tribo de Dona Emma",
+  "Tribo de Doutor Pedrinho",
+  "Tribo de Entre Rios",
+  "Tribo de Ermo",
+  "Tribo de Erval Velho",
+  "Tribo de Faxinal dos Guedes",
+  "Tribo de Flor do Sertão",
+  "Tribo de Formosa do Sul",
+  "Tribo de Forquilhinha",
+  "Tribo de Frei Rogério",
+  "Tribo de Galvão",
+  "Tribo de Garuva",
+  "Tribo de Gaspar",
+  "Tribo de Governador Celso Ramos",
+  "Tribo de Gravatal",
+  "Tribo de Grão-Pará",
+  "Tribo de Guabiruba",
+  "Tribo de Guaraciaba",
+  "Tribo de Guaramirim",
+  "Tribo de Guarujá do Sul",
+  "Tribo de Guatambú",
+  "Tribo de Herval d'Oeste",
+  "Tribo de Ibiam",
+  "Tribo de Ibicaré",
+  "Tribo de Ibirama",
+  "Tribo de Ilhota",
+  "Tribo de Imaruí",
+  "Tribo de Imbuia",
+  "Tribo de Iomerê",
+  "Tribo de Ipira",
+  "Tribo de Iporã do Oeste",
+  "Tribo de Ipuaçu",
+  "Tribo de Ipumirim",
+  "Tribo de Iraceminha",
+  "Tribo de Irani",
+  "Tribo de Irati",
+  "Tribo de Irineópolis",
+  "Tribo de Itaiópolis",
+  "Tribo de Itapiranga",
+  "Tribo de Ituporanga",
+  "Tribo de Itá",
+  "Tribo de Içara",
+  "Tribo de Jaborá",
+  "Tribo de Jacinto Machado",
+  "Tribo de Jaguaruna",
+  "Tribo de Jardinópolis",
+  "Tribo de José Boiteux",
+  "Tribo de Jupiá",
+  "Tribo de Lacerdópolis",
+  "Tribo de Lajeado Grande",
+  "Tribo de Laurentino",
+  "Tribo de Lauro Müller",
+  "Tribo de Lebon Régis",
+  "Tribo de Leoberto Leal",
+  "Tribo de Lindóia do Sul",
+  "Tribo de Lontras",
+  "Tribo de Luiz Alves",
+  "Tribo de Luzerna",
+  "Tribo de Macieira",
+  "Tribo de Major Gercino",
+  "Tribo de Major Vieira",
+  "Tribo de Maracajá",
+  "Tribo de Marema",
+  "Tribo de Massaranduba",
+  "Tribo de Matos Costa",
+  "Tribo de Meleiro",
+  "Tribo de Mirim Doce",
+  "Tribo de Modelo",
+  "Tribo de Mondaí",
+  "Tribo de Monte Carlo",
+  "Tribo de Monte Castelo",
+  "Tribo de Morro Grande",
+  "Tribo de Morro da Fumaça",
+  "Tribo de Navegantes",
+  "Tribo de Nova Erechim",
+  "Tribo de Nova Itaberaba",
+  "Tribo de Nova Trento",
+  "Tribo de Nova Veneza",
+  "Tribo de Novo Horizonte",
+  "Tribo de Orleans",
+  "Tribo de Otacílio Costa",
+  "Tribo de Ouro",
+  "Tribo de Ouro Verde",
+  "Tribo de Paial",
+  "Tribo de Painel",
+  "Tribo de Palhoça",
+  "Tribo de Palma Sola",
+  "Tribo de Palmeira",
+  "Tribo de Palmitos",
+  "Tribo de Papanduva",
+  "Tribo de Paraíso",
+  "Tribo de Passo de Torres",
+  "Tribo de Passos Maia",
+  "Tribo de Paulo Lopes",
+  "Tribo de Pedras Grandes",
+  "Tribo de Penha",
+  "Tribo de Peritiba",
+  "Tribo de Pescaria Brava",
+  "Tribo de Petrolândia",
+  "Tribo de Pinhalzinho",
+  "Tribo de Pinheiro Preto",
+  "Tribo de Piratuba",
+  "Tribo de Planalto Alegre",
+  "Tribo de Ponte Alta",
+  "Tribo de Ponte Alta do Norte",
+  "Tribo de Ponte Serrada",
+  "Tribo de Porto Belo",
+  "Tribo de Pouso Redondo",
+  "Tribo de Praia Grande",
+  "Tribo de Presidente Castello Branco",
+  "Tribo de Presidente Getúlio",
+  "Tribo de Presidente Nereu",
+  "Tribo de Princesa",
+  "Tribo de Quilombo",
+  "Tribo de Rancho Queimado",
+  "Tribo de Rio Fortuna",
+  "Tribo de Rio Negrinho",
+  "Tribo de Rio Rufino",
+  "Tribo de Rio das Antas",
+  "Tribo de Rio do Campo",
+  "Tribo de Rio do Oeste",
+  "Tribo de Rio dos Cedros",
+  "Tribo de Riqueza",
+  "Tribo de Rodeio",
+  "Tribo de Romelândia",
+  "Tribo de Salete",
+  "Tribo de Saltinho",
+  "Tribo de Salto Veloso",
+  "Tribo de Sangão",
+  "Tribo de Santa Cecília",
+  "Tribo de Santa Helena",
+  "Tribo de Santa Rosa de Lima",
+  "Tribo de Santa Rosa do Sul",
+  "Tribo de Santa Terezinha",
+  "Tribo de Santa Terezinha do Progresso",
+  "Tribo de Santiago do Sul",
+  "Tribo de Santo Amaro da Imperatriz",
+  "Tribo de Saudades",
+  "Tribo de Schroeder",
+  "Tribo de Seara",
+  "Tribo de Serra Alta",
+  "Tribo de Siderópolis",
+  "Tribo de Sul Brasil",
+  "Tribo de São Bernardino",
+  "Tribo de São Bonifácio",
+  "Tribo de São Carlos",
+  "Tribo de São Cristóvão do Sul",
+  "Tribo de São Domingos",
+  "Tribo de São Joaquim",
+  "Tribo de São José",
+  "Tribo de São José do Cedro",
+  "Tribo de São José do Cerrito",
+  "Tribo de São João do Itaperiú",
+  "Tribo de São João do Oeste",
+  "Tribo de São João do Sul",
+  "Tribo de São Lourenço do Oeste",
+  "Tribo de São Ludgero",
+  "Tribo de São Martinho",
+  "Tribo de São Miguel da Boa Vista",
+  "Tribo de São Pedro de Alcântara",
+  "Tribo de Taió",
+  "Tribo de Tangará",
+  "Tribo de Tigrinhos",
+  "Tribo de Timbé do Sul",
+  "Tribo de Timbó",
+  "Tribo de Timbó Grande",
+  "Tribo de Treviso",
+  "Tribo de Treze Tílias",
+  "Tribo de Treze de Maio",
+  "Tribo de Trombudo Central",
+  "Tribo de Três Barras",
+  "Tribo de Tunápolis",
+  "Tribo de Turvo",
+  "Tribo de União do Oeste",
+  "Tribo de Urubici",
+  "Tribo de Urupema",
+  "Tribo de Urussanga",
+  "Tribo de Vargem",
+  "Tribo de Vargem Bonita",
+  "Tribo de Vargeão",
+  "Tribo de Vidal Ramos",
+  "Tribo de Vitor Meireles",
+  "Tribo de Witmarsum",
+  "Tribo de Xavantina",
+  "Tribo de Zortéa",
+  "Tribo de Água Doce",
+  "Tribo de Águas Frias",
+  "Tribo de Águas Mornas",
+  "Tribo de Águas de Chapecó"
+ ],
+ "places": [
+  {
+   "name": "Abdon Batista",
+   "coordinates": [
+    992,
+    666
+   ],
+   "population": 2598
+  },
+  {
+   "name": "Abelardo Luz",
+   "coordinates": [
+    542,
+    259
+   ],
+   "population": 17392
+  },
+  {
+   "name": "Agrolândia",
+   "coordinates": [
+    1404,
+    588
+   ],
+   "population": 10990
+  },
+  {
+   "name": "Agronômica",
+   "coordinates": [
+    1442,
+    533
+   ],
+   "population": 6055
+  },
+  {
+   "name": "Água Doce",
+   "coordinates": [
+    811,
+    427
+   ],
+   "population": 6508
+  },
+  {
+   "name": "Águas de Chapecó",
+   "coordinates": [
+    315,
+    457
+   ],
+   "population": 6036
+  },
+  {
+   "name": "Águas Frias",
+   "coordinates": [
+    359,
+    382
+   ],
+   "population": 2839
+  },
+  {
+   "name": "Águas Mornas",
+   "coordinates": [
+    1753,
+    701
+   ],
+   "population": 6743
+  },
+  {
+   "name": "Alfredo Wagner",
+   "coordinates": [
+    1574,
+    701
+   ],
+   "population": 10481
+  },
+  {
+   "name": "Alto Bela Vista",
+   "coordinates": [
+    687,
+    596
+   ],
+   "population": 1856
+  },
+  {
+   "name": "Anchieta",
+   "coordinates": [
+    196,
+    247
+   ],
+   "population": 5943
+  },
+  {
+   "name": "Angelina",
+   "coordinates": [
+    1696,
+    656
+   ],
+   "population": 5358
+  },
+  {
+   "name": "Anita Garibaldi",
+   "coordinates": [
+    955,
+    696
+   ],
+   "population": 8285
+  },
+  {
+   "name": "Anitápolis",
+   "coordinates": [
+    1645,
+    780
+   ],
+   "population": 3593
+  },
+  {
+   "name": "Antônio Carlos",
+   "coordinates": [
+    1770,
+    630
+   ],
+   "population": 11224
+  },
+  {
+   "name": "Apiúna",
+   "coordinates": [
+    1557,
+    441
+   ],
+   "population": 9811
+  },
+  {
+   "name": "Arabutã",
+   "coordinates": [
+    606,
+    490
+   ],
+   "population": 4378
+  },
+  {
+   "name": "Araquari",
+   "coordinates": [
+    1785,
+    183
+   ],
+   "population": 45283
+  },
+  {
+   "name": "Araranguá",
+   "coordinates": [
+    1523,
+    1182
+   ],
+   "population": 71922
+  },
+  {
+   "name": "Armazém",
+   "coordinates": [
+    1684,
+    920
+   ],
+   "population": 8834
+  },
+  {
+   "name": "Arroio Trinta",
+   "coordinates": [
+    884,
+    401
+   ],
+   "population": 3556
+  },
+  {
+   "name": "Arvoredo",
+   "coordinates": [
+    498,
+    456
+   ],
+   "population": 2510
+  },
+  {
+   "name": "Ascurra",
+   "coordinates": [
+    1559,
+    410
+   ],
+   "population": 8319
+  },
+  {
+   "name": "Atalanta",
+   "coordinates": [
+    1420,
+    592
+   ],
+   "population": 3227
+  },
+  {
+   "name": "Aurora",
+   "coordinates": [
+    1468,
+    553
+   ],
+   "population": 6780
+  },
+  {
+   "name": "Balneário Arroio do Silva",
+   "coordinates": [
+    1546,
+    1202
+   ],
+   "population": 15820
+  },
+  {
+   "name": "Balneário Camboriú",
+   "coordinates": [
+    1816,
+    425
+   ],
+   "population": 139155
+  },
+  {
+   "name": "Balneário Barra do Sul",
+   "coordinates": [
+    1825,
+    218
+   ],
+   "population": 14912
+  },
+  {
+   "name": "Balneário Gaivota",
+   "coordinates": [
+    1490,
+    1268
+   ],
+   "population": 15669
+  },
+  {
+   "name": "Bandeirante",
+   "coordinates": [
+    90,
+    338
+   ],
+   "population": 3144
+  },
+  {
+   "name": "Barra Bonita",
+   "coordinates": [
+    159,
+    293
+   ],
+   "population": 1668
+  },
+  {
+   "name": "Barra Velha",
+   "coordinates": [
+    1798,
+    285
+   ],
+   "population": 45369
+  },
+  {
+   "name": "Bela Vista do Toldo",
+   "coordinates": [
+    1184,
+    146
+   ],
+   "population": 5872
+  },
+  {
+   "name": "Belmonte",
+   "coordinates": [
+    112,
+    367
+   ],
+   "population": 2658
+  },
+  {
+   "name": "Benedito Novo",
+   "coordinates": [
+    1564,
+    343
+   ],
+   "population": 10520
+  },
+  {
+   "name": "Biguaçu",
+   "coordinates": [
+    1809,
+    621
+   ],
+   "population": 76773
+  },
+  {
+   "name": "Blumenau",
+   "coordinates": [
+    1664,
+    397
+   ],
+   "population": 361261
+  },
+  {
+   "name": "Bocaina do Sul",
+   "coordinates": [
+    1364,
+    718
+   ],
+   "population": 3515
+  },
+  {
+   "name": "Bombinhas",
+   "coordinates": [
+    1862,
+    487
+   ],
+   "population": 25058
+  },
+  {
+   "name": "Bom Jardim da Serra",
+   "coordinates": [
+    1474,
+    949
+   ],
+   "population": 4026
+  },
+  {
+   "name": "Bom Jesus",
+   "coordinates": [
+    519,
+    326
+   ],
+   "population": 2777
+  },
+  {
+   "name": "Bom Jesus do Oeste",
+   "coordinates": [
+    277,
+    309
+   ],
+   "population": 2187
+  },
+  {
+   "name": "Bom Retiro",
+   "coordinates": [
+    1521,
+    738
+   ],
+   "population": 8418
+  },
+  {
+   "name": "Botuverá",
+   "coordinates": [
+    1664,
+    506
+   ],
+   "population": 5363
+  },
+  {
+   "name": "Braço do Norte",
+   "coordinates": [
+    1633,
+    924
+   ],
+   "population": 33773
+  },
+  {
+   "name": "Braço do Trombudo",
+   "coordinates": [
+    1385,
+    568
+   ],
+   "population": 4026
+  },
+  {
+   "name": "Brunópolis",
+   "coordinates": [
+    1056,
+    550
+   ],
+   "population": 2489
+  },
+  {
+   "name": "Brusque",
+   "coordinates": [
+    1717,
+    465
+   ],
+   "population": 141385
+  },
+  {
+   "name": "Caçador",
+   "coordinates": [
+    996,
+    341
+   ],
+   "population": 73720
+  },
+  {
+   "name": "Caibi",
+   "coordinates": [
+    224,
+    457
+   ],
+   "population": 6304
+  },
+  {
+   "name": "Calmon",
+   "coordinates": [
+    965,
+    274
+   ],
+   "population": 3443
+  },
+  {
+   "name": "Camboriú",
+   "coordinates": [
+    1810,
+    437
+   ],
+   "population": 103074
+  },
+  {
+   "name": "Capão Alto",
+   "coordinates": [
+    1169,
+    793
+   ],
+   "population": 2625
+  },
+  {
+   "name": "Campo Alegre",
+   "coordinates": [
+    1598,
+    113
+   ],
+   "population": 12501
+  },
+  {
+   "name": "Campo Belo do Sul",
+   "coordinates": [
+    1083,
+    778
+   ],
+   "population": 7257
+  },
+  {
+   "name": "Campo Erê",
+   "coordinates": [
+    280,
+    194
+   ],
+   "population": 9623
+  },
+  {
+   "name": "Campos Novos",
+   "coordinates": [
+    922,
+    585
+   ],
+   "population": 36932
+  },
+  {
+   "name": "Canelinha",
+   "coordinates": [
+    1771,
+    531
+   ],
+   "population": 12821
+  },
+  {
+   "name": "Canoinhas",
+   "coordinates": [
+    1210,
+    108
+   ],
+   "population": 55016
+  },
+  {
+   "name": "Capinzal",
+   "coordinates": [
+    790,
+    562
+   ],
+   "population": 23314
+  },
+  {
+   "name": "Capivari de Baixo",
+   "coordinates": [
+    1705,
+    992
+   ],
+   "population": 23975
+  },
+  {
+   "name": "Catanduvas",
+   "coordinates": [
+    772,
+    455
+   ],
+   "population": 10566
+  },
+  {
+   "name": "Caxambu do Sul",
+   "coordinates": [
+    352,
+    491
+   ],
+   "population": 4614
+  },
+  {
+   "name": "Celso Ramos",
+   "coordinates": [
+    884,
+    675
+   ],
+   "population": 2805
+  },
+  {
+   "name": "Cerro Negro",
+   "coordinates": [
+    1043,
+    738
+   ],
+   "population": 3317
+  },
+  {
+   "name": "Chapadão do Lageado",
+   "coordinates": [
+    1501,
+    656
+   ],
+   "population": 2950
+  },
+  {
+   "name": "Chapecó",
+   "coordinates": [
+    443,
+    469
+   ],
+   "population": 254785
+  },
+  {
+   "name": "Cocal do Sul",
+   "coordinates": [
+    1577,
+    1052
+   ],
+   "population": 17240
+  },
+  {
+   "name": "Concórdia",
+   "coordinates": [
+    647,
+    518
+   ],
+   "population": 81646
+  },
+  {
+   "name": "Cordilheira Alta",
+   "coordinates": [
+    447,
+    422
+   ],
+   "population": 4781
+  },
+  {
+   "name": "Coronel Freitas",
+   "coordinates": [
+    413,
+    393
+   ],
+   "population": 10388
+  },
+  {
+   "name": "Coronel Martins",
+   "coordinates": [
+    425,
+    239
+   ],
+   "population": 2065
+  },
+  {
+   "name": "Corupá",
+   "coordinates": [
+    1606,
+    205
+   ],
+   "population": 15267
+  },
+  {
+   "name": "Correia Pinto",
+   "coordinates": [
+    1221,
+    659
+   ],
+   "population": 15727
+  },
+  {
+   "name": "Criciúma",
+   "coordinates": [
+    1562,
+    1081
+   ],
+   "population": 214493
+  },
+  {
+   "name": "Cunha Porã",
+   "coordinates": [
+    251,
+    386
+   ],
+   "population": 10953
+  },
+  {
+   "name": "Cunhataí",
+   "coordinates": [
+    278,
+    417
+   ],
+   "population": 1968
+  },
+  {
+   "name": "Curitibanos",
+   "coordinates": [
+    1144,
+    539
+   ],
+   "population": 40045
+  },
+  {
+   "name": "Descanso",
+   "coordinates": [
+    138,
+    361
+   ],
+   "population": 8530
+  },
+  {
+   "name": "Dionísio Cerqueira",
+   "coordinates": [
+    90,
+    139
+   ],
+   "population": 15008
+  },
+  {
+   "name": "Dona Emma",
+   "coordinates": [
+    1440,
+    423
+   ],
+   "population": 4221
+  },
+  {
+   "name": "Doutor Pedrinho",
+   "coordinates": [
+    1522,
+    317
+   ],
+   "population": 3637
+  },
+  {
+   "name": "Entre Rios",
+   "coordinates": [
+    461,
+    321
+   ],
+   "population": 3402
+  },
+  {
+   "name": "Ermo",
+   "coordinates": [
+    1468,
+    1201
+   ],
+   "population": 2269
+  },
+  {
+   "name": "Erval Velho",
+   "coordinates": [
+    848,
+    535
+   ],
+   "population": 4885
+  },
+  {
+   "name": "Faxinal dos Guedes",
+   "coordinates": [
+    565,
+    371
+   ],
+   "population": 11192
+  },
+  {
+   "name": "Flor do Sertão",
+   "coordinates": [
+    190,
+    342
+   ],
+   "population": 1783
+  },
+  {
+   "name": "Florianópolis",
+   "coordinates": [
+    1845,
+    661
+   ],
+   "population": 537211
+  },
+  {
+   "name": "Formosa do Sul",
+   "coordinates": [
+    382,
+    291
+   ],
+   "population": 2682
+  },
+  {
+   "name": "Forquilhinha",
+   "coordinates": [
+    1527,
+    1109
+   ],
+   "population": 31431
+  },
+  {
+   "name": "Fraiburgo",
+   "coordinates": [
+    1028,
+    437
+   ],
+   "population": 33481
+  },
+  {
+   "name": "Frei Rogério",
+   "coordinates": [
+    1067,
+    496
+   ],
+   "population": 2411
+  },
+  {
+   "name": "Galvão",
+   "coordinates": [
+    417,
+    216
+   ],
+   "population": 3210
+  },
+  {
+   "name": "Garopaba",
+   "coordinates": [
+    1823,
+    827
+   ],
+   "population": 29959
+  },
+  {
+   "name": "Garuva",
+   "coordinates": [
+    1739,
+    50
+   ],
+   "population": 18545
+  },
+  {
+   "name": "Gaspar",
+   "coordinates": [
+    1705,
+    402
+   ],
+   "population": 72570
+  },
+  {
+   "name": "Governador Celso Ramos",
+   "coordinates": [
+    1842,
+    552
+   ],
+   "population": 16915
+  },
+  {
+   "name": "Grão-Pará",
+   "coordinates": [
+    1616,
+    890
+   ],
+   "population": 6277
+  },
+  {
+   "name": "Gravatal",
+   "coordinates": [
+    1677,
+    946
+   ],
+   "population": 12435
+  },
+  {
+   "name": "Guabiruba",
+   "coordinates": [
+    1697,
+    462
+   ],
+   "population": 24543
+  },
+  {
+   "name": "Guaraciaba",
+   "coordinates": [
+    130,
+    272
+   ],
+   "population": 10796
+  },
+  {
+   "name": "Guaramirim",
+   "coordinates": [
+    1691,
+    222
+   ],
+   "population": 46711
+  },
+  {
+   "name": "Guarujá do Sul",
+   "coordinates": [
+    128,
+    189
+   ],
+   "population": 4829
+  },
+  {
+   "name": "Guatambú",
+   "coordinates": [
+    384,
+    480
+   ],
+   "population": 8425
+  },
+  {
+   "name": "Herval d'Oeste",
+   "coordinates": [
+    829,
+    496
+   ],
+   "population": 21724
+  },
+  {
+   "name": "Ibiam",
+   "coordinates": [
+    918,
+    498
+   ],
+   "population": 2008
+  },
+  {
+   "name": "Ibicaré",
+   "coordinates": [
+    872,
+    463
+   ],
+   "population": 3269
+  },
+  {
+   "name": "Ibirama",
+   "coordinates": [
+    1511,
+    452
+   ],
+   "population": 19862
+  },
+  {
+   "name": "Içara",
+   "coordinates": [
+    1586,
+    1095
+   ],
+   "population": 59035
+  },
+  {
+   "name": "Ilhota",
+   "coordinates": [
+    1750,
+    391
+   ],
+   "population": 17046
+  },
+  {
+   "name": "Imaruí",
+   "coordinates": [
+    1754,
+    951
+   ],
+   "population": 11881
+  },
+  {
+   "name": "Imbituba",
+   "coordinates": [
+    1805,
+    911
+   ],
+   "population": 52579
+  },
+  {
+   "name": "Imbuia",
+   "coordinates": [
+    1544,
+    620
+   ],
+   "population": 5982
+  },
+  {
+   "name": "Indaial",
+   "coordinates": [
+    1609,
+    388
+   ],
+   "population": 71549
+  },
+  {
+   "name": "Iomerê",
+   "coordinates": [
+    917,
+    430
+   ],
+   "population": 2877
+  },
+  {
+   "name": "Ipira",
+   "coordinates": [
+    733,
+    586
+   ],
+   "population": 4578
+  },
+  {
+   "name": "Iporã do Oeste",
+   "coordinates": [
+    126,
+    424
+   ],
+   "population": 9335
+  },
+  {
+   "name": "Ipuaçu",
+   "coordinates": [
+    498,
+    286
+   ],
+   "population": 7730
+  },
+  {
+   "name": "Ipumirim",
+   "coordinates": [
+    609,
+    458
+   ],
+   "population": 7816
+  },
+  {
+   "name": "Iraceminha",
+   "coordinates": [
+    216,
+    360
+   ],
+   "population": 3986
+  },
+  {
+   "name": "Irani",
+   "coordinates": [
+    689,
+    437
+   ],
+   "population": 10195
+  },
+  {
+   "name": "Irati",
+   "coordinates": [
+    347,
+    295
+   ],
+   "population": 2069
+  },
+  {
+   "name": "Irineópolis",
+   "coordinates": [
+    1069,
+    132
+   ],
+   "population": 10285
+  },
+  {
+   "name": "Itá",
+   "coordinates": [
+    538,
+    535
+   ],
+   "population": 7067
+  },
+  {
+   "name": "Itaiópolis",
+   "coordinates": [
+    1377,
+    171
+   ],
+   "population": 22051
+  },
+  {
+   "name": "Itajaí",
+   "coordinates": [
+    1807,
+    392
+   ],
+   "population": 264054
+  },
+  {
+   "name": "Itapema",
+   "coordinates": [
+    1821,
+    466
+   ],
+   "population": 75940
+  },
+  {
+   "name": "Itapiranga",
+   "coordinates": [
+    63,
+    495
+   ],
+   "population": 16638
+  },
+  {
+   "name": "Itapoá",
+   "coordinates": [
+    1825,
+    70
+   ],
+   "population": 30750
+  },
+  {
+   "name": "Ituporanga",
+   "coordinates": [
+    1483,
+    589
+   ],
+   "population": 26525
+  },
+  {
+   "name": "Jaborá",
+   "coordinates": [
+    747,
+    496
+   ],
+   "population": 4310
+  },
+  {
+   "name": "Jacinto Machado",
+   "coordinates": [
+    1427,
+    1206
+   ],
+   "population": 10624
+  },
+  {
+   "name": "Jaguaruna",
+   "coordinates": [
+    1681,
+    1057
+   ],
+   "population": 20375
+  },
+  {
+   "name": "Jaraguá do Sul",
+   "coordinates": [
+    1661,
+    227
+   ],
+   "population": 182660
+  },
+  {
+   "name": "Jardinópolis",
+   "coordinates": [
+    358,
+    320
+   ],
+   "population": 1776
+  },
+  {
+   "name": "Joaçaba",
+   "coordinates": [
+    824,
+    496
+   ],
+   "population": 30146
+  },
+  {
+   "name": "Joinville",
+   "coordinates": [
+    1744,
+    156
+   ],
+   "population": 616317
+  },
+  {
+   "name": "José Boiteux",
+   "coordinates": [
+    1473,
+    413
+   ],
+   "population": 5985
+  },
+  {
+   "name": "Jupiá",
+   "coordinates": [
+    405,
+    194
+   ],
+   "population": 2555
+  },
+  {
+   "name": "Lacerdópolis",
+   "coordinates": [
+    807,
+    529
+   ],
+   "population": 2248
+  },
+  {
+   "name": "Lages",
+   "coordinates": [
+    1232,
+    746
+   ],
+   "population": 164981
+  },
+  {
+   "name": "Laguna",
+   "coordinates": [
+    1765,
+    1006
+   ],
+   "population": 42785
+  },
+  {
+   "name": "Lajeado Grande",
+   "coordinates": [
+    460,
+    373
+   ],
+   "population": 1702
+  },
+  {
+   "name": "Laurentino",
+   "coordinates": [
+    1438,
+    512
+   ],
+   "population": 7932
+  },
+  {
+   "name": "Lauro Müller",
+   "coordinates": [
+    1553,
+    971
+   ],
+   "population": 14381
+  },
+  {
+   "name": "Lebon Régis",
+   "coordinates": [
+    1105,
+    402
+   ],
+   "population": 11472
+  },
+  {
+   "name": "Leoberto Leal",
+   "coordinates": [
+    1591,
+    626
+   ],
+   "population": 3330
+  },
+  {
+   "name": "Lindóia do Sul",
+   "coordinates": [
+    626,
+    449
+   ],
+   "population": 4549
+  },
+  {
+   "name": "Lontras",
+   "coordinates": [
+    1503,
+    495
+   ],
+   "population": 12873
+  },
+  {
+   "name": "Luiz Alves",
+   "coordinates": [
+    1712,
+    320
+   ],
+   "population": 11684
+  },
+  {
+   "name": "Luzerna",
+   "coordinates": [
+    839,
+    478
+   ],
+   "population": 5794
+  },
+  {
+   "name": "Macieira",
+   "coordinates": [
+    870,
+    372
+   ],
+   "population": 1778
+  },
+  {
+   "name": "Mafra",
+   "coordinates": [
+    1412,
+    87
+   ],
+   "population": 55286
+  },
+  {
+   "name": "Major Gercino",
+   "coordinates": [
+    1707,
+    591
+   ],
+   "population": 3214
+  },
+  {
+   "name": "Major Vieira",
+   "coordinates": [
+    1232,
+    181
+   ],
+   "population": 7425
+  },
+  {
+   "name": "Maracajá",
+   "coordinates": [
+    1533,
+    1147
+   ],
+   "population": 7815
+  },
+  {
+   "name": "Maravilha",
+   "coordinates": [
+    250,
+    335
+   ],
+   "population": 28251
+  },
+  {
+   "name": "Marema",
+   "coordinates": [
+    439,
+    351
+   ],
+   "population": 2184
+  },
+  {
+   "name": "Massaranduba",
+   "coordinates": [
+    1687,
+    279
+   ],
+   "population": 17162
+  },
+  {
+   "name": "Matos Costa",
+   "coordinates": [
+    948,
+    224
+   ],
+   "population": 2761
+  },
+  {
+   "name": "Meleiro",
+   "coordinates": [
+    1470,
+    1141
+   ],
+   "population": 7006
+  },
+  {
+   "name": "Mirim Doce",
+   "coordinates": [
+    1321,
+    507
+   ],
+   "population": 2511
+  },
+  {
+   "name": "Modelo",
+   "coordinates": [
+    292,
+    341
+   ],
+   "population": 4080
+  },
+  {
+   "name": "Mondaí",
+   "coordinates": [
+    172,
+    468
+   ],
+   "population": 10066
+  },
+  {
+   "name": "Monte Carlo",
+   "coordinates": [
+    1007,
+    515
+   ],
+   "population": 9117
+  },
+  {
+   "name": "Monte Castelo",
+   "coordinates": [
+    1265,
+    218
+   ],
+   "population": 7736
+  },
+  {
+   "name": "Morro da Fumaça",
+   "coordinates": [
+    1617,
+    1071
+   ],
+   "population": 18537
+  },
+  {
+   "name": "Morro Grande",
+   "coordinates": [
+    1441,
+    1130
+   ],
+   "population": 3010
+  },
+  {
+   "name": "Navegantes",
+   "coordinates": [
+    1810,
+    388
+   ],
+   "population": 86401
+  },
+  {
+   "name": "Nova Erechim",
+   "coordinates": [
+    342,
+    391
+   ],
+   "population": 5155
+  },
+  {
+   "name": "Nova Itaberaba",
+   "coordinates": [
+    375,
+    405
+   ],
+   "population": 4536
+  },
+  {
+   "name": "Nova Trento",
+   "coordinates": [
+    1714,
+    540
+   ],
+   "population": 13727
+  },
+  {
+   "name": "Nova Veneza",
+   "coordinates": [
+    1518,
+    1066
+   ],
+   "population": 13664
+  },
+  {
+   "name": "Novo Horizonte",
+   "coordinates": [
+    368,
+    212
+   ],
+   "population": 2643
+  },
+  {
+   "name": "Orleans",
+   "coordinates": [
+    1590,
+    957
+   ],
+   "population": 23661
+  },
+  {
+   "name": "Otacílio Costa",
+   "coordinates": [
+    1307,
+    624
+   ],
+   "population": 17312
+  },
+  {
+   "name": "Ouro",
+   "coordinates": [
+    788,
+    563
+   ],
+   "population": 7032
+  },
+  {
+   "name": "Ouro Verde",
+   "coordinates": [
+    548,
+    309
+   ],
+   "population": 2181
+  },
+  {
+   "name": "Paial",
+   "coordinates": [
+    483,
+    528
+   ],
+   "population": 1927
+  },
+  {
+   "name": "Painel",
+   "coordinates": [
+    1309,
+    787
+   ],
+   "population": 2215
+  },
+  {
+   "name": "Palhoça",
+   "coordinates": [
+    1804,
+    680
+   ],
+   "population": 222598
+  },
+  {
+   "name": "Palma Sola",
+   "coordinates": [
+    215,
+    176
+   ],
+   "population": 7605
+  },
+  {
+   "name": "Palmeira",
+   "coordinates": [
+    1290,
+    656
+   ],
+   "population": 2561
+  },
+  {
+   "name": "Palmitos",
+   "coordinates": [
+    255,
+    456
+   ],
+   "population": 15626
+  },
+  {
+   "name": "Papanduva",
+   "coordinates": [
+    1295,
+    198
+   ],
+   "population": 19150
+  },
+  {
+   "name": "Paraíso",
+   "coordinates": [
+    78,
+    278
+   ],
+   "population": 4267
+  },
+  {
+   "name": "Passo de Torres",
+   "coordinates": [
+    1441,
+    1331
+   ],
+   "population": 12897
+  },
+  {
+   "name": "Passos Maia",
+   "coordinates": [
+    634,
+    342
+   ],
+   "population": 4034
+  },
+  {
+   "name": "Paulo Lopes",
+   "coordinates": [
+    1799,
+    804
+   ],
+   "population": 9063
+  },
+  {
+   "name": "Pedras Grandes",
+   "coordinates": [
+    1626,
+    987
+   ],
+   "population": 4245
+  },
+  {
+   "name": "Penha",
+   "coordinates": [
+    1811,
+    339
+   ],
+   "population": 33663
+  },
+  {
+   "name": "Peritiba",
+   "coordinates": [
+    688,
+    574
+   ],
+   "population": 2992
+  },
+  {
+   "name": "Pescaria Brava",
+   "coordinates": [
+    1735,
+    967
+   ],
+   "population": 10190
+  },
+  {
+   "name": "Petrolândia",
+   "coordinates": [
+    1449,
+    636
+   ],
+   "population": 6716
+  },
+  {
+   "name": "Balneário Piçarras",
+   "coordinates": [
+    1802,
+    337
+   ],
+   "population": 27127
+  },
+  {
+   "name": "Pinhalzinho",
+   "coordinates": [
+    315,
+    370
+   ],
+   "population": 21972
+  },
+  {
+   "name": "Pinheiro Preto",
+   "coordinates": [
+    922,
+    447
+   ],
+   "population": 3473
+  },
+  {
+   "name": "Piratuba",
+   "coordinates": [
+    732,
+    593
+   ],
+   "population": 5769
+  },
+  {
+   "name": "Planalto Alegre",
+   "coordinates": [
+    357,
+    456
+   ],
+   "population": 2946
+  },
+  {
+   "name": "Pomerode",
+   "coordinates": [
+    1629,
+    328
+   ],
+   "population": 34289
+  },
+  {
+   "name": "Ponte Alta",
+   "coordinates": [
+    1214,
+    616
+   ],
+   "population": 4437
+  },
+  {
+   "name": "Ponte Alta do Norte",
+   "coordinates": [
+    1184,
+    492
+   ],
+   "population": 3210
+  },
+  {
+   "name": "Ponte Serrada",
+   "coordinates": [
+    650,
+    378
+   ],
+   "population": 10649
+  },
+  {
+   "name": "Porto Belo",
+   "coordinates": [
+    1848,
+    488
+   ],
+   "population": 27688
+  },
+  {
+   "name": "Porto União",
+   "coordinates": [
+    971,
+    130
+   ],
+   "population": 32970
+  },
+  {
+   "name": "Pouso Redondo",
+   "coordinates": [
+    1367,
+    529
+   ],
+   "population": 17123
+  },
+  {
+   "name": "Praia Grande",
+   "coordinates": [
+    1362,
+    1283
+   ],
+   "population": 8270
+  },
+  {
+   "name": "Presidente Castello Branco",
+   "coordinates": [
+    721,
+    515
+   ],
+   "population": 1689
+  },
+  {
+   "name": "Presidente Getúlio",
+   "coordinates": [
+    1475,
+    446
+   ],
+   "population": 20010
+  },
+  {
+   "name": "Presidente Nereu",
+   "coordinates": [
+    1555,
+    536
+   ],
+   "population": 2301
+  },
+  {
+   "name": "Princesa",
+   "coordinates": [
+    103,
+    212
+   ],
+   "population": 2964
+  },
+  {
+   "name": "Quilombo",
+   "coordinates": [
+    407,
+    322
+   ],
+   "population": 11022
+  },
+  {
+   "name": "Rancho Queimado",
+   "coordinates": [
+    1685,
+    690
+   ],
+   "population": 3279
+  },
+  {
+   "name": "Rio das Antas",
+   "coordinates": [
+    974,
+    389
+   ],
+   "population": 6253
+  },
+  {
+   "name": "Rio do Campo",
+   "coordinates": [
+    1295,
+    408
+   ],
+   "population": 6452
+  },
+  {
+   "name": "Rio do Oeste",
+   "coordinates": [
+    1411,
+    502
+   ],
+   "population": 7747
+  },
+  {
+   "name": "Rio dos Cedros",
+   "coordinates": [
+    1596,
+    327
+   ],
+   "population": 10865
+  },
+  {
+   "name": "Rio do Sul",
+   "coordinates": [
+    1468,
+    512
+   ],
+   "population": 72587
+  },
+  {
+   "name": "Rio Fortuna",
+   "coordinates": [
+    1654,
+    869
+   ],
+   "population": 4847
+  },
+  {
+   "name": "Rio Negrinho",
+   "coordinates": [
+    1511,
+    137
+   ],
+   "population": 39261
+  },
+  {
+   "name": "Rio Rufino",
+   "coordinates": [
+    1420,
+    765
+   ],
+   "population": 2397
+  },
+  {
+   "name": "Riqueza",
+   "coordinates": [
+    199,
+    455
+   ],
+   "population": 4768
+  },
+  {
+   "name": "Rodeio",
+   "coordinates": [
+    1563,
+    399
+   ],
+   "population": 12757
+  },
+  {
+   "name": "Romelândia",
+   "coordinates": [
+    201,
+    303
+   ],
+   "population": 4823
+  },
+  {
+   "name": "Salete",
+   "coordinates": [
+    1344,
+    419
+   ],
+   "population": 7489
+  },
+  {
+   "name": "Saltinho",
+   "coordinates": [
+    290,
+    275
+   ],
+   "population": 3632
+  },
+  {
+   "name": "Salto Veloso",
+   "coordinates": [
+    859,
+    391
+   ],
+   "population": 4390
+  },
+  {
+   "name": "Sangão",
+   "coordinates": [
+    1645,
+    1066
+   ],
+   "population": 12882
+  },
+  {
+   "name": "Santa Cecília",
+   "coordinates": [
+    1198,
+    413
+   ],
+   "population": 15546
+  },
+  {
+   "name": "Santa Helena",
+   "coordinates": [
+    97,
+    405
+   ],
+   "population": 2425
+  },
+  {
+   "name": "Santa Rosa de Lima",
+   "coordinates": [
+    1646,
+    833
+   ],
+   "population": 2088
+  },
+  {
+   "name": "Santa Rosa do Sul",
+   "coordinates": [
+    1441,
+    1260
+   ],
+   "population": 9792
+  },
+  {
+   "name": "Santa Terezinha",
+   "coordinates": [
+    1343,
+    342
+   ],
+   "population": 8066
+  },
+  {
+   "name": "Santa Terezinha do Progresso",
+   "coordinates": [
+    241,
+    280
+   ],
+   "population": 2576
+  },
+  {
+   "name": "Santiago do Sul",
+   "coordinates": [
+    422,
+    285
+   ],
+   "population": 1651
+  },
+  {
+   "name": "Santo Amaro da Imperatriz",
+   "coordinates": [
+    1766,
+    696
+   ],
+   "population": 27272
+  },
+  {
+   "name": "São Bernardino",
+   "coordinates": [
+    322,
+    223
+   ],
+   "population": 2684
+  },
+  {
+   "name": "São Bento do Sul",
+   "coordinates": [
+    1558,
+    136
+   ],
+   "population": 83277
+  },
+  {
+   "name": "São Bonifácio",
+   "coordinates": [
+    1714,
+    779
+   ],
+   "population": 2946
+  },
+  {
+   "name": "São Carlos",
+   "coordinates": [
+    309,
+    460
+   ],
+   "population": 10282
+  },
+  {
+   "name": "São Cristóvão do Sul",
+   "coordinates": [
+    1193,
+    532
+   ],
+   "population": 6084
+  },
+  {
+   "name": "São Domingos",
+   "coordinates": [
+    472,
+    257
+   ],
+   "population": 9226
+  },
+  {
+   "name": "São Francisco do Sul",
+   "coordinates": [
+    1814,
+    134
+   ],
+   "population": 52674
+  },
+  {
+   "name": "São João do Oeste",
+   "coordinates": [
+    105,
+    467
+   ],
+   "population": 6295
+  },
+  {
+   "name": "São João Batista",
+   "coordinates": [
+    1743,
+    536
+   ],
+   "population": 32687
+  },
+  {
+   "name": "São João do Itaperiú",
+   "coordinates": [
+    1770,
+    280
+   ],
+   "population": 4463
+  },
+  {
+   "name": "São João do Sul",
+   "coordinates": [
+    1410,
+    1294
+   ],
+   "population": 8668
+  },
+  {
+   "name": "São Joaquim",
+   "coordinates": [
+    1368,
+    932
+   ],
+   "population": 25939
+  },
+  {
+   "name": "São José",
+   "coordinates": [
+    1817,
+    668
+   ],
+   "population": 270299
+  },
+  {
+   "name": "São José do Cedro",
+   "coordinates": [
+    139,
+    216
+   ],
+   "population": 14167
+  },
+  {
+   "name": "São José do Cerrito",
+   "coordinates": [
+    1145,
+    686
+   ],
+   "population": 8708
+  },
+  {
+   "name": "São Lourenço do Oeste",
+   "coordinates": [
+    363,
+    177
+   ],
+   "population": 24791
+  },
+  {
+   "name": "São Ludgero",
+   "coordinates": [
+    1627,
+    946
+   ],
+   "population": 13509
+  },
+  {
+   "name": "São Martinho",
+   "coordinates": [
+    1697,
+    882
+   ],
+   "population": 3405
+  },
+  {
+   "name": "São Miguel da Boa Vista",
+   "coordinates": [
+    223,
+    308
+   ],
+   "population": 1781
+  },
+  {
+   "name": "São Miguel do Oeste",
+   "coordinates": [
+    132,
+    322
+   ],
+   "population": 44330
+  },
+  {
+   "name": "São Pedro de Alcântara",
+   "coordinates": [
+    1757,
+    649
+   ],
+   "population": 5776
+  },
+  {
+   "name": "Saudades",
+   "coordinates": [
+    309,
+    400
+   ],
+   "population": 10265
+  },
+  {
+   "name": "Schroeder",
+   "coordinates": [
+    1664,
+    199
+   ],
+   "population": 20061
+  },
+  {
+   "name": "Seara",
+   "coordinates": [
+    548,
+    487
+   ],
+   "population": 18620
+  },
+  {
+   "name": "Serra Alta",
+   "coordinates": [
+    296,
+    323
+   ],
+   "population": 3303
+  },
+  {
+   "name": "Siderópolis",
+   "coordinates": [
+    1543,
+    1050
+   ],
+   "population": 13714
+  },
+  {
+   "name": "Sombrio",
+   "coordinates": [
+    1471,
+    1251
+   ],
+   "population": 29991
+  },
+  {
+   "name": "Sul Brasil",
+   "coordinates": [
+    321,
+    327
+   ],
+   "population": 2832
+  },
+  {
+   "name": "Taió",
+   "coordinates": [
+    1345,
+    475
+   ],
+   "population": 18310
+  },
+  {
+   "name": "Tangará",
+   "coordinates": [
+    916,
+    466
+   ],
+   "population": 8143
+  },
+  {
+   "name": "Tigrinhos",
+   "coordinates": [
+    258,
+    307
+   ],
+   "population": 2329
+  },
+  {
+   "name": "Tijucas",
+   "coordinates": [
+    1815,
+    521
+   ],
+   "population": 51592
+  },
+  {
+   "name": "Timbé do Sul",
+   "coordinates": [
+    1398,
+    1142
+   ],
+   "population": 5386
+  },
+  {
+   "name": "Timbó",
+   "coordinates": [
+    1594,
+    359
+   ],
+   "population": 46099
+  },
+  {
+   "name": "Timbó Grande",
+   "coordinates": [
+    1112,
+    280
+   ],
+   "population": 7342
+  },
+  {
+   "name": "Três Barras",
+   "coordinates": [
+    1235,
+    81
+   ],
+   "population": 19746
+  },
+  {
+   "name": "Treviso",
+   "coordinates": [
+    1532,
+    1018
+   ],
+   "population": 3782
+  },
+  {
+   "name": "Treze de Maio",
+   "coordinates": [
+    1639,
+    1035
+   ],
+   "population": 7362
+  },
+  {
+   "name": "Treze Tílias",
+   "coordinates": [
+    860,
+    428
+   ],
+   "population": 8787
+  },
+  {
+   "name": "Trombudo Central",
+   "coordinates": [
+    1417,
+    545
+   ],
+   "population": 7274
+  },
+  {
+   "name": "Tubarão",
+   "coordinates": [
+    1687,
+    1006
+   ],
+   "population": 110088
+  },
+  {
+   "name": "Tunápolis",
+   "coordinates": [
+    90,
+    417
+   ],
+   "population": 4916
+  },
+  {
+   "name": "Turvo",
+   "coordinates": [
+    1456,
+    1179
+   ],
+   "population": 13043
+  },
+  {
+   "name": "União do Oeste",
+   "coordinates": [
+    360,
+    336
+   ],
+   "population": 2774
+  },
+  {
+   "name": "Urubici",
+   "coordinates": [
+    1485,
+    824
+   ],
+   "population": 10834
+  },
+  {
+   "name": "Urupema",
+   "coordinates": [
+    1388,
+    799
+   ],
+   "population": 2656
+  },
+  {
+   "name": "Urussanga",
+   "coordinates": [
+    1579,
+    1020
+   ],
+   "population": 20919
+  },
+  {
+   "name": "Vargeão",
+   "coordinates": [
+    602,
+    374
+   ],
+   "population": 3634
+  },
+  {
+   "name": "Vargem",
+   "coordinates": [
+    1008,
+    620
+   ],
+   "population": 2627
+  },
+  {
+   "name": "Vargem Bonita",
+   "coordinates": [
+    745,
+    430
+   ],
+   "population": 4576
+  },
+  {
+   "name": "Vidal Ramos",
+   "coordinates": [
+    1564,
+    581
+   ],
+   "population": 6189
+  },
+  {
+   "name": "Videira",
+   "coordinates": [
+    948,
+    429
+   ],
+   "population": 55466
+  },
+  {
+   "name": "Vitor Meireles",
+   "coordinates": [
+    1402,
+    382
+   ],
+   "population": 5370
+  },
+  {
+   "name": "Witmarsum",
+   "coordinates": [
+    1415,
+    400
+   ],
+   "population": 4255
+  },
+  {
+   "name": "Xanxerê",
+   "coordinates": [
+    516,
+    380
+   ],
+   "population": 51607
+  },
+  {
+   "name": "Xavantina",
+   "coordinates": [
+    537,
+    455
+   ],
+   "population": 3653
+  },
+  {
+   "name": "Xaxim",
+   "coordinates": [
+    471,
+    413
+   ],
+   "population": 31918
+  },
+  {
+   "name": "Zortéa",
+   "coordinates": [
+    809,
+    605
+   ],
+   "population": 3930
+  },
+  {
+   "name": "Balneário Rincão",
+   "coordinates": [
+    1610,
+    1140
+   ],
+   "population": 15981
+  }
+ ]
+}

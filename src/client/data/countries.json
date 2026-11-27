@@ -1,0 +1,76 @@
+[
+  {
+    "code": "xx",
+    "name": "Nenhuma"
+  },
+  {
+    "code": "verde-branco",
+    "continent": "Geral",
+    "name": "Verde e branco"
+  },
+  {
+    "code": "vermelho-branco",
+    "continent": "Geral",
+    "name": "Vermelho e branco"
+  },
+  {
+    "code": "tricolor-sc",
+    "continent": "Geral",
+    "name": "Tricolor verde/branco/vermelho"
+  },
+  {
+    "code": "azul-amarelo",
+    "continent": "Geral",
+    "name": "Azul e amarelo"
+  },
+  {
+    "code": "preto-amarelo",
+    "continent": "Geral",
+    "name": "Preto e amarelo"
+  },
+  {
+    "code": "azul-branco",
+    "continent": "Geral",
+    "name": "Azul e branco"
+  },
+  {
+    "code": "laranja-preto",
+    "continent": "Geral",
+    "name": "Laranja e preto"
+  },
+  {
+    "code": "roxo-branco",
+    "continent": "Geral",
+    "name": "Roxo e branco"
+  },
+  {
+    "code": "estrela-verde",
+    "continent": "Geral",
+    "name": "Estrela em campo verde"
+  },
+  {
+    "code": "estrela-azul",
+    "continent": "Geral",
+    "name": "Estrela em campo azul"
+  },
+  {
+    "code": "cruz-vermelha",
+    "continent": "Geral",
+    "name": "Cruz vermelha"
+  },
+  {
+    "code": "cruz-azul",
+    "continent": "Geral",
+    "name": "Cruz azul"
+  },
+  {
+    "code": "diagonal",
+    "continent": "Geral",
+    "name": "Diagonal verde e vermelho"
+  },
+  {
+    "code": "circulo",
+    "continent": "Geral",
+    "name": "Circulo amarelo"
+  }
+]

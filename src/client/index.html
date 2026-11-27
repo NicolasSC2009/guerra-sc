@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="pt-BR" class="h-full">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>GUERRA SC</title>
+  </head>
+  <body
+    class="h-full select-none font-sans min-h-screen bg-opacity-0 bg-cover bg-center bg-fixed transition-opacity duration-300 ease-in-out flex flex-col"
+  >
+    <header class="l-header">
+      <div class="l-header__content">
+        <h1 class="l-header__title">GUERRA SC</h1>
+        <div class="l-header__highlightText" data-i18n="main.based_on">
+          Baseado no OpenFront (MIT)
+        </div>
+      </div>
+    </header>
+    <div class="bg-image"></div>
+
+    <main class="flex justify-center items-center flex-grow">
+      <div class="container">
+        <div class="container__row">
+          <flag-input class="w-[20%] md:w-[15%]"></flag-input>
+          <username-input class="w-full"></username-input>
+        </div>
+        <div class="multiplayer-only">
+          <public-lobby class="w-full"></public-lobby>
+        </div>
+        <div class="container__row container__row--equal multiplayer-only">
+          <o-button
+            id="host-lobby-button"
+            title="Criar sala"
+            translationKey="main.create_lobby"
+            block
+            secondary
+          ></o-button>
+          <o-button
+            id="join-private-lobby-button"
+            title="Entrar em sala"
+            translationKey="main.join_lobby"
+            block
+            secondary
+          ></o-button>
+        </div>
+
+        <o-button
+          id="single-player"
+          title="Um jogador"
+          translationKey="main.single_player"
+          block
+        ></o-button>
+
+        <o-button
+          id="help-button"
+          title="Instruções"
+          translationKey="main.instructions"
+          block
+          secondary
+        ></o-button>
+        <div class="container__row">
+          <select
+            id="lang-selector"
+            aria-label="Idioma"
+            class="text-center appearance-none w-full bg-blue-100 hover:bg-blue-200 text-blue-900 p-3 sm:p-4 lg:p-5 font-medium text-sm sm:text-base lg:text-lg rounded-md border-none cursor-pointer transition-colors duration-300"
+          ></select>
+        </div>
+      </div>
+    </main>
+
+    <!-- Game components -->
+    <div id="customMenu" class="mt-4 sm:mt-6 lg:mt-8">
+      <ul></ul>
+    </div>
+    <div id="app"></div>
+    <div id="radialMenu" class="radial-menu"></div>
+    <div
+      class="flex flex-column gap-2 fixed right-[10px] top-[10px] z-50 flex flex-col w-32 sm:w-32 lg:w-48"
+    >
+      <options-menu></options-menu>
+      <player-info-overlay></player-info-overlay>
+    </div>
+
+    <div
+      class="bottom-0 w-full flex-col-reverse sm:flex-row z-50 events-container-wrapper"
+    >
+      <div
+        class="w-full sm:w-2/3 sm:fixed sm:right-0 sm:bottom-0 sm:flex justify-end pointer-none"
+      >
+        <events-display></events-display>
+      </div>
+      <div class="w-full sm:w-1/3 md:max-w-72 pointer-auto">
+        <control-panel></control-panel>
+      </div>
+    </div>
+
+    <footer class="l-footer">
+      <div class="l-footer__content">
+        <div class="l-footer__col">
+          <button
+            id="about-button"
+            class="t-link l-footer__button"
+            data-i18n="main.about"
+          >
+            Sobre
+          </button>
+        </div>
+        <div class="l-footer__col t-text-white">
+          GUERRA SC · Baseado no OpenFront (MIT)
+        </div>
+      </div>
+    </footer>
+    <!-- Game modals and overlays -->
+    <single-player-modal></single-player-modal>
+    <host-lobby-modal></host-lobby-modal>
+    <join-private-lobby-modal></join-private-lobby-modal>
+    <emoji-table></emoji-table>
+    <leader-board></leader-board>
+    <build-menu></build-menu>
+    <win-modal></win-modal>
+    <game-starting-modal></game-starting-modal>
+    <top-bar></top-bar>
+    <player-panel></player-panel>
+    <help-modal></help-modal>
+    <about-modal></about-modal>
+    <dark-mode-button></dark-mode-button>
+  </body>
+</html>

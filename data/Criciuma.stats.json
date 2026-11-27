@@ -1,0 +1,13 @@
+{
+ "largura": 1600,
+ "altura": 1760,
+ "pixelsTerra": 805823,
+ "pctPlanicie": 72.7,
+ "pctPlanalto": 24.1,
+ "pctMontanha": 3.3,
+ "pixelsOceano": 2092,
+ "pixelsRio": 1699,
+ "nacoes": 30,
+ "nomesBots": 65,
+ "rotulos": 95
+}

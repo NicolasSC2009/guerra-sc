@@ -1,0 +1,60 @@
+// GUERRA SC: arquivamento LOCAL de partidas (sem nuvem, sem analytics).
+// O original enviava registros e dados de analytics para um bucket R2/S3.
+// Aqui os registros completos (sem IP/ID persistente) vao para a pasta
+// definida em GAME_ARCHIVE_DIR (padrao: ./game-archive). Defina
+// GAME_ARCHIVE_DIR="" para desligar o arquivamento.
+import fs from "fs/promises";
+import path from "path";
+import { GameRecord, GameID } from "../core/Schemas";
+import { getServerConfigFromServer } from "../core/configuration/ConfigLoader";
+import { logger } from "./Logger";
+
+const config = getServerConfigFromServer();
+const log = logger.child({ component: "Archive" });
+
+const archiveDir =
+  process.env.GAME_ARCHIVE_DIR ?? path.resolve(process.cwd(), "game-archive");
+
+function safeId(id: string): string {
+  return id.replace(/[^A-Za-z0-9_-]/g, "");
+}
+
+export async function archive(gameRecord: GameRecord) {
+  if (!archiveDir) return;
+  if (gameRecord.turns.length == 0) return;
+  try {
+    gameRecord.gitCommit = config.gitCommit();
+    const recordCopy = JSON.parse(JSON.stringify(gameRecord));
+    recordCopy.players.forEach((p) => {
+      p.ip = "REDACTED";
+      p.persistentID = "REDACTED";
+    });
+    await fs.mkdir(archiveDir, { recursive: true });
+    await fs.writeFile(
+      path.join(archiveDir, safeId(recordCopy.id) + ".json"),
+      JSON.stringify(recordCopy),
+    );
+    log.info(`${gameRecord.id}: game record written to ${archiveDir}`);
+  } catch (error) {
+    log.error(`${gameRecord.id}: archive error: ${error}`);
+  }
+}
+
+export async function readGameRecord(
+  gameId: GameID,
+): Promise<GameRecord | null> {
+  if (!archiveDir) return null;
+  try {
+    const body = await fs.readFile(
+      path.join(archiveDir, safeId(gameId) + ".json"),
+      "utf8",
+    );
+    return JSON.parse(body) as GameRecord;
+  } catch {
+    return null;
+  }
+}
+
+export async function gameRecordExists(gameId: GameID): Promise<boolean> {
+  return (await readGameRecord(gameId)) != null;
+}

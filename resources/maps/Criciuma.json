@@ -1,0 +1,1011 @@
+{
+ "name": "Criciuma",
+ "width": 1600,
+ "height": 1760,
+ "nations": [
+  {
+   "coordinates": [
+    789,
+    807
+   ],
+   "name": "República de Morro Estevão",
+   "strength": 1,
+   "flag": ""
+  },
+  {
+   "coordinates": [
+    1149,
+    291
+   ],
+   "name": "República de Linha Batista",
+   "strength": 1,
+   "flag": ""
+  },
+  {
+   "coordinates": [
+    655,
+    1353
+   ],
+   "name": "República de Vila São Domingos",
+   "strength": 1,
+   "flag": ""
+  },
+  {
+   "coordinates": [
+    586,
+    1035
+   ],
+   "name": "República de Capão Bonito",
+   "strength": 1,
+   "flag": ""
+  },
+  {
+   "coordinates": [
+    516,
+    1190
+   ],
+   "name": "República de Verdinho",
+   "strength": 1,
+   "flag": ""
+  },
+  {
+   "coordinates": [
+    801,
+    1456
+   ],
+   "name": "República de Vila Maria",
+   "strength": 1,
+   "flag": ""
+  },
+  {
+   "coordinates": [
+    436,
+    1018
+   ],
+   "name": "República de São Roque",
+   "strength": 1,
+   "flag": ""
+  },
+  {
+   "coordinates": [
+    753,
+    971
+   ],
+   "name": "República de Dagostin",
+   "strength": 1,
+   "flag": ""
+  },
+  {
+   "coordinates": [
+    694,
+    249
+   ],
+   "name": "República de Archimedes Naspolini",
+   "strength": 1,
+   "flag": ""
+  },
+  {
+   "coordinates": [
+    871,
+    277
+   ],
+   "name": "República de São Simão",
+   "strength": 1,
+   "flag": ""
+  },
+  {
+   "coordinates": [
+    536,
+    698
+   ],
+   "name": "República de Primeira Linha Pontilhão",
+   "strength": 1,
+   "flag": ""
+  },
+  {
+   "coordinates": [
+    287,
+    399
+   ],
+   "name": "República de Vila Macarini",
+   "strength": 1,
+   "flag": ""
+  },
+  {
+   "coordinates": [
+    576,
+    823
+   ],
+   "name": "República de Sangão",
+   "strength": 1,
+   "flag": ""
+  },
+  {
+   "coordinates": [
+    672,
+    1150
+   ],
+   "name": "República de Quarta Linha",
+   "strength": 1,
+   "flag": ""
+  },
+  {
+   "coordinates": [
+    681,
+    725
+   ],
+   "name": "República de Primeira Linha",
+   "strength": 1,
+   "flag": ""
+  },
+  {
+   "coordinates": [
+    239,
+    594
+   ],
+   "name": "República de São Defende",
+   "strength": 1,
+   "flag": ""
+  },
+  {
+   "coordinates": [
+    365,
+    510
+   ],
+   "name": "República de Mina União",
+   "strength": 1,
+   "flag": ""
+  },
+  {
+   "coordinates": [
+    307,
+    228
+   ],
+   "name": "República de Colonial",
+   "strength": 1,
+   "flag": ""
+  },
+  {
+   "coordinates": [
+    1131,
+    416
+   ],
+   "name": "República de Demboski",
+   "strength": 1,
+   "flag": ""
+  },
+  {
+   "coordinates": [
+    1275,
+    412
+   ],
+   "name": "República de Vila Selinger",
+   "strength": 1,
+   "flag": ""
+  },
+  {
+   "coordinates": [
+    596,
+    581
+   ],
+   "name": "República de Pinheirinho",
+   "strength": 1,
+   "flag": ""
+  },
+  {
+   "coordinates": [
+    558,
+    261
+   ],
+   "name": "República de Coloninha Zilli",
+   "strength": 1,
+   "flag": ""
+  },
+  {
+   "coordinates": [
+    925,
+    638
+   ],
+   "name": "República de Cristo Redentor",
+   "strength": 1,
+   "flag": ""
+  },
+  {
+   "coordinates": [
+    821,
+    352
+   ],
+   "name": "República de Mina Brasil",
+   "strength": 1,
+   "flag": ""
+  },
+  {
+   "coordinates": [
+    1027,
+    227
+   ],
+   "name": "República de Linha Cabral",
+   "strength": 1,
+   "flag": ""
+  },
+  {
+   "coordinates": [
+    925,
+    509
+   ],
+   "name": "República de Nossa Senhora da Salete",
+   "strength": 1,
+   "flag": ""
+  },
+  {
+   "coordinates": [
+    473,
+    198
+   ],
+   "name": "República de São Marcos",
+   "strength": 1,
+   "flag": ""
+  },
+  {
+   "coordinates": [
+    647,
+    345
+   ],
+   "name": "República de Mina do Mato",
+   "strength": 1,
+   "flag": ""
+  },
+  {
+   "coordinates": [
+    733,
+    442
+   ],
+   "name": "República de Centro",
+   "strength": 1,
+   "flag": ""
+  },
+  {
+   "coordinates": [
+    366,
+    640
+   ],
+   "name": "República de Vila Nova Esperança",
+   "strength": 1,
+   "flag": ""
+  }
+ ],
+ "botNames": [
+  "Tribo de Ana Maria",
+  "Tribo de Argentina",
+  "Tribo de Boa Vista",
+  "Tribo de Bosque do Repouso",
+  "Tribo de Brasília",
+  "Tribo de Buenos Aires",
+  "Tribo de Ceará",
+  "Tribo de Cidade Mineira Nova",
+  "Tribo de Cidade Mineira Velha",
+  "Tribo de Comerciário",
+  "Tribo de Cruzeiro do Sul",
+  "Tribo de Distrito Industrial",
+  "Tribo de Fábio Silva",
+  "Tribo de Imigrantes",
+  "Tribo de Imperatriz",
+  "Tribo de Jardim Angélica",
+  "Tribo de Jardim Maristela",
+  "Tribo de Jardim Montevidéu",
+  "Tribo de Jardim das Paineiras",
+  "Tribo de Laranjinha",
+  "Tribo de Liberdade",
+  "Tribo de Linha Anta",
+  "Tribo de Lote Seis",
+  "Tribo de Maria Céu",
+  "Tribo de Metropol",
+  "Tribo de Michel",
+  "Tribo de Milanese",
+  "Tribo de Mina do Toco",
+  "Tribo de Monte Castelo",
+  "Tribo de Morro Albino",
+  "Tribo de Mãe Luzia",
+  "Tribo de Nossa Senhora do Carmo",
+  "Tribo de Operária Nova",
+  "Tribo de Paraíso",
+  "Tribo de Pedro Zanivan",
+  "Tribo de Pio Corrêa",
+  "Tribo de Poço Um",
+  "Tribo de Progresso",
+  "Tribo de Próspera",
+  "Tribo de Recanto Verde",
+  "Tribo de Renascer",
+  "Tribo de Santa Augusta",
+  "Tribo de Santa Bárbara",
+  "Tribo de Santa Catarina",
+  "Tribo de Santa Luzia",
+  "Tribo de Santo Antônio",
+  "Tribo de São Cristóvão",
+  "Tribo de São Francisco",
+  "Tribo de São João",
+  "Tribo de São Luís",
+  "Tribo de São Sebastião",
+  "Tribo de Tereza Cristina",
+  "Tribo de Universitário",
+  "Tribo de Vera Cruz",
+  "Tribo de Vila Floresta I",
+  "Tribo de Vila Floresta II",
+  "Tribo de Vila Francesa",
+  "Tribo de Vila Isabel",
+  "Tribo de Vila Manaus",
+  "Tribo de Vila Miguel",
+  "Tribo de Vila Rica",
+  "Tribo de Vila São José",
+  "Tribo de Vila Visconde",
+  "Tribo de Vila Zuleima",
+  "Tribo de Wosocris"
+ ],
+ "places": [
+  {
+   "name": "Universitário",
+   "coordinates": [
+    506,
+    607
+   ]
+  },
+  {
+   "name": "Santa Augusta",
+   "coordinates": [
+    533,
+    560
+   ]
+  },
+  {
+   "name": "Paraíso",
+   "coordinates": [
+    553,
+    510
+   ]
+  },
+  {
+   "name": "Boa Vista",
+   "coordinates": [
+    520,
+    495
+   ]
+  },
+  {
+   "name": "Pinheirinho",
+   "coordinates": [
+    596,
+    581
+   ]
+  },
+  {
+   "name": "Milanese",
+   "coordinates": [
+    644,
+    566
+   ]
+  },
+  {
+   "name": "Santa Bárbara",
+   "coordinates": [
+    669,
+    501
+   ]
+  },
+  {
+   "name": "São Luís",
+   "coordinates": [
+    737,
+    559
+   ]
+  },
+  {
+   "name": "Santo Antônio",
+   "coordinates": [
+    609,
+    460
+   ]
+  },
+  {
+   "name": "Nossa Senhora da Salete",
+   "coordinates": [
+    925,
+    509
+   ]
+  },
+  {
+   "name": "Mina do Mato",
+   "coordinates": [
+    647,
+    345
+   ]
+  },
+  {
+   "name": "Próspera",
+   "coordinates": [
+    862,
+    443
+   ]
+  },
+  {
+   "name": "Brasília",
+   "coordinates": [
+    928,
+    426
+   ]
+  },
+  {
+   "name": "Comerciário",
+   "coordinates": [
+    777,
+    508
+   ]
+  },
+  {
+   "name": "Pio Corrêa",
+   "coordinates": [
+    796,
+    422
+   ]
+  },
+  {
+   "name": "São Cristóvão",
+   "coordinates": [
+    804,
+    463
+   ]
+  },
+  {
+   "name": "Mina Brasil",
+   "coordinates": [
+    821,
+    352
+   ]
+  },
+  {
+   "name": "Operária Nova",
+   "coordinates": [
+    653,
+    440
+   ]
+  },
+  {
+   "name": "Santa Catarina",
+   "coordinates": [
+    681,
+    412
+   ]
+  },
+  {
+   "name": "Vera Cruz",
+   "coordinates": [
+    699,
+    390
+   ]
+  },
+  {
+   "name": "Cruzeiro do Sul",
+   "coordinates": [
+    764,
+    371
+   ]
+  },
+  {
+   "name": "Centro",
+   "coordinates": [
+    733,
+    442
+   ]
+  },
+  {
+   "name": "Michel",
+   "coordinates": [
+    728,
+    516
+   ]
+  },
+  {
+   "name": "Ceará",
+   "coordinates": [
+    834,
+    517
+   ]
+  },
+  {
+   "name": "São Francisco",
+   "coordinates": [
+    504,
+    512
+   ]
+  },
+  {
+   "name": "Lote Seis",
+   "coordinates": [
+    723,
+    369
+   ]
+  },
+  {
+   "name": "Jardim Angélica",
+   "coordinates": [
+    572,
+    618
+   ]
+  },
+  {
+   "name": "Imigrantes",
+   "coordinates": [
+    1025,
+    430
+   ]
+  },
+  {
+   "name": "Jardim Maristela",
+   "coordinates": [
+    876,
+    524
+   ]
+  },
+  {
+   "name": "Bosque do Repouso",
+   "coordinates": [
+    786,
+    615
+   ]
+  },
+  {
+   "name": "Ana Maria",
+   "coordinates": [
+    857,
+    615
+   ]
+  },
+  {
+   "name": "São João",
+   "coordinates": [
+    848,
+    679
+   ]
+  },
+  {
+   "name": "Fábio Silva",
+   "coordinates": [
+    701,
+    587
+   ]
+  },
+  {
+   "name": "Recanto Verde",
+   "coordinates": [
+    710,
+    626
+   ]
+  },
+  {
+   "name": "Maria Céu",
+   "coordinates": [
+    613,
+    383
+   ]
+  },
+  {
+   "name": "Vila Rica",
+   "coordinates": [
+    974,
+    416
+   ]
+  },
+  {
+   "name": "Cristo Redentor",
+   "coordinates": [
+    925,
+    638
+   ]
+  },
+  {
+   "name": "Primeira Linha",
+   "coordinates": [
+    681,
+    725
+   ]
+  },
+  {
+   "name": "Jardim das Paineiras",
+   "coordinates": [
+    764,
+    706
+   ]
+  },
+  {
+   "name": "Renascer",
+   "coordinates": [
+    796,
+    673
+   ]
+  },
+  {
+   "name": "São Simão",
+   "coordinates": [
+    871,
+    277
+   ]
+  },
+  {
+   "name": "Dagostin",
+   "coordinates": [
+    753,
+    971
+   ]
+  },
+  {
+   "name": "Quarta Linha",
+   "coordinates": [
+    672,
+    1150
+   ]
+  },
+  {
+   "name": "Morro Estevão",
+   "coordinates": [
+    789,
+    807
+   ]
+  },
+  {
+   "name": "Pedro Zanivan",
+   "coordinates": [
+    709,
+    783
+   ]
+  },
+  {
+   "name": "Argentina",
+   "coordinates": [
+    934,
+    382
+   ]
+  },
+  {
+   "name": "Imperatriz",
+   "coordinates": [
+    469,
+    515
+   ]
+  },
+  {
+   "name": "São Marcos",
+   "coordinates": [
+    473,
+    198
+   ]
+  },
+  {
+   "name": "Metropol",
+   "coordinates": [
+    397,
+    227
+   ]
+  },
+  {
+   "name": "Poço Um",
+   "coordinates": [
+    357,
+    201
+   ]
+  },
+  {
+   "name": "Colonial",
+   "coordinates": [
+    307,
+    228
+   ]
+  },
+  {
+   "name": "Mãe Luzia",
+   "coordinates": [
+    170,
+    600
+   ]
+  },
+  {
+   "name": "São Defende",
+   "coordinates": [
+    239,
+    594
+   ]
+  },
+  {
+   "name": "Tereza Cristina",
+   "coordinates": [
+    543,
+    532
+   ]
+  },
+  {
+   "name": "Vila Isabel",
+   "coordinates": [
+    421,
+    404
+   ]
+  },
+  {
+   "name": "Progresso",
+   "coordinates": [
+    394,
+    569
+   ]
+  },
+  {
+   "name": "Buenos Aires",
+   "coordinates": [
+    1069,
+    259
+   ]
+  },
+  {
+   "name": "Archimedes Naspolini",
+   "coordinates": [
+    694,
+    249
+   ]
+  },
+  {
+   "name": "Coloninha Zilli",
+   "coordinates": [
+    558,
+    261
+   ]
+  },
+  {
+   "name": "Demboski",
+   "coordinates": [
+    1131,
+    416
+   ]
+  },
+  {
+   "name": "Linha Anta",
+   "coordinates": [
+    1359,
+    401
+   ]
+  },
+  {
+   "name": "Linha Batista",
+   "coordinates": [
+    1149,
+    291
+   ]
+  },
+  {
+   "name": "Linha Cabral",
+   "coordinates": [
+    1027,
+    227
+   ]
+  },
+  {
+   "name": "Mina do Toco",
+   "coordinates": [
+    677,
+    192
+   ]
+  },
+  {
+   "name": "Morro Albino",
+   "coordinates": [
+    618,
+    1200
+   ]
+  },
+  {
+   "name": "Vila Zuleima",
+   "coordinates": [
+    578,
+    384
+   ]
+  },
+  {
+   "name": "Sangão",
+   "coordinates": [
+    576,
+    823
+   ]
+  },
+  {
+   "name": "São Roque",
+   "coordinates": [
+    436,
+    1018
+   ]
+  },
+  {
+   "name": "Verdinho",
+   "coordinates": [
+    516,
+    1190
+   ]
+  },
+  {
+   "name": "Vila Floresta I",
+   "coordinates": [
+    531,
+    406
+   ]
+  },
+  {
+   "name": "Vila Floresta II",
+   "coordinates": [
+    527,
+    464
+   ]
+  },
+  {
+   "name": "Vila Selinger",
+   "coordinates": [
+    1275,
+    412
+   ]
+  },
+  {
+   "name": "Vila Francesa",
+   "coordinates": [
+    490,
+    416
+   ]
+  },
+  {
+   "name": "Vila Maria",
+   "coordinates": [
+    801,
+    1456
+   ]
+  },
+  {
+   "name": "Vila São Domingos",
+   "coordinates": [
+    655,
+    1353
+   ]
+  },
+  {
+   "name": "Cidade Mineira Nova",
+   "coordinates": [
+    437,
+    492
+   ]
+  },
+  {
+   "name": "Cidade Mineira Velha",
+   "coordinates": [
+    463,
+    549
+   ]
+  },
+  {
+   "name": "Distrito Industrial",
+   "coordinates": [
+    421,
+    455
+   ]
+  },
+  {
+   "name": "Jardim Montevidéu",
+   "coordinates": [
+    255,
+    528
+   ]
+  },
+  {
+   "name": "Laranjinha",
+   "coordinates": [
+    492,
+    286
+   ]
+  },
+  {
+   "name": "Liberdade",
+   "coordinates": [
+    470,
+    465
+   ]
+  },
+  {
+   "name": "Mina União",
+   "coordinates": [
+    365,
+    510
+   ]
+  },
+  {
+   "name": "Monte Castelo",
+   "coordinates": [
+    515,
+    374
+   ]
+  },
+  {
+   "name": "Nossa Senhora do Carmo",
+   "coordinates": [
+    300,
+    322
+   ]
+  },
+  {
+   "name": "Santa Luzia",
+   "coordinates": [
+    427,
+    619
+   ]
+  },
+  {
+   "name": "São Sebastião",
+   "coordinates": [
+    332,
+    575
+   ]
+  },
+  {
+   "name": "Vila Macarini",
+   "coordinates": [
+    287,
+    399
+   ]
+  },
+  {
+   "name": "Vila Manaus",
+   "coordinates": [
+    432,
+    562
+   ]
+  },
+  {
+   "name": "Vila Miguel",
+   "coordinates": [
+    430,
+    249
+   ]
+  },
+  {
+   "name": "Vila Nova Esperança",
+   "coordinates": [
+    366,
+    640
+   ]
+  },
+  {
+   "name": "Vila São José",
+   "coordinates": [
+    419,
+    309
+   ]
+  },
+  {
+   "name": "Vila Visconde",
+   "coordinates": [
+    371,
+    294
+   ]
+  },
+  {
+   "name": "Wosocris",
+   "coordinates": [
+    373,
+    362
+   ]
+  },
+  {
+   "name": "Capão Bonito",
+   "coordinates": [
+    586,
+    1035
+   ]
+  },
+  {
+   "name": "Primeira Linha Pontilhão",
+   "coordinates": [
+    536,
+    698
+   ]
+  }
+ ]
+}
