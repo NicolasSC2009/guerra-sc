@@ -72,7 +72,22 @@ Todo o código de `src/`, `tests/`, os arquivos de configuração e `src/scripts
 
 Todas são permissivas: MIT na grande maioria. As exceções são `lit` (BSD-3-Clause), `d3` (ISC), `protobufjs` (BSD-3-Clause), `dompurify` (MPL-2.0 OR Apache-2.0, usada como Apache-2.0), `prom-client` (Apache-2.0, só no servidor), `dotenv` (BSD-2-Clause) e `rate-limiter-flexible` (ISC). O webpack gera `dist/js/vendors.*.js.LICENSE.txt` com os avisos das bibliotecas incluídas no bundle; esse arquivo deve ser publicado junto com o build.
 
-## 6. Pendências conhecidas
+## 6. Fase 2: código portado de `9d5c108` (MIT)
+
+Na fase 2 o motor do jogo foi trocado pelo do commit **`9d5c108`** (04/09/2025), a mesma base de regras que o FrontWars usa. Só foram copiadas pastas que são **MIT** naquele commit (conferido em `git show 9d5c108:LICENSE` e `git show 9d5c108:src/client/LICENSE-GPL.txt`, que cobre só `src/client/`):
+
+| Origem (`9d5c108`)                                                                                                                                                                                                                                                                  | Destino     | Observação                                                                                                                                             |
+| ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `src/core/**` (todo o motor: execuções, `Game*`, `PlayerImpl`, `UnitImpl`, ferrovia `RailNetwork*`/`Railroad`/`TrainStation`, `TrainExecution`, `FactoryExecution`, IA `FakeHumanExecution`/`BotBehavior`, times `TeamAssignment`, `Schemas`, `StatsSchemas`, `DefaultConfig` etc.) | `src/core/` | MIT. Depois de copiado, foi alterado para o GUERRA SC (ver abaixo).                                                                                    |
+| `tests/**` do núcleo (`tests/*.test.ts` de regras, `tests/core/**`, `tests/util/**`) e os mapas de teste `tests/testdata/maps/{plains,big_plains,half_land_half_ocean,ocean_and_land}`                                                                                              | `tests/`    | MIT (fora de `src/client`). Os testes de cliente (`InputHandler`, `LangSvg`, `AutoUpgrade`…) **não** foram copiados. `TestServerConfig` foi reescrito. |
+
+**Não foi copiado nada** de `src/client/` posterior a `9866dbb` (GPL v3), de `map-generator/` (AGPL v3), de `resources/` posterior a `9866dbb` nem de commits depois de `9d5c108`. O arquivo `resources/QuickChat.json` exigido pelo esquema do núcleo foi escrito de novo (só chaves). Toda a interface nova do jogo (barra de construção, menu de construção/alvo, painel do jogador, camadas de trilhos, veneno, trens/aviões/drones, eventos) foi escrita para este projeto em cima do cliente MIT de `9866dbb`.
+
+Alterações do GUERRA SC sobre o núcleo portado (todas MIT, deste projeto): unidades novas (`AntiAir`, `Airport`, `Airplane`, `Drone`, `RonaldoMissile`) e execuções (`AntiAirExecution`, `AntiAirMissileExecution`, `AirportExecution`, `AirplaneExecution`, `DroneExecution`, veneno em `NukeExecution`); remoção da Bomba de Hidrogênio; rio atravessável (`GameMap.isRiver`/`isNavigable`, `TerrainType.River`); mina de carvão pagando nas paradas de trem e ganho por parada com desconto (`TrainStation`, `DefaultConfig.trainGold`); alcance do Antimíssil por nível (`samRange`); limite de bots por mapa; mensagens em português; `ServerConfig` sem R2/OpenTelemetry/JWT/Cloudflare/Stripe; `base64url` próprio no lugar da dependência `jose`; carregador de mapas empacotados (`TerrainMapFileLoader`); IA das nações usando as unidades novas.
+
+Dependências novas de execução (licenças permissivas): `seedrandom` (MIT), `fastpriorityqueue` (Apache-2.0), `colorjs.io` (MIT); `zod` subiu para 4.x (MIT).
+
+## 7. Pendências conhecidas
 
 - O filtro de palavrões (`obscenity`, MIT) continua ativo para nomes de jogadores humanos. Ele é para inglês; bots e nações ficaram fora do filtro.
 - Os nomes `GameMapType`/`PlayerType` e os textos internos em inglês vêm do upstream. Não são marca, mas a fase 3 (interface) deve traduzir o restante da UI do jogo (classificação, painéis), que ainda está em inglês.

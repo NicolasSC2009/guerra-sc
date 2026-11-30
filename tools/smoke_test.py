@@ -314,7 +314,10 @@ def run_map(browser, key, label, coast, problems):
     oc = ev(page, "() => __h.oceanNearPort()")
     if oc is not None:
         hotkey_at(page, "Digit7", oc)
-        check(wait_until(page, "() => __h.count('Warship') > 0", 6), "construiu Navio de guerra")
+        okw = wait_until(page, "() => __h.count('Warship') > 0", 6)
+        if not okw:
+            print("   diag navio:", ev(page, "async t => { const a = await __h.me().actions(t); const b = a.buildableUnits.find(x => x.type === 'Warship'); return JSON.stringify({b, river: __h.g.isRiver(t), ocean: __h.g.isOcean(t), land: __h.g.isLand(t), scr: __h.scr(t), on: __h.onScreen(t), port: __h.me().units('Port').map(p => [__h.g.x(p.tile()), __h.g.y(p.tile())]), t: [__h.g.x(t), __h.g.y(t)]}, (k, v) => typeof v === 'bigint' ? String(v) : v); }", oc))
+        check(okw, "construiu Navio de guerra")
     else:
         check(False, "sem agua perto do porto para o navio de guerra")
     ev(page, "c => __h.center(c[0], c[1] + 12, 5)", sc)

@@ -25,7 +25,7 @@ Cada byte tem esta estrutura:
 
 - bit 7: terra;
 - bit 6: litoral (terra com vizinho de água, ou água com vizinho de terra, vizinhança de 4);
-- bit 5: **oceano**. Água com este bit aceita portos, navios de guerra e comércio. Água sem ele é "lago": barcos de transporte cruzam (busca de até 300 px), mas não há portos;
+- bit 5: **oceano**. Água com este bit aceita portos, navios de guerra e comércio. Água sem ele é "lago": barcos de transporte cruzam (busca de até 300 px), mas não há portos. **GUERRA SC (fase 2):** terra **com** o bit 5 é **rio atravessável** (ver abaixo);
 - bits 0–4: magnitude:
   - terra: 0–30, em que < 10 é planície, 10–19 é planalto/colina e ≥ 20 é montanha (`GameMap.terrainType`);
   - água: `ceil(distância Manhattan até a água de litoral / 2)`, máximo 31.
@@ -51,13 +51,25 @@ O jogo não tem "terra não jogável": um pixel é terra ou água.
 - **Baías e lagoas:** na malha do IBGE, as águas internas (Baías Norte e Sul de Florianópolis, Babitonga, complexo lagunar de Laguna/Imaruí/Santo Antônio, lagoas do extremo sul) pertencem aos municípios. No ANADEM elas têm altitude **0**. Os pixels de SC com altitude ≤ 0,5 m, em manchas de pelo menos 30 px, viram água. Quando ligados ao mar, recebem o bit de oceano. A Ilha de Santa Catarina fica separada do continente pelas baías.
 - **Fora de SC (PR, RS, Argentina):** **água não navegável ("lago", sem bit de oceano)**. O formato não tem terra bloqueada, e o usuário quer só SC como área jogável. Por isso o território vizinho vira água: ninguém o conquista, não há portos nem navios de guerra ali, e o comércio não passa por lá. Barcos de transporte podem usar essa água como "lago" (regra do jogo: até 300 px do destino), o que permite desembarques pela fronteira seca. Na prévia essa água aparece em cinza. No jogo ela é desenhada com a cor da água normal; a fase de interface pode diferenciá-la (o tipo `Lake` já existe em `terrainType`).
 - **Rios:** trechos das **classes 1 e 2** de `data_front/sc-rios.geojson` (área de drenagem ≥ 1.000 km²), 1.082 trechos. Entre eles estão os rios Uruguai, Iguaçu, Canoas, Pelotas, Itajaí-Açu (e Itajaí do Norte, do Sul e do Oeste), Negro, Chapecó, Chapecozinho, do Peixe, Peperi-Guaçu, Tubarão, Araranguá, Itapocu, Tijucas, Canoinhas, Irani, das Antas, Marombas e Caveiras.
+
   - Largura do traço: **3 px (~0,86 km) na classe 1** e **2 px (~0,57 km) na classe 2**. A linha central também é rasterizada com `all_touched` e depois tornada **4-conexa**, preenchendo as ligações só diagonais. Assim o rio é contínuo também no mini-mapa, e nenhuma terra "pula" o rio pela diagonal. O jogo usa vizinhança de 4 e, no mini-mapa, um bloco 2×2 com água vira água; um caminho 4-conexo continua 4-conexo no mini-mapa, então os barcos conseguem navegar.
   - Ficam só os trechos a até 3 px de SC. Pedaços isolados com menos de 25 px que não tocam outra água são descartados.
   - **Todos os rios levam o bit de oceano**, inclusive a bacia do Uruguai e do Iguaçu, que não se liga ao Atlântico dentro do mapa. Dá para ter portos e navios nos rios. O comércio entre portos de corpos d'água diferentes simplesmente não acha caminho, e o jogo trata isso como `PathNotFound`.
-  - **Consequência de jogo:** rios são água, e o ataque por terra não atravessa água. Os rios largos dividem SC em vários blocos que só se ligam por barco, e as nações e IAs usam barcos de transporte para cruzar. Isso é decisão de regra da fase 2 (alternativas: pontes a cada N km, ou só a classe 1); basta mudar `river_classes` / `river_width_px` em `build_maps.py`.
+  - **Consequência de jogo (fase 2): rio atravessável.** Os pixels de rio **dentro de SC** (fora de baías/lagoas) são gravados como **terra + oceano** (bits 7 e 5 ligados, magnitude 0). O motor trata essa combinação como `TerrainType.River` (`GameMap.isRiver`): é terra conquistável a pé, mas também é água navegável para barcos (`GameMap.isNavigable`, usado na busca de caminho dos barcos e dos navios mercantes) e tem o bit de oceano (navio de guerra e comércio passam). Os trechos de rio fora de SC (por exemplo a margem gaúcha do Uruguai) continuam água comum. Não se constrói em cima do rio; o porto vai na **margem** (`isOceanShore` conta o rio como água e exclui o próprio rio). Com isso SC deixa de ficar dividida em blocos: o maior componente de terra contém mais de 99 % da terra (teste `tests/guerra/Rivers.test.ts`).
+  - **Multiplicadores do rio** (`DefaultConfig`, `RIVER_ATTACK_MAG = 160` e `RIVER_ATTACK_SPEED = 40`), comparados com o resto do terreno:
+
+    | Terreno  | perda do atacante (`mag`) | custo de tempo (`tileCost`) | relativo à planície                                   |
+    | -------- | ------------------------- | --------------------------- | ----------------------------------------------------- |
+    | Planície | 80                        | 16,5                        | 1× / 1×                                               |
+    | Colina   | 100                       | 20                          | 1,25× / 1,21×                                         |
+    | Montanha | 120                       | 25                          | 1,5× / 1,52×                                          |
+    | **Rio**  | **160**                   | **40**                      | **2× tropas / 2,42× tempo** (1,33× / 1,6× a montanha) |
+
+    Na prioridade de conquista (`AttackExecution.addNeighbors`) o rio pesa 3 (planície 1, colina 1,5, montanha 2), então o ataque contorna o rio quando pode. Os mesmos valores valem para terra de ninguém.
+
 - **Ilhas** com menos de 30 px viram água, como no original.
 - **Nações (40):** municípios escolhidos em ordem de população (Censo 2022), com distância mínima de 55 px (~16 km) entre as sedes, para espalhar as nações. Nome no formato **"República de {município}"**, na sede real do município (IBGE 2022), deslocada para o pixel de terra (fora do litoral) mais próximo quando cai em rio ou baía. `strength`, que multiplica as tropas iniciais da nação, é 3 para população ≥ 250 mil (Joinville, Florianópolis e Blumenau; São José fica de fora por estar perto demais de Florianópolis), 2 para ≥ 100 mil e 1 para o resto.
-- **Bots (tribos):** os outros 255 municípios, como **"Tribo de {município}"** (lista `botNames` no JSON). O `BotSpawner` usa a lista embaralhada. Com mais bots que nomes (o padrão é 400), os nomes se repetem com sufixo II, III etc.
+- **Bots (tribos):** os outros 255 municípios, como **"Tribo de {município}"** (lista `botNames` no JSON). O `BotSpawner` usa a lista embaralhada. **Máximo de 150 bots** neste mapa (fase 2).
 - **Rótulos:** `places` traz os 295 municípios (nome, posição da sede em pixels e população). **O OpenFront 9866dbb não desenha rótulos de lugares**: ele só desenha nomes de jogadores (`NameLayer`). Os dados ficaram prontos para a fase de interface criar uma camada de rótulos discretos.
 
 ## Criciúma (`Criciuma`, 1600 × 1760)
@@ -75,12 +87,13 @@ O jogo não tem "terra não jogável": um pixel é terra ou água.
 
   Os morros do norte (distrito de Rio Maina) e os morros isolados aparecem como colina ou montanha.
 
+- **Rios (fase 2):** os trechos dentro do município também viram rio atravessável (terra + oceano), com as mesmas regras do mapa de SC.
 - **Rios:** trechos de `criciuma-rios.geojson` com área de drenagem **≥ 100 km²** (classe 3: Rio Sangão, Rio dos Porcos e o trecho do Rio Mãe Luzia), traço de **2 px (~34 m)**, 4-conexo, com bit de oceano.
   - Os córregos menores (classe 4: Linha Anta, Maina, Ronco d'Água, sangas), com poucos metros de largura, **ficaram de fora**.
   - Na prática, os rios que passam no critério correm **na divisa** do município, que é traçada por eles: Sangão a oeste e ao sul, e Mãe Luzia. Por isso aparecem como a borda d'água do mapa, não como rios no meio da cidade. Só 1.699 px de rio ficaram. Isso é fiel aos dados: nenhum rio largo corta o interior de Criciúma.
 - **Fora do município:** água não navegável ("lago"), pelo mesmo motivo do mapa de SC.
 - **Nações (30):** os maiores bairros por área (IBGE, Censo 2022), com distância mínima de 90 px (~1,5 km). Nome **"República de {bairro}"**, no ponto interior do bairro (`representative_point` do shapely). Os bairros divididos entre os distritos Criciúma e Rio Maina (Coloninha Zilli, Vila Francesa, Vila Zuleima) são unidos antes. `strength` = 1.
-- **Bots:** os outros 65 bairros, como "Tribo de {bairro}". Com 400 bots os nomes se repetem até o sufixo "VII". É bom usar menos bots neste mapa (fase 2/3).
+- **Bots:** os outros 65 bairros, como "Tribo de {bairro}". **Máximo de 60 bots neste mapa** (150 no de SC), aplicado no motor (`maxBotsForMap`, `DefaultConfig.numBots`) e na tela de partida solo.
 - **Rótulos:** `places` com os 95 bairros (nome e ponto interior), para a fase de interface.
 
 ## Integração no código

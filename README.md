@@ -23,10 +23,10 @@ npm ci
 | Só o servidor (dev)                  | `npm run start:server-dev`                                                                                     | :3000; serve `static/` e a API de salas                                                                                                                                                     |
 | Build do cliente para o servidor     | `npm run build-prod`                                                                                           | `static/`; depois `npm run start:server` (ou `GAME_ENV=dev npm run start:server`) serve tudo em :3000                                                                                       |
 | **Build estático (só modo solo)**    | `npm run build-static`                                                                                         | `dist/`: arquivos estáticos, caminhos relativos, sem servidor                                                                                                                               |
-| Testes do OpenFront                  | `npm test`                                                                                                     | Jest (3 suítes)                                                                                                                                                                             |
+| Testes                               | `npm test`                                                                                                     | Jest: testes do núcleo portados do `9d5c108` + `tests/guerra/*` (preços, níveis, mina, Antimíssil × Antiaérea, Ronaldo, Drone, Avião, rios, limite de bots)                                 |
 | Regerar os mapas                     | `python3 tools/maps/build_maps.py all`                                                                         | `resources/maps/*` e `data/preview/*`                                                                                                                                                       |
 | Regerar ícones, sprites e bandeiras  | `python3 tools/make_assets.py`                                                                                 | `resources/images`, `resources/flags`, `src/client/data/countries.json`                                                                                                                     |
-| Teste de fumaça                      | `python3 -m http.server 8790 --directory dist &` e depois `python3 tools/smoke_test.py http://127.0.0.1:8790/` | partida solo nos dois mapas, capturas em `screenshots/`                                                                                                                                     |
+| Teste de fumaça                      | `python3 -m http.server 8790 --directory dist &` e depois `python3 tools/smoke_test.py http://127.0.0.1:8790/` | partida solo nos dois mapas: constrói cada prédio, sobe nível, lança cada míssil, drone e avião, espera trem e navio mercante; capturas em `screenshots/` (`--map Criciuma` roda um só)     |
 | Testar com CSP                       | `python3 tools/serve_csp.py 8791 [--relaxed]` e depois `python3 tools/smoke_test.py http://127.0.0.1:8791/`    | serve `dist/` com CSP restritiva                                                                                                                                                            |
 
 ### Modo solo sem servidor
@@ -61,6 +61,29 @@ Para tirar o `'unsafe-inline'` de `style-src`, a fase de interface precisa:
 Atribuições `element.style.x = ...` por JS são permitidas pela CSP.
 
 O iframe precisa de `worker-src 'self'`, ou de `script-src 'self'` como fallback, para o Web Worker da simulação.
+
+## Regras e unidades (fase 2)
+
+O motor é o do OpenFront `9d5c108` (o mesmo do FrontWars), portado de `src/core` (MIT; ver `LICENSES.md`), com as mudanças do GUERRA SC. Preços em reais (iguais aos do FrontWars):
+
+| Item            | Tecla | Preço                                          | Efeito                                                     |
+| --------------- | ----- | ---------------------------------------------- | ---------------------------------------------------------- |
+| Cidade          | 1     | R$ 125 mil, dobra a cada uma até R$ 1 mi       | +250 mil de população máxima por nível                     |
+| Mina de carvão  | 2     | conta junto com o Porto (R$ 125 mil → R$ 1 mi) | gera trens; trem que para nela rende dinheiro              |
+| Porto           | 3     | idem                                           | navios mercantes; barcos no mar e nos rios                 |
+| Defesa          | 4     | R$ 50 mil, +50 mil, até R$ 250 mil             | raio 30: 5× tropas e 3× tempo para conquistar              |
+| Base de mísseis | 5     | R$ 1 mi                                        | nível = mísseis/drones simultâneos; recarga 7,5 s          |
+| Antimíssil      | 6     | R$ 1,5 mi, depois R$ 3 mi                      | intercepta os mísseis Fabio, Isac (ogivas) e Ronaldo       |
+| Antiaérea       | Z     | R$ 1,125 mi, depois R$ 2,25 mi                 | derruba aviões e drones                                    |
+| Aeroporto       | X     | R$ 1 mi                                        | nível = aviões simultâneos                                 |
+| Navio de guerra | 7     | R$ 250 mil, +250 mil, até R$ 1 mi              | como no FrontWars                                          |
+| Míssil Fabio    | 8     | R$ 750 mil                                     | cratera: raio 12 tudo, até 30 metade                       |
+| Míssil Ronaldo  | 9     | R$ 1,5 mi                                      | nuvem de veneno permanente (raio 30): ninguém constrói     |
+| Míssil Isac     | 0     | R$ 35 mi                                       | várias ogivas espalhadas                                   |
+| Drone           | V     | R$ 400 mil                                     | −1 nível na maior construção inimiga num raio de 20        |
+| Avião           | B     | grátis                                         | leva 1/5 das tropas por cima de tudo e desembarca atacando |
+
+Barra de construção embaixo (tela larga): clique num item ou aperte a tecla e depois clique no mapa (Esc cancela). Clicar com o item escolhido em cima de uma construção igual sobe o nível. Botão direito abre o menu radial (construir/alvo, info, barco, avião). A proporção de ataque passou para **T** (−10 %) e **Y** (+10 %). Rios: ver `data/MAPS.md`.
 
 ## Estrutura do código (para as próximas fases)
 
