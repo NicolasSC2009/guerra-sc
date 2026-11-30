@@ -1,4 +1,4 @@
-import { unitName } from "./UnitNames";
+import { genderize, possessive, unitName } from "./UnitNames";
 import { simpleHash, toInt, withinInt } from "../Util";
 import {
   AllUnitParams,
@@ -200,7 +200,7 @@ export class UnitImpl implements Unit {
     this._owner._units.push(this);
     this.mg.addUpdate(this.toUpdate());
     this.mg.displayMessage(
-      `Sua ${unitName(this.type())} foi capturada por ${newOwner.displayName()}`,
+      `${possessive(this.type()) === "sua" ? "Sua" : "Seu"} ${unitName(this.type())} foi ${genderize(this.type(), "capturado", "capturada")} por ${newOwner.displayName()}`,
       MessageType.UNIT_CAPTURED_BY_ENEMY,
       this._lastOwner.id(),
     );
@@ -232,7 +232,7 @@ export class UnitImpl implements Unit {
     this.mg.removeUnit(this);
     if (displayMessage !== false && this._type !== UnitType.MIRVWarhead) {
       this.mg.displayMessage(
-        `${unitName(this._type)} destruída`,
+        `${unitName(this._type)} ${genderize(this._type, "destruído", "destruída")}`,
         MessageType.UNIT_DESTROYED,
         this.owner().id(),
       );

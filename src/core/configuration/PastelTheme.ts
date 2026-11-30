@@ -19,12 +19,13 @@ export class PastelTheme implements Theme {
 
   private background = colord({ r: 60, g: 60, b: 60 });
   private shore = colord({ r: 204, g: 203, b: 158 });
+  // GUERRA SC: cratera (terra queimada), para nao confundir com o veneno
   private falloutColors = [
-    colord({ r: 120, g: 255, b: 71 }), // Original color
-    colord({ r: 130, g: 255, b: 85 }), // Slightly lighter
-    colord({ r: 110, g: 245, b: 65 }), // Slightly darker
-    colord({ r: 125, g: 255, b: 75 }), // Warmer tint
-    colord({ r: 115, g: 250, b: 68 }), // Cooler tint
+    colord({ r: 74, g: 62, b: 52 }),
+    colord({ r: 84, g: 70, b: 58 }),
+    colord({ r: 64, g: 56, b: 50 }),
+    colord({ r: 92, g: 76, b: 60 }),
+    colord({ r: 58, g: 52, b: 48 }),
   ];
   private water = colord({ r: 70, g: 132, b: 180 });
   private shorelineWater = colord({ r: 100, g: 143, b: 255 });

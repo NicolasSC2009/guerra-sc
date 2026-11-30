@@ -340,6 +340,10 @@ export class StructureLayer implements Layer {
     unit: UnitView,
   ) {
     let color = this.theme.borderColor(unit.owner());
+    // GUERRA SC: cores muito claras somem sobre o territorio; escurece
+    if (color.brightness() > 0.7) {
+      color = color.darken(0.45);
+    }
     if (unit.type() == UnitType.Construction) {
       color = underConstructionColor;
     }

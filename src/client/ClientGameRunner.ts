@@ -192,6 +192,14 @@ export class ClientGameRunner {
 
     this.renderer.initialize();
     this.input.initialize();
+    // GUERRA SC: gancho somente-leitura para o teste de fumaca (?gsc_test)
+    if (new URLSearchParams(window.location.search).has("gsc_test")) {
+      (window as unknown as Record<string, unknown>).__gscTest = {
+        game: this.gameView,
+        transform: this.renderer.transformHandler,
+        uiState: this.renderer.uiState,
+      };
+    }
     this.worker.start((gu: GameUpdateViewData | ErrorUpdate) => {
       if ("errMsg" in gu) {
         showErrorModal(

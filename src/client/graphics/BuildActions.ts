@@ -44,7 +44,8 @@ export function performAction(
   const cell = new Cell(game.x(tile), game.y(tile));
   const me = game.myPlayer();
   if (type === UnitType.Airplane) {
-    const troops = me ? Math.floor(me.troops() * uiState.attackRatio) : null;
+    // o aviao leva sempre 1/5 das tropas (regra do motor quando troops = null)
+    const troops = null;
     eventBus.emit(new SendAirplaneIntentEvent(cell, troops));
     return true;
   }

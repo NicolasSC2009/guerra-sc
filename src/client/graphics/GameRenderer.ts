@@ -206,11 +206,8 @@ export class GameRenderer {
     window.addEventListener("resize", () => this.resizeCanvas());
     this.resizeCanvas();
 
-    this.transformHandler = new TransformHandler(
-      this.game,
-      this.eventBus,
-      this.canvas,
-    );
+    // GUERRA SC: usa o mesmo TransformHandler das camadas (o original criava
+    // um segundo aqui, e os dois podiam ficar dessincronizados).
 
     requestAnimationFrame(() => this.renderGame());
   }

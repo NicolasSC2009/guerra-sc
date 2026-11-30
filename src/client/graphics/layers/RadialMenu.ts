@@ -398,10 +398,8 @@ export class RadialMenu implements Layer {
       if (plane !== undefined && plane.canBuild !== false) {
         this.activateMenuElement(Slot.Airplane, "#6b4fb1", airplaneIcon, () => {
           this.eventBus.emit(
-            new SendAirplaneIntentEvent(
-              clicked,
-              Math.floor(this.uiState.attackRatio * myPlayer.troops()),
-            ),
+            // o aviao leva 1/5 das tropas (regra do motor)
+            new SendAirplaneIntentEvent(clicked, null),
           );
         });
       }

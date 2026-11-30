@@ -28,3 +28,24 @@ const NAMES: Record<UnitType, string> = {
 export function unitName(type: UnitType): string {
   return NAMES[type] ?? type;
 }
+
+const FEMININE = new Set<UnitType>([
+  UnitType.MissileSilo,
+  UnitType.DefensePost,
+  UnitType.City,
+  UnitType.MIRVWarhead,
+  UnitType.Construction,
+  UnitType.Factory,
+  UnitType.AntiAir,
+]);
+
+// "sua cidade" / "seu porto"; "destruída" / "destruído"
+export function isFeminine(type: UnitType): boolean {
+  return FEMININE.has(type);
+}
+export function possessive(type: UnitType): string {
+  return isFeminine(type) ? "sua" : "seu";
+}
+export function genderize(type: UnitType, masc: string, fem: string): string {
+  return isFeminine(type) ? fem : masc;
+}
