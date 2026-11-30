@@ -840,7 +840,10 @@ export class DefaultConfig implements Config {
   // GUERRA SC: cresce com o nivel (70; 81,4; 90; 96,7; 102 ... ate 150).
   samRange(level: number): number {
     const l = Math.max(1, level);
-    return Math.min(this.maxSamRange(), 150 - 480 / (l + 5));
+    return Math.min(
+      this.maxSamRange(),
+      this.defaultSamRange() + (80 - 480 / (l + 5)),
+    );
   }
   maxSamRange(): number {
     return 150;

@@ -177,7 +177,12 @@ export class WinModal extends LitElement implements Layer {
 
   tick() {
     const myPlayer = this.game.myPlayer();
-    if (!this.hasShownDeathModal && myPlayer && !myPlayer.isAlive()) {
+    if (
+      !this.hasShownDeathModal &&
+      myPlayer &&
+      !this.game.inSpawnPhase() &&
+      !myPlayer.isAlive()
+    ) {
       this.hasShownDeathModal = true;
       this._title = translateText("win_modal.died");
       this.won = false;

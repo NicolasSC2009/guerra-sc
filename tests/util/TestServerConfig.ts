@@ -2,59 +2,48 @@ import { GameEnv, ServerConfig } from "../../src/core/configuration/Config";
 import { GameMapType } from "../../src/core/game/Game";
 import { GameID } from "../../src/core/Schemas";
 
+// GUERRA SC: configuracao de servidor para os testes (sem servicos externos).
 export class TestServerConfig implements ServerConfig {
-  region(): string {
-    return "test";
+  domain(): string {
+    return "localhost";
+  }
+  subdomain(): string {
+    return "";
   }
   turnIntervalMs(): number {
-    throw new Error("Method not implemented.");
+    return 100;
   }
   gameCreationRate(): number {
-    throw new Error("Method not implemented.");
+    return 1000;
   }
-  lobbyMaxPlayers(map: GameMapType): number {
-    throw new Error("Method not implemented.");
-  }
-  discordRedirectURI(): string {
-    throw new Error("Method not implemented.");
+  lobbyMaxPlayers(_map: GameMapType): number {
+    return 10;
   }
   numWorkers(): number {
-    throw new Error("Method not implemented.");
+    return 1;
   }
-  workerIndex(gameID: GameID): number {
-    throw new Error("Method not implemented.");
+  workerIndex(_gameID: GameID): number {
+    return 0;
   }
-  workerPath(gameID: GameID): string {
-    throw new Error("Method not implemented.");
+  workerPath(_gameID: GameID): string {
+    return "w0";
   }
-  workerPort(gameID: GameID): number {
-    throw new Error("Method not implemented.");
+  workerPort(_gameID: GameID): number {
+    return 3001;
   }
-  workerPortByIndex(workerID: number): number {
-    throw new Error("Method not implemented.");
+  workerPortByIndex(_workerID: number): number {
+    return 3001;
   }
   env(): GameEnv {
-    throw new Error("Method not implemented.");
+    return GameEnv.Dev;
   }
   adminToken(): string {
-    throw new Error("Method not implemented.");
+    return "test";
   }
   adminHeader(): string {
-    throw new Error("Method not implemented.");
+    return "x-admin-key";
   }
   gitCommit(): string {
-    throw new Error("Method not implemented.");
-  }
-  r2Bucket(): string {
-    throw new Error("Method not implemented.");
-  }
-  r2Endpoint(): string {
-    throw new Error("Method not implemented.");
-  }
-  r2AccessKey(): string {
-    throw new Error("Method not implemented.");
-  }
-  r2SecretKey(): string {
-    throw new Error("Method not implemented.");
+    return "0000000000000000000000000000000000000000";
   }
 }
