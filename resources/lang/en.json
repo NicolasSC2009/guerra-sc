@@ -220,6 +220,25 @@
     "keep": "Keep watching"
   },
   "events_display": {
-    "unit_voluntarily_deleted": "Building removed"
+    "unit_voluntarily_deleted": "Building removed",
+    "focus": "Focus",
+    "accept": "Accept",
+    "reject": "Reject",
+    "alliance_request": "{name} requests an alliance!",
+    "alliance_accepted": "{name} accepted your alliance request",
+    "alliance_rejected": "{name} rejected your alliance request",
+    "you_betrayed": "You broke your alliance with {name}, making you a TRAITOR",
+    "betrayed_you": "{name} broke their alliance with you",
+    "alliance_expired": "Your alliance with {name} expired",
+    "attack_request": "{name} requests you attack {target}",
+    "sent_to": "Sent",
+    "alliance_expiring": "Your alliance with {name} expires in 30 s",
+    "renew": "Renew",
+    "alliance_renewed": "Alliance with {name} renewed",
+    "plane": "Plane",
+    "boat": "Boat",
+    "retreating": "(retreating...)",
+    "hide": "Hide",
+    "events": "Events"
   }
 }

@@ -1,4 +1,4 @@
-import { renderNumber, renderTroops } from "../../client/Utils";
+import { renderGold, renderTroops } from "../../client/Utils";
 import { PseudoRandom } from "../PseudoRandom";
 import { ClientID } from "../Schemas";
 import {
@@ -639,12 +639,12 @@ export class PlayerImpl implements Player {
 
     this.sentDonations.push(new Donation(recipient, this.mg.ticks()));
     this.mg.displayMessage(
-      `Sent ${renderTroops(troops)} troops to ${recipient.name()}`,
+      `Enviou ${renderTroops(troops)} tropas para ${recipient.name()}`,
       MessageType.SENT_TROOPS_TO_PLAYER,
       this.id(),
     );
     this.mg.displayMessage(
-      `Received ${renderTroops(troops)} troops from ${this.name()}`,
+      `Recebeu ${renderTroops(troops)} tropas de ${this.name()}`,
       MessageType.RECEIVED_TROOPS_FROM_PLAYER,
       recipient.id(),
     );
@@ -659,12 +659,12 @@ export class PlayerImpl implements Player {
 
     this.sentDonations.push(new Donation(recipient, this.mg.ticks()));
     this.mg.displayMessage(
-      `Sent ${renderNumber(gold)} gold to ${recipient.name()}`,
+      `Enviou ${renderGold(gold)} para ${recipient.name()}`,
       MessageType.SENT_GOLD_TO_PLAYER,
       this.id(),
     );
     this.mg.displayMessage(
-      `Received ${renderNumber(gold)} gold from ${this.name()}`,
+      `Recebeu ${renderGold(gold)} de ${this.name()}`,
       MessageType.RECEIVED_GOLD_FROM_PLAYER,
       recipient.id(),
       gold,

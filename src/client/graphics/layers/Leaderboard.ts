@@ -4,7 +4,7 @@ import { unsafeHTML } from "lit/directives/unsafe-html.js";
 import { EventBus, GameEvent } from "../../../core/EventBus";
 import { GameView, PlayerView, UnitView } from "../../../core/game/GameView";
 import { ClientID } from "../../../core/Schemas";
-import { renderNumber } from "../../Utils";
+import { renderGold, renderNumber } from "../../Utils";
 import { Layer } from "./Layer";
 
 interface Entry {
@@ -83,7 +83,7 @@ export class Leaderboard extends LitElement implements Layer {
         score: formatPercentage(
           player.numTilesOwned() / numTilesWithoutFallout,
         ),
-        gold: renderNumber(player.gold()),
+        gold: renderGold(player.gold()),
         troops: renderNumber(troops),
         isMyPlayer: player == myPlayer,
         player: player,
@@ -110,7 +110,7 @@ export class Leaderboard extends LitElement implements Layer {
         score: formatPercentage(
           myPlayer.numTilesOwned() / this.game.numLandTiles(),
         ),
-        gold: renderNumber(myPlayer.gold()),
+        gold: renderGold(myPlayer.gold()),
         troops: renderNumber(myPlayerTroops),
         isMyPlayer: true,
         player: myPlayer,
@@ -252,7 +252,7 @@ export class Leaderboard extends LitElement implements Layer {
           class="leaderboard-close-button"
           @click=${() => this.hideLeaderboard()}
         >
-          Hide
+          Esconder
         </button>
         <button
           class="leaderboard-top-five-button"
@@ -261,16 +261,16 @@ export class Leaderboard extends LitElement implements Layer {
             this.updateLeaderboard();
           }}
         >
-          ${this.showTopFive ? "Show All" : "Show Top 5"}
+          ${this.showTopFive ? "Mostrar todos" : "Mostrar 5 primeiros"}
         </button>
         <table>
           <thead>
             <tr>
-              <th>Rank</th>
-              <th>Player</th>
-              <th>Owned</th>
-              <th>Gold</th>
-              <th>Troops</th>
+              <th>#</th>
+              <th>Jogador</th>
+              <th>Território</th>
+              <th>Dinheiro</th>
+              <th>Tropas</th>
             </tr>
           </thead>
           <tbody>

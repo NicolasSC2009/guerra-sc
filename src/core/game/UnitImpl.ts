@@ -1,3 +1,4 @@
+import { unitName } from "./UnitNames";
 import { simpleHash, toInt, withinInt } from "../Util";
 import {
   AllUnitParams,
@@ -199,12 +200,12 @@ export class UnitImpl implements Unit {
     this._owner._units.push(this);
     this.mg.addUpdate(this.toUpdate());
     this.mg.displayMessage(
-      `Your ${this.type()} was captured by ${newOwner.displayName()}`,
+      `Sua ${unitName(this.type())} foi capturada por ${newOwner.displayName()}`,
       MessageType.UNIT_CAPTURED_BY_ENEMY,
       this._lastOwner.id(),
     );
     this.mg.displayMessage(
-      `Captured ${this.type()} from ${this._lastOwner.displayName()}`,
+      `Capturou ${unitName(this.type())} de ${this._lastOwner.displayName()}`,
       MessageType.CAPTURED_ENEMY_UNIT,
       newOwner.id(),
     );
@@ -231,7 +232,7 @@ export class UnitImpl implements Unit {
     this.mg.removeUnit(this);
     if (displayMessage !== false && this._type !== UnitType.MIRVWarhead) {
       this.mg.displayMessage(
-        `Your ${this._type} was destroyed`,
+        `${unitName(this._type)} destruída`,
         MessageType.UNIT_DESTROYED,
         this.owner().id(),
       );

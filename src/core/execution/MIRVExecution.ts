@@ -79,7 +79,7 @@ export class MirvExecution implements Execution {
       this.mg.displayIncomingUnit(
         this.nuke.id(),
         // TODO TranslateText
-        `⚠️⚠️⚠️ ${this.player.name()} - MIRV INBOUND ⚠️⚠️⚠️`,
+        `⚠️ ${this.player.name()} - MÍSSIL ISAC A CAMINHO ⚠️`,
         MessageType.MIRV_INBOUND,
         this.targetPlayer.id(),
       );

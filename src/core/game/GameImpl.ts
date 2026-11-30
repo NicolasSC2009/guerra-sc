@@ -1,4 +1,4 @@
-import { renderNumber } from "../../client/Utils";
+import { renderGold } from "../../client/Utils";
 import { Config } from "../configuration/Config";
 import { AllPlayersStats, ClientID, Winner } from "../Schemas";
 import { simpleHash } from "../Util";
@@ -918,9 +918,7 @@ export class GameImpl implements Game {
   conquerPlayer(conqueror: Player, conquered: Player) {
     const gold = conquered.gold();
     this.displayMessage(
-      `Conquered ${conquered.displayName()} received ${renderNumber(
-        gold,
-      )} gold`,
+      `Conquistou ${conquered.displayName()} e recebeu ${renderGold(gold)}`,
       MessageType.CONQUERED_PLAYER,
       conqueror.id(),
       gold,

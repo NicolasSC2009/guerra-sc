@@ -220,6 +220,25 @@
     "keep": "Continuar assistindo"
   },
   "events_display": {
-    "unit_voluntarily_deleted": "Construção desmontada"
+    "unit_voluntarily_deleted": "Construção desmontada",
+    "focus": "Ver",
+    "accept": "Aceitar",
+    "reject": "Recusar",
+    "alliance_request": "{name} pede uma aliança!",
+    "alliance_accepted": "{name} aceitou sua aliança",
+    "alliance_rejected": "{name} recusou sua aliança",
+    "you_betrayed": "Você rompeu a aliança com {name} e virou TRAIDOR",
+    "betrayed_you": "{name} rompeu a aliança com você",
+    "alliance_expired": "Sua aliança com {name} acabou",
+    "attack_request": "{name} pede que você ataque {target}",
+    "sent_to": "Enviado para",
+    "alliance_expiring": "A aliança com {name} acaba em 30 s",
+    "renew": "Renovar",
+    "alliance_renewed": "Aliança com {name} renovada",
+    "plane": "Avião",
+    "boat": "Barco",
+    "retreating": "(recuando...)",
+    "hide": "Esconder",
+    "events": "Eventos"
   }
 }

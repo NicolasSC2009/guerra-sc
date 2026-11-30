@@ -17,18 +17,23 @@ import { TargetPlayerUpdate } from "../../../core/game/GameUpdates";
 import { AllianceExpiredUpdate } from "../../../core/game/GameUpdates";
 import { BrokeAllianceUpdate } from "../../../core/game/GameUpdates";
 import { AllianceRequestReplyUpdate } from "../../../core/game/GameUpdates";
-import { AllianceRequestUpdate } from "../../../core/game/GameUpdates";
+import {
+  AllianceRequestUpdate,
+  UnitIncomingUpdate,
+} from "../../../core/game/GameUpdates";
 import { GameUpdateType } from "../../../core/game/GameUpdates";
 import { ClientID } from "../../../core/Schemas";
 import { Layer } from "./Layer";
 import {
   CancelAttackIntentEvent,
   SendAllianceReplyIntentEvent,
+  SendAllianceExtensionIntentEvent,
 } from "../../Transport";
 import { unsafeHTML, UnsafeHTMLDirective } from "lit/directives/unsafe-html.js";
 import { DirectiveResult } from "lit/directive.js";
 
 import { onlyImages, sanitize } from "../../../core/Util";
+import { translateText } from "../../Utils";
 import { GameView, PlayerView, UnitView } from "../../../core/game/GameView";
 import { renderTroops } from "../../Utils";
 import { GoToPlayerEvent, GoToUnitEvent } from "./Leaderboard";
@@ -83,7 +88,65 @@ export class EventsDisplay extends LitElement implements Layer {
     [GameUpdateType.BrokeAlliance, (u) => this.onBrokeAllianceEvent(u)],
     [GameUpdateType.TargetPlayer, (u) => this.onTargetPlayerEvent(u)],
     [GameUpdateType.Emoji, (u) => this.onEmojiMessageEvent(u)],
+    [GameUpdateType.UnitIncoming, (u) => this.onUnitIncomingEvent(u)],
   ]);
+
+  // GUERRA SC: aviso de missil/drone/aviao/barco a caminho
+  onUnitIncomingEvent(event: UnitIncomingUpdate) {
+    const myPlayer = this.game.playerByClientID(this.clientID);
+    if (!myPlayer || myPlayer.smallID() !== event.playerID) return;
+    const unit = this.game.unit(event.unitID);
+    this.addEvent({
+      description: event.message,
+      createdAt: this.game.ticks(),
+      highlight: true,
+      type: event.messageType,
+      unsafeDescription: false,
+      buttons: unit
+        ? [
+            {
+              text: translateText("events_display.focus"),
+              className: "btn-gray",
+              action: () => this.eventBus.emit(new GoToUnitEvent(unit)),
+              preventClose: true,
+            },
+          ]
+        : undefined,
+    });
+  }
+
+  // GUERRA SC: 30 s antes de a alianca expirar, oferece renovar
+  private promptedAlliances = new Set<number>();
+  private checkAllianceRenewal() {
+    const me = this.game.myPlayer();
+    if (!me || !me.isAlive()) return;
+    const offset = this.game.config().allianceExtensionPromptOffset();
+    for (const a of me.alliances()) {
+      const left = a.expiresAt - this.game.ticks();
+      if (left > offset || left <= 0 || this.promptedAlliances.has(a.id))
+        continue;
+      this.promptedAlliances.add(a.id);
+      if (!this.game.hasPlayer(a.other)) continue;
+      const other = this.game.player(a.other);
+      this.addEvent({
+        description: translateText("events_display.alliance_expiring", {
+          name: other.displayName(),
+        }),
+        createdAt: this.game.ticks(),
+        highlight: true,
+        type: MessageType.RENEW_ALLIANCE,
+        duration: offset,
+        buttons: [
+          {
+            text: translateText("events_display.renew"),
+            className: "btn",
+            action: () =>
+              this.eventBus.emit(new SendAllianceExtensionIntentEvent(other)),
+          },
+        ],
+      });
+    }
+  }
 
   constructor() {
     super();
@@ -96,6 +159,7 @@ export class EventsDisplay extends LitElement implements Layer {
   init() {}
 
   tick() {
+    if (this.game.ticks() % 10 === 0) this.checkAllianceRenewal();
     const updates = this.game.updatesSinceLastTick();
     for (const [ut, fn] of this.updateMap) {
       updates[ut]?.forEach((u) => fn(u));
@@ -136,7 +200,10 @@ export class EventsDisplay extends LitElement implements Layer {
 
     this.outgoingBoats = myPlayer
       .units()
-      .filter((u) => u.type() === UnitType.TransportShip);
+      .filter(
+        (u) =>
+          u.type() === UnitType.TransportShip || u.type() === UnitType.Airplane,
+      );
 
     this.requestUpdate();
   }
@@ -171,8 +238,12 @@ export class EventsDisplay extends LitElement implements Layer {
       return;
     }
 
+    // mensagens do motor podem ser chaves de traducao (events_display.*)
+    const text = event.message.startsWith("events_display.")
+      ? translateText(event.message, event.params ?? {})
+      : event.message;
     this.addEvent({
-      description: event.message,
+      description: text,
       createdAt: this.game.ticks(),
       highlight: true,
       type: event.messageType,
@@ -194,16 +265,18 @@ export class EventsDisplay extends LitElement implements Layer {
     ) as PlayerView;
 
     this.addEvent({
-      description: `${requestor.name()} requests an alliance!`,
+      description: translateText("events_display.alliance_request", {
+        name: requestor.name(),
+      }),
       buttons: [
         {
-          text: "Focus",
+          text: translateText("events_display.focus"),
           className: "btn-gray",
           action: () => this.eventBus.emit(new GoToPlayerEvent(requestor)),
           preventClose: true,
         },
         {
-          text: "Accept",
+          text: translateText("events_display.accept"),
           className: "btn",
           action: () =>
             this.eventBus.emit(
@@ -211,7 +284,7 @@ export class EventsDisplay extends LitElement implements Layer {
             ),
         },
         {
-          text: "Reject",
+          text: translateText("events_display.reject"),
           className: "btn-info",
           action: () =>
             this.eventBus.emit(
@@ -243,9 +316,12 @@ export class EventsDisplay extends LitElement implements Layer {
     ) as PlayerView;
 
     this.addEvent({
-      description: `${recipient.name()} ${
-        update.accepted ? "accepted" : "rejected"
-      } your alliance request`,
+      description: translateText(
+        update.accepted
+          ? "events_display.alliance_accepted"
+          : "events_display.alliance_rejected",
+        { name: recipient.name() },
+      ),
       type: update.accepted
         ? MessageType.ALLIANCE_ACCEPTED
         : MessageType.ALLIANCE_REJECTED,
@@ -264,7 +340,9 @@ export class EventsDisplay extends LitElement implements Layer {
 
     if (!betrayed.isTraitor() && traitor === myPlayer) {
       this.addEvent({
-        description: `You broke your alliance with ${betrayed.name()}, making you a TRAITOR`,
+        description: translateText("events_display.you_betrayed", {
+          name: betrayed.name(),
+        }),
         type: MessageType.ALLIANCE_BROKEN,
         highlight: true,
         createdAt: this.game.ticks(),
@@ -272,7 +350,9 @@ export class EventsDisplay extends LitElement implements Layer {
       });
     } else if (betrayed === myPlayer) {
       this.addEvent({
-        description: `${traitor.name()}, broke their alliance with you`,
+        description: translateText("events_display.betrayed_you", {
+          name: traitor.name(),
+        }),
         type: MessageType.ALLIANCE_BROKEN,
         highlight: true,
         createdAt: this.game.ticks(),
@@ -295,7 +375,9 @@ export class EventsDisplay extends LitElement implements Layer {
     if (!other || !myPlayer.isAlive() || !other.isAlive()) return;
 
     this.addEvent({
-      description: `Your alliance with ${other.name()} expired`,
+      description: translateText("events_display.alliance_expired", {
+        name: other.name(),
+      }),
       type: MessageType.ALLIANCE_EXPIRED,
       highlight: true,
       createdAt: this.game.ticks(),
@@ -311,7 +393,10 @@ export class EventsDisplay extends LitElement implements Layer {
     const target = this.game.playerBySmallID(event.targetID) as PlayerView;
 
     this.addEvent({
-      description: `${other.name()} requests you attack ${target.name()}`,
+      description: translateText("events_display.attack_request", {
+        name: other.name(),
+        target: target.name(),
+      }),
       type: MessageType.CHAT,
       highlight: true,
       createdAt: this.game.ticks(),
@@ -358,7 +443,7 @@ export class EventsDisplay extends LitElement implements Layer {
       });
     } else if (sender === myPlayer && recipient !== AllPlayers) {
       this.addEvent({
-        description: `Sent ${(recipient as PlayerView).displayName()}: ${
+        description: `${translateText("events_display.sent_to")} ${(recipient as PlayerView).displayName()}: ${
           update.emoji.message
         }`,
         unsafeDescription: true,
@@ -440,7 +525,9 @@ export class EventsDisplay extends LitElement implements Layer {
                         ) as PlayerView
                       )?.name()}
                     </button>
-                    ${attack.retreating ? "(retreating...)" : ""}
+                    ${attack.retreating
+                      ? translateText("events_display.retreating")
+                      : ""}
                   `,
                 )}
               </td>
@@ -473,7 +560,7 @@ export class EventsDisplay extends LitElement implements Layer {
                         >
                           ❌
                         </button>`
-                      : "(retreating...)"}
+                      : translateText("events_display.retreating")}
                   `,
                 )}
               </td>
@@ -501,7 +588,10 @@ export class EventsDisplay extends LitElement implements Layer {
                       translate="no"
                       @click=${() => this.emitGoToUnitEvent(boats)}
                     >
-                      Boat: ${renderTroops(boats.troops())}
+                      ${boats.type() === UnitType.Airplane
+                        ? translateText("events_display.plane")
+                        : translateText("events_display.boat")}:
+                      ${renderTroops(boats.troops())}
                     </button>
                   `,
                 )}
@@ -545,7 +635,7 @@ export class EventsDisplay extends LitElement implements Layer {
                 : ""}"
               @click=${this.toggleHidden}
             >
-              Hide
+              ${translateText("events_display.hide")}
             </button>
           </div>
           <button
@@ -554,7 +644,7 @@ export class EventsDisplay extends LitElement implements Layer {
               : "hidden"}"
             @click=${this.toggleHidden}
           >
-            Events
+            ${translateText("events_display.events")}
             <span
               class="${this.newEvents
                 ? ""

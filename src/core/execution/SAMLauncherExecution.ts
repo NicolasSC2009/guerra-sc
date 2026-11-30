@@ -1,3 +1,4 @@
+import { unitName } from "../game/UnitNames";
 import {
   Execution,
   Game,
@@ -281,7 +282,7 @@ export class SAMLauncherExecution implements Execution {
       const hit = this.isHit(type, random);
       if (!hit) {
         this.mg.displayMessage(
-          `Antimíssil errou o alvo (${type})`,
+          `Antimíssil errou o alvo (${unitName(type)})`,
           MessageType.SAM_MISS,
           this.sam.owner().id(),
         );

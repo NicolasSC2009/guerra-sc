@@ -1,3 +1,4 @@
+import { unitName } from "../game/UnitNames";
 // GUERRA SC (fase 2): Drone. Sai da Base de misseis (usa uma vaga de
 // disparo), voa ate o ponto escolhido e tira 1 nivel da construcao de maior
 // nivel num raio de 20 tiles (nivel 1 -> destruida). Nao e interceptado pelo
@@ -106,15 +107,15 @@ export class DroneExecution implements Execution {
       const destroyed = lvl <= 1;
       this.mg.displayMessage(
         destroyed
-          ? `Drone destruiu ${target.type()} de ${owner.displayName()}`
-          : `Drone baixou ${target.type()} de ${owner.displayName()} para o nível ${lvl - 1}`,
+          ? `Drone destruiu ${unitName(target.type())} de ${owner.displayName()}`
+          : `Drone baixou ${unitName(target.type())} de ${owner.displayName()} para o nível ${lvl - 1}`,
         MessageType.DRONE_HIT,
         this.player.id(),
       );
       this.mg.displayMessage(
         destroyed
-          ? `Um drone de ${this.player.displayName()} destruiu sua construção`
-          : `Um drone de ${this.player.displayName()} baixou o nível da sua construção`,
+          ? `Um drone de ${this.player.displayName()} destruiu sua ${unitName(target.type())}`
+          : `Um drone de ${this.player.displayName()} baixou o nível da sua ${unitName(target.type())}`,
         MessageType.UNIT_DESTROYED,
         owner.id(),
       );

@@ -71,7 +71,7 @@ export class TransportShipExecution implements Execution {
       mg.config().boatMaxNumber()
     ) {
       mg.displayMessage(
-        `No boats available, max ${mg.config().boatMaxNumber()}`,
+        `Nenhum barco disponível (máximo ${mg.config().boatMaxNumber()})`,
         MessageType.ATTACK_FAILED,
         this.attacker.id(),
       );
@@ -138,7 +138,7 @@ export class TransportShipExecution implements Execution {
       mg.displayIncomingUnit(
         this.boat.id(),
         // TODO TranslateText
-        `Naval invasion incoming from ${this.attacker.displayName()}`,
+        `Invasão por barco de ${this.attacker.displayName()} a caminho`,
         MessageType.NAVAL_INVASION_INBOUND,
         this.targetID,
       );

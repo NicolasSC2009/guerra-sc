@@ -178,7 +178,7 @@ export class AttackExecution implements Execution {
     const deaths = this.attack.troops() * (malusPercent / 100);
     if (deaths) {
       this.mg.displayMessage(
-        `Attack cancelled, ${renderTroops(deaths)} soldiers killed during retreat.`,
+        `Ataque cancelado: ${renderTroops(deaths)} soldados morreram na retirada.`,
         MessageType.ATTACK_CANCELLED,
         this._owner.id(),
       );

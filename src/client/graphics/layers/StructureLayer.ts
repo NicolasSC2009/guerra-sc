@@ -9,6 +9,10 @@ import SAMMissileIcon from "../../../../resources/images/buildings/silo4.png";
 import SAMMissileReloadingIcon from "../../../../resources/images/buildings/silo4-reloading.png";
 import shieldIcon from "../../../../resources/images/buildings/fortAlt2.png";
 import cityIcon from "../../../../resources/images/buildings/cityAlt1.png";
+import mineIcon from "../../../../resources/images/buildings/mine1.png";
+import airportIcon from "../../../../resources/images/buildings/airport1.png";
+import antiAirIcon from "../../../../resources/images/buildings/antiair1.png";
+import antiAirReloadingIcon from "../../../../resources/images/buildings/antiair1-reloading.png";
 import { GameView, UnitView } from "../../../core/game/GameView";
 import { Cell, UnitType } from "../../../core/game/Game";
 import { GameUpdateType } from "../../../core/game/GameUpdates";
@@ -76,6 +80,25 @@ export class StructureLayer implements Layer {
       territoryRadius: 6.525,
       borderType: UnitBorderType.Square,
     },
+    // GUERRA SC (fase 2)
+    [UnitType.Factory]: {
+      icon: mineIcon,
+      borderRadius: 8.525,
+      territoryRadius: 6.525,
+      borderType: UnitBorderType.Diamond,
+    },
+    [UnitType.Airport]: {
+      icon: airportIcon,
+      borderRadius: 8.525,
+      territoryRadius: 6.525,
+      borderType: UnitBorderType.Square,
+    },
+    [UnitType.AntiAir]: {
+      icon: antiAirIcon,
+      borderRadius: 8.525,
+      territoryRadius: 6.525,
+      borderType: UnitBorderType.Hexagon,
+    },
   };
 
   constructor(
@@ -84,6 +107,12 @@ export class StructureLayer implements Layer {
   ) {
     this.theme = game.config().theme();
     this.loadIconData();
+    this.loadIcon("reloadingAntiAir", {
+      icon: antiAirReloadingIcon,
+      borderRadius: 8.525,
+      territoryRadius: 6.525,
+      borderType: UnitBorderType.Hexagon,
+    });
     this.loadIcon("reloadingSam", {
       icon: SAMMissileReloadingIcon,
       borderRadius: 8.525,
@@ -217,6 +246,8 @@ export class StructureLayer implements Layer {
 
     if (unitType == UnitType.SAMLauncher && unit.isInCooldown()) {
       icon = this.unitIcons.get("reloadingSam");
+    } else if (unitType == UnitType.AntiAir && unit.isInCooldown()) {
+      icon = this.unitIcons.get("reloadingAntiAir");
     } else {
       icon = this.unitIcons.get(iconType);
     }
@@ -232,10 +263,14 @@ export class StructureLayer implements Layer {
       this.clearCell(new Cell(this.game.x(tile), this.game.y(tile)));
     }
 
+    this.clearLevel(unit);
     if (!unit.isActive()) return;
 
     let borderColor = this.theme.borderColor(unit.owner());
-    if (unitType == UnitType.SAMLauncher && unit.isInCooldown()) {
+    if (
+      (unitType == UnitType.SAMLauncher || unitType == UnitType.AntiAir) &&
+      unit.isInCooldown()
+    ) {
       borderColor = reloadingColor;
     } else if (unit.type() == UnitType.Construction) {
       borderColor = underConstructionColor;
@@ -247,6 +282,53 @@ export class StructureLayer implements Layer {
     const startY = this.game.y(unit.tile()) - Math.floor(icon.height / 2);
     // Draw the icon
     this.renderIcon(icon, startX, startY, icon.width, icon.height, unit);
+    if (unit.type() !== UnitType.Construction && unit.level() > 1) {
+      this.drawLevel(unit);
+    }
+  }
+
+  // GUERRA SC: nivel da construcao em algarismos de 3x5 pixels, abaixo dela
+  private static readonly DIGITS: Record<string, string[]> = {
+    "0": ["###", "#.#", "#.#", "#.#", "###"],
+    "1": [".#.", "##.", ".#.", ".#.", "###"],
+    "2": ["###", "..#", "###", "#..", "###"],
+    "3": ["###", "..#", "###", "..#", "###"],
+    "4": ["#.#", "#.#", "###", "..#", "..#"],
+    "5": ["###", "#..", "###", "..#", "###"],
+    "6": ["###", "#..", "###", "#.#", "###"],
+    "7": ["###", "..#", "..#", "..#", "..#"],
+    "8": ["###", "#.#", "###", "#.#", "###"],
+    "9": ["###", "#.#", "###", "..#", "###"],
+  };
+  private readonly levelBoxes = new Map<number, [number, number, number]>();
+
+  private clearLevel(unit: UnitView) {
+    const box = this.levelBoxes.get(unit.id());
+    if (box === undefined) return;
+    const [x0, y0, w] = box;
+    this.context.clearRect(x0, y0, w, 7);
+    this.levelBoxes.delete(unit.id());
+  }
+
+  private drawLevel(unit: UnitView) {
+    const text = String(unit.level());
+    const w = text.length * 4 + 1;
+    const x0 = this.game.x(unit.tile()) - Math.floor(w / 2);
+    const y0 = this.game.y(unit.tile()) + 9;
+    this.context.fillStyle = "rgba(0,0,0,0.75)";
+    this.context.fillRect(x0, y0, w, 7);
+    this.context.fillStyle = "#ffffff";
+    for (let i = 0; i < text.length; i++) {
+      const rows = StructureLayer.DIGITS[text[i]];
+      for (let r = 0; r < 5; r++) {
+        for (let c = 0; c < 3; c++) {
+          if (rows[r][c] === "#") {
+            this.context.fillRect(x0 + 1 + i * 4 + c, y0 + 1 + r, 1, 1);
+          }
+        }
+      }
+    }
+    this.levelBoxes.set(unit.id(), [x0, y0, w]);
   }
 
   private renderIcon(
