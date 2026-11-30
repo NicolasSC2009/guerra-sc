@@ -12,7 +12,9 @@ import {
   UnitType,
 } from "../../../core/game/Game";
 import { TileRef } from "../../../core/game/GameMap";
-import { renderNumber, renderTroops } from "../../Utils";
+import { renderGold, renderTroops, translateText } from "../../Utils";
+import { PANEL_COUNTERS } from "../UnitCatalog";
+import goldIcon from "../../../../resources/images/GoldCoinIcon.svg";
 import targetIcon from "../../../../resources/images/TargetIconWhite.svg";
 import emojiIcon from "../../../../resources/images/EmojiIconWhite.svg";
 import donateIcon from "../../../../resources/images/DonateIconWhite.svg";
@@ -22,6 +24,7 @@ import {
   SendAllianceRequestIntentEvent,
   SendBreakAllianceIntentEvent,
   SendDonateIntentEvent,
+  SendDonateGoldIntentEvent,
   SendEmojiIntentEvent,
   SendTargetPlayerIntentEvent,
   SendEmbargoIntentEvent,
@@ -134,22 +137,22 @@ export class PlayerPanel extends LitElement implements Layer {
     this.requestUpdate();
   }
 
-  getTotalNukesSent(otherId: PlayerID): number {
-    const stats = this.g.player(otherId).stats();
-    if (!stats) {
-      return 0;
-    }
-    let sum = 0;
-    const nukes = stats.sentNukes[this.g.myPlayer().id()];
-    if (!nukes) {
-      return 0;
-    }
-    for (const nukeType in nukes) {
-      if (nukeType != UnitType.MIRVWarhead) {
-        sum += nukes[nukeType];
-      }
-    }
-    return sum;
+  private unitCounters(other: PlayerView) {
+    return PANEL_COUNTERS.map((c) => ({
+      icon: c.icon,
+      label: translateText(c.nameKey),
+      n: c.levels
+        ? other.totalUnitLevels(c.type)
+        : c.type === UnitType.Train
+          ? other.units(c.type).filter((u) => u.trainType() === "Engine").length
+          : other.units(c.type).length,
+    })).filter((c) => c.n > 0);
+  }
+
+  private handleDonateGoldClick(e: Event, other: PlayerView) {
+    e.stopPropagation();
+    this.eventBus.emit(new SendDonateGoldIntentEvent(other, null));
+    this.hide();
   }
 
   render() {
@@ -167,7 +170,8 @@ export class PlayerPanel extends LitElement implements Layer {
     }
     other = other as PlayerView;
 
-    const canDonate = this.actions.interaction?.canDonate;
+    const canDonate = this.actions.interaction?.canDonateTroops;
+    const canDonateGold = this.actions.interaction?.canDonateGold;
     const canSendAllianceRequest =
       this.actions.interaction?.canSendAllianceRequest;
     const canSendEmoji =
@@ -212,18 +216,20 @@ export class PlayerPanel extends LitElement implements Layer {
             <div class="grid grid-cols-2 gap-2">
               <div class="flex flex-col gap-1">
                 <!-- Gold -->
-                <div class="text-white text-opacity-80 text-sm px-2">Gold</div>
+                <div class="text-white text-opacity-80 text-sm px-2">
+                  ${translateText("control_panel.gold")}
+                </div>
                 <div
                   class="bg-opacity-50 bg-gray-700 rounded p-2 text-white"
                   translate="no"
                 >
-                  ${renderNumber(other.gold() || 0)}
+                  ${renderGold(other.gold() || 0n)}
                 </div>
               </div>
               <div class="flex flex-col gap-1">
                 <!-- Troops -->
                 <div class="text-white text-opacity-80 text-sm px-2">
-                  Troops
+                  ${translateText("control_panel.troops")}
                 </div>
                 <div
                   class="bg-opacity-50 bg-gray-700 rounded p-2 text-white"
@@ -236,29 +242,51 @@ export class PlayerPanel extends LitElement implements Layer {
 
             <!-- Attitude section -->
             <div class="flex flex-col gap-1">
-              <div class="text-white text-opacity-80 text-sm px-2">Traitor</div>
+              <div class="text-white text-opacity-80 text-sm px-2">
+                ${translateText("player_panel.traitor")}
+              </div>
               <div class="bg-opacity-50 bg-gray-700 rounded p-2 text-white">
-                ${other.isTraitor() ? "Yes" : "No"}
+                ${other.isTraitor()
+                  ? translateText("player_panel.yes")
+                  : translateText("player_panel.no")}
               </div>
             </div>
 
             <!-- Embargo -->
             <div class="flex flex-col gap-1">
               <div class="text-white text-opacity-80 text-sm px-2">
-                Embargo against you
+                ${translateText("player_panel.embargo_against_you")}
               </div>
               <div class="bg-opacity-50 bg-gray-700 rounded p-2 text-white">
-                ${other.hasEmbargoAgainst(myPlayer) ? "Yes" : "No"}
+                ${other.hasEmbargoAgainst(myPlayer)
+                  ? translateText("player_panel.yes")
+                  : translateText("player_panel.no")}
               </div>
             </div>
 
             <!-- Stats -->
             <div class="flex flex-col gap-1">
               <div class="text-white text-opacity-80 text-sm px-2">
-                Nukes sent by them to you
+                ${translateText("player_panel.units")}
               </div>
-              <div class="bg-opacity-50 bg-gray-700 rounded p-2 text-white">
-                ${this.getTotalNukesSent(other.id())}
+              <div
+                class="bg-opacity-50 bg-gray-700 rounded p-2 text-white flex flex-wrap gap-1"
+                id="player-panel-units"
+              >
+                ${this.unitCounters(other).length === 0
+                  ? translateText("player_panel.none")
+                  : this.unitCounters(other).map(
+                      (c) =>
+                        html`<span
+                          class="flex items-center gap-1 bg-black/30 rounded px-1"
+                          title=${c.label}
+                          ><img
+                            src=${c.icon}
+                            alt=""
+                            class="w-4 h-4"
+                          />${c.n}</span
+                        >`,
+                    )}
               </div>
             </div>
 
@@ -310,6 +338,17 @@ export class PlayerPanel extends LitElement implements Layer {
                     <img src=${donateIcon} alt="Donate" class="w-6 h-6" />
                   </button>`
                 : ""}
+              ${canDonateGold
+                ? html`<button
+                    @click=${(e) => this.handleDonateGoldClick(e, other)}
+                    title=${translateText("player_panel.donate_gold")}
+                    class="w-10 h-10 flex items-center justify-center
+                           bg-opacity-50 bg-gray-700 hover:bg-opacity-70
+                           text-white rounded-lg transition-colors"
+                  >
+                    <img src=${goldIcon} alt="Doar dinheiro" class="w-6 h-6" />
+                  </button>`
+                : ""}
               ${canSendEmoji
                 ? html`<button
                     @click=${(e) => this.handleEmojiClick(e, myPlayer, other)}
@@ -328,7 +367,7 @@ export class PlayerPanel extends LitElement implements Layer {
                           bg-opacity-50 bg-gray-700 hover:bg-opacity-70
                           text-white rounded-lg transition-colors"
                 >
-                  Stop trading
+                  ${translateText("player_panel.stop_trade")}
                 </button>`
               : ""}
             ${!canEmbargo && other != myPlayer
@@ -339,7 +378,7 @@ export class PlayerPanel extends LitElement implements Layer {
                           bg-opacity-50 bg-gray-700 hover:bg-opacity-70
                           text-white rounded-lg transition-colors"
                 >
-                  Start trading
+                  ${translateText("player_panel.start_trade")}
                 </button>`
               : ""}
           </div>

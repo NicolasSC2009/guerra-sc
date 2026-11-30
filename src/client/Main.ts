@@ -12,7 +12,6 @@ import { JoinPrivateLobbyModal } from "./JoinPrivateLobbyModal";
 import { GameStartingModal } from "./gameStartingModal";
 import { generateID } from "../core/Util";
 import { generateCryptoRandomUUID } from "./Utils";
-import { consolex } from "../core/Consolex";
 import "./FlagInput";
 import { FlagInput } from "./FlagInput";
 import page from "page";
@@ -53,21 +52,21 @@ class Client {
   initialize(): void {
     this.flagInput = document.querySelector("flag-input") as FlagInput;
     if (!this.flagInput) {
-      consolex.warn("Flag input element not found");
+      console.warn("Flag input element not found");
     }
 
     this.darkModeButton = document.querySelector(
       "dark-mode-button",
     ) as DarkModeButton;
     if (!this.darkModeButton) {
-      consolex.warn("Dark mode button element not found");
+      console.warn("Dark mode button element not found");
     }
 
     this.usernameInput = document.querySelector(
       "username-input",
     ) as UsernameInput;
     if (!this.usernameInput) {
-      consolex.warn("Username input element not found");
+      console.warn("Username input element not found");
     }
 
     this.publicLobby = document.querySelector("public-lobby") as PublicLobby;
@@ -80,7 +79,7 @@ class Client {
     });
 
     window.addEventListener("beforeunload", (event) => {
-      consolex.log("Browser is closing");
+      console.log("Browser is closing");
       if (this.gameStop != null) {
         this.gameStop();
       }
@@ -150,7 +149,7 @@ class Client {
 
       this.joinModal.open(lobbyId);
 
-      consolex.log(`joining lobby ${lobbyId}`);
+      console.log(`joining lobby ${lobbyId}`);
     });
 
     page();
@@ -158,9 +157,9 @@ class Client {
 
   private async handleJoinLobby(event: CustomEvent) {
     const lobby = event.detail as JoinLobbyEvent;
-    consolex.log(`joining lobby ${lobby.gameID}`);
+    console.log(`joining lobby ${lobby.gameID}`);
     if (this.gameStop != null) {
-      consolex.log("joining lobby, stopping existing game");
+      console.log("joining lobby, stopping existing game");
       this.gameStop();
     }
     const config = await getServerConfigFromClient();
@@ -176,7 +175,7 @@ class Client {
         persistentID: getPersistentIDFromCookie(),
         playerID: generateID(),
         clientID: generateID(),
-        gameConfig: lobby.gameConfig ?? lobby.gameRecord?.gameConfig,
+        gameConfig: lobby.gameConfig ?? lobby.gameRecord?.info.config,
         gameRecord: lobby.gameRecord,
       },
       () => {
@@ -205,7 +204,7 @@ class Client {
     if (this.gameStop == null) {
       return;
     }
-    consolex.log("leaving lobby, cancelling game");
+    console.log("leaving lobby, cancelling game");
     this.gameStop();
     this.gameStop = null;
     this.publicLobby.leaveLobby();

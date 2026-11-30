@@ -79,6 +79,26 @@ SHAPES = {
     '<text x="12" y="16.5" font-size="11" text-anchor="middle" font-family="sans-serif" font-weight="bold" fill="#8a6200">$</text>',
     "question": '<circle cx="12" cy="12" r="10" fill="{c}"/>'
     '<text x="12" y="17" font-size="14" text-anchor="middle" font-family="sans-serif" font-weight="bold" fill="#000">?</text>',
+    # --- GUERRA SC fase 2 ---
+    "mine": '<path d="M2 21l5-9h10l5 9z" fill="{c}"/><path d="M8 21l2-5h4l2 5z" fill="#0006"/>'
+    '<path d="M4 4c3-2 7-2 10 0l-1 1.5C10.5 4 7.5 4 5 5.5z" fill="{c}"/><path d="M8.6 4.6l1.8-.6 3 7-1.8.6z" fill="{c}"/>'
+    '<circle cx="18" cy="6" r="2.2" fill="{c}"/><circle cx="20.5" cy="9" r="1.5" fill="{c}"/>',
+    "airport": '<path d="M9 21V11h6v10z" fill="{c}"/><path d="M7 7h10l-1 4H8z" fill="{c}"/>'
+    '<path d="M9 8h6v2H9z" fill="#0006"/><path d="M11 3h2v4h-2z" fill="{c}"/><path d="M3 21h18v1.5H3z" fill="{c}"/>',
+    "plane": '<path d="M11 2h2l1 7 8 4v2l-8-2-.5 5 2.5 2v1.5l-4-1-4 1V20l2.5-2-.5-5-8 2v-2l8-4z" fill="{c}"/>',
+    "drone": '<circle cx="5" cy="5" r="3" fill="none" stroke="{c}" stroke-width="1.6"/>'
+    '<circle cx="19" cy="5" r="3" fill="none" stroke="{c}" stroke-width="1.6"/>'
+    '<circle cx="5" cy="19" r="3" fill="none" stroke="{c}" stroke-width="1.6"/>'
+    '<circle cx="19" cy="19" r="3" fill="none" stroke="{c}" stroke-width="1.6"/>'
+    '<path d="M6.5 6.5l11 11M17.5 6.5l-11 11" stroke="{c}" stroke-width="2"/><rect x="9" y="9" width="6" height="6" rx="1" fill="{c}"/>',
+    "antiair": '<path d="M3 21h18v-3H3z" fill="{c}"/><path d="M7 18l1.5-6h7l1.5 6z" fill="{c}"/>'
+    '<path d="M9.5 12.5L15 3l1.6.9-5.5 9.6zM12.5 12.5L18 3l1.6.9-5.5 9.6z" fill="{c}"/>',
+    "poison": '<circle cx="12" cy="11" r="7.5" fill="{c}"/><circle cx="9" cy="10" r="2" fill="#000"/>'
+    '<circle cx="15" cy="10" r="2" fill="#000"/><path d="M10 14.5h4l-.5 2h-3z" fill="#000"/>'
+    '<path d="M8 18h8v3H8z" fill="{c}"/><path d="M10 18v3M12 18v3M14 18v3" stroke="#000" stroke-width=".8"/>',
+    "train": '<rect x="4" y="3" width="16" height="13" rx="3" fill="{c}"/><rect x="6.5" y="5.5" width="11" height="4" fill="#0006"/>'
+    '<circle cx="8" cy="13" r="1.4" fill="#000"/><circle cx="16" cy="13" r="1.4" fill="#000"/>'
+    '<path d="M7 16l-3 5h2l2-3h8l2 3h2l-3-5z" fill="{c}"/>',
 }
 
 ICONS = {
@@ -117,6 +137,14 @@ ICONS = {
     "DisabledIcon.svg": ("disabled", "#e02020"),
     "GoldCoinIcon.svg": ("coin", "#f5b800"),
     "QuestionMarkIcon.svg": ("question", "#fff"),
+    # GUERRA SC fase 2
+    "CoalMineIconWhite.svg": ("mine", "#fff"),
+    "AirportIconWhite.svg": ("airport", "#fff"),
+    "AirplaneIconWhite.svg": ("plane", "#fff"),
+    "DroneIconWhite.svg": ("drone", "#fff"),
+    "AntiAirIconWhite.svg": ("antiair", "#fff"),
+    "RonaldoIconWhite.svg": ("poison", "#7dff5a"),
+    "TrainIconWhite.svg": ("train", "#fff"),
 }
 
 # Favicon / logotipo proprio: escudo verde e vermelho (cores livres) com "G".
@@ -220,6 +248,80 @@ SPRITES = {
         "................",
     ],
 }
+# GUERRA SC fase 2: mina de carvao, aeroporto e antiaerea
+SPRITES["mine1.png"] = [
+    "................",
+    "................",
+    "...##......##...",
+    "....##....##....",
+    ".....##..##.....",
+    "......####......",
+    "......####......",
+    ".....##..##.....",
+    "....##....##....",
+    "...##......##...",
+    "................",
+    "..############..",
+    "...#........#...",
+    "....########....",
+    ".....#....#.....",
+    "................",
+]
+SPRITES["airport1.png"] = [
+    "................",
+    ".......##.......",
+    ".......##.......",
+    "......####......",
+    "......####......",
+    "..############..",
+    ".##############.",
+    "......####......",
+    ".......##.......",
+    ".......##.......",
+    "......####......",
+    ".....######.....",
+    "................",
+    "..############..",
+    "................",
+    "................",
+]
+SPRITES["antiair1.png"] = [
+    "................",
+    "........#....#..",
+    ".......#....#...",
+    "......#....#....",
+    ".....#....#.....",
+    "....#....#......",
+    "...##...##......",
+    "...#######......",
+    "..#########.....",
+    "..##.....##.....",
+    "..#########.....",
+    "..############..",
+    "..#..........#..",
+    "..############..",
+    "................",
+    "................",
+]
+SPRITES["antiair1-reloading.png"] = [
+    "................",
+    "................",
+    "................",
+    "................",
+    "................",
+    "................",
+    "...##...........",
+    "...#######......",
+    "..#########.....",
+    "..##.....##.....",
+    "..#########.....",
+    "..############..",
+    "..#..........#..",
+    "..############..",
+    "................",
+    "................",
+]
+
 # recarregando: mesmo lancador, sem o missil (so a base e o trilho)
 SPRITES["silo4-reloading.png"] = [
     "................",

@@ -31,12 +31,12 @@ export async function archive(gameRecord: GameRecord) {
     });
     await fs.mkdir(archiveDir, { recursive: true });
     await fs.writeFile(
-      path.join(archiveDir, safeId(recordCopy.id) + ".json"),
+      path.join(archiveDir, safeId(recordCopy.info.gameID) + ".json"),
       JSON.stringify(recordCopy),
     );
-    log.info(`${gameRecord.id}: game record written to ${archiveDir}`);
+    log.info(`${gameRecord.info.gameID}: game record written to ${archiveDir}`);
   } catch (error) {
-    log.error(`${gameRecord.id}: archive error: ${error}`);
+    log.error(`${gameRecord.info.gameID}: archive error: ${error}`);
   }
 }
 

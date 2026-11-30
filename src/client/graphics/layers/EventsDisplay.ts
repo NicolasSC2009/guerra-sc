@@ -220,7 +220,7 @@ export class EventsDisplay extends LitElement implements Layer {
         },
       ],
       highlight: true,
-      type: MessageType.INFO,
+      type: MessageType.ALLIANCE_REQUEST,
       createdAt: this.game.ticks(),
       onDelete: () =>
         this.eventBus.emit(
@@ -246,7 +246,9 @@ export class EventsDisplay extends LitElement implements Layer {
       description: `${recipient.name()} ${
         update.accepted ? "accepted" : "rejected"
       } your alliance request`,
-      type: update.accepted ? MessageType.SUCCESS : MessageType.ERROR,
+      type: update.accepted
+        ? MessageType.ALLIANCE_ACCEPTED
+        : MessageType.ALLIANCE_REJECTED,
       highlight: true,
       createdAt: this.game.ticks(),
       focusID: update.request.recipientID,
@@ -263,7 +265,7 @@ export class EventsDisplay extends LitElement implements Layer {
     if (!betrayed.isTraitor() && traitor === myPlayer) {
       this.addEvent({
         description: `You broke your alliance with ${betrayed.name()}, making you a TRAITOR`,
-        type: MessageType.ERROR,
+        type: MessageType.ALLIANCE_BROKEN,
         highlight: true,
         createdAt: this.game.ticks(),
         focusID: update.betrayedID,
@@ -271,7 +273,7 @@ export class EventsDisplay extends LitElement implements Layer {
     } else if (betrayed === myPlayer) {
       this.addEvent({
         description: `${traitor.name()}, broke their alliance with you`,
-        type: MessageType.ERROR,
+        type: MessageType.ALLIANCE_BROKEN,
         highlight: true,
         createdAt: this.game.ticks(),
         focusID: update.traitorID,
@@ -294,7 +296,7 @@ export class EventsDisplay extends LitElement implements Layer {
 
     this.addEvent({
       description: `Your alliance with ${other.name()} expired`,
-      type: MessageType.WARN,
+      type: MessageType.ALLIANCE_EXPIRED,
       highlight: true,
       createdAt: this.game.ticks(),
       focusID: otherID,
@@ -310,7 +312,7 @@ export class EventsDisplay extends LitElement implements Layer {
 
     this.addEvent({
       description: `${other.name()} requests you attack ${target.name()}`,
-      type: MessageType.INFO,
+      type: MessageType.CHAT,
       highlight: true,
       createdAt: this.game.ticks(),
       focusID: event.targetID,
@@ -349,7 +351,7 @@ export class EventsDisplay extends LitElement implements Layer {
       this.addEvent({
         description: `${sender.displayName()}:${update.emoji.message}`,
         unsafeDescription: true,
-        type: MessageType.INFO,
+        type: MessageType.CHAT,
         highlight: true,
         createdAt: this.game.ticks(),
         focusID: update.emoji.senderID,
@@ -360,7 +362,7 @@ export class EventsDisplay extends LitElement implements Layer {
           update.emoji.message
         }`,
         unsafeDescription: true,
-        type: MessageType.INFO,
+        type: MessageType.CHAT,
         highlight: true,
         createdAt: this.game.ticks(),
         focusID: recipient.smallID(),
@@ -370,16 +372,35 @@ export class EventsDisplay extends LitElement implements Layer {
 
   private getMessageTypeClasses(type: MessageType): string {
     switch (type) {
-      case MessageType.SUCCESS:
+      case MessageType.ALLIANCE_ACCEPTED:
+      case MessageType.SAM_HIT:
+      case MessageType.DRONE_HIT:
+      case MessageType.CAPTURED_ENEMY_UNIT:
+      case MessageType.RECEIVED_GOLD_FROM_PLAYER:
+      case MessageType.RECEIVED_GOLD_FROM_TRADE:
+      case MessageType.RECEIVED_TROOPS_FROM_PLAYER:
+      case MessageType.CONQUERED_PLAYER:
         return "text-green-300";
-      case MessageType.INFO:
-        return "text-gray-200";
-      case MessageType.WARN:
+      case MessageType.ALLIANCE_EXPIRED:
+      case MessageType.SAM_MISS:
+      case MessageType.ATTACK_CANCELLED:
+      case MessageType.RENEW_ALLIANCE:
         return "text-yellow-300";
-      case MessageType.ERROR:
+      case MessageType.ATTACK_FAILED:
+      case MessageType.ALLIANCE_REJECTED:
+      case MessageType.ALLIANCE_BROKEN:
+      case MessageType.UNIT_CAPTURED_BY_ENEMY:
+      case MessageType.UNIT_DESTROYED:
+      case MessageType.NUKE_INBOUND:
+      case MessageType.RONALDO_INBOUND:
+      case MessageType.DRONE_INBOUND:
+      case MessageType.AIRPLANE_INBOUND:
+      case MessageType.AIRCRAFT_SHOT_DOWN:
+      case MessageType.MIRV_INBOUND:
+      case MessageType.NAVAL_INVASION_INBOUND:
         return "text-red-300";
       default:
-        return "text-white";
+        return "text-gray-200";
     }
   }
 

@@ -240,20 +240,25 @@ export class TerritoryLayer implements Layer {
     const owner = this.game.owner(tile) as PlayerView;
     if (this.game.isBorder(tile)) {
       if (
-        this.game.nearbyDefenses(tile).filter((u) => u.owner() == owner)
-          .length > 0
+        this.game.hasUnitNearby(
+          tile,
+          this.game.config().defensePostRange(),
+          UnitType.DefensePost,
+          owner.id(),
+        )
       ) {
+        const c = this.theme.defendedBorderColors(owner);
         this.paintCell(
           this.game.x(tile),
           this.game.y(tile),
-          this.theme.defendedBorderColor(owner.info()),
+          (this.game.x(tile) + this.game.y(tile)) % 2 === 0 ? c.light : c.dark,
           255,
         );
       } else {
         this.paintCell(
           this.game.x(tile),
           this.game.y(tile),
-          this.theme.borderColor(owner.info()),
+          this.theme.borderColor(owner),
           255,
         );
       }
@@ -261,7 +266,7 @@ export class TerritoryLayer implements Layer {
       this.paintCell(
         this.game.x(tile),
         this.game.y(tile),
-        this.theme.territoryColor(owner.info()),
+        this.theme.territoryColor(owner),
         150,
       );
     }

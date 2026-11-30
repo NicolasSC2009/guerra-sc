@@ -2,7 +2,7 @@ import { ServerConfig } from "../core/configuration/Config";
 import { GameConfig, GameID } from "../core/Schemas";
 import { Client } from "./Client";
 import { GamePhase, GameServer } from "./GameServer";
-import { Difficulty, GameMapType, GameType } from "../core/game/Game";
+import { Difficulty, GameMapType, GameType, GameMode } from "../core/game/Game";
 import { Logger } from "winston";
 
 export class GameManager {
@@ -33,12 +33,15 @@ export class GameManager {
       gameMap: GameMapType.SantaCatarina,
       gameType: GameType.Private,
       difficulty: Difficulty.Medium,
+      gameMode: GameMode.FFA,
+      donateGold: false,
+      donateTroops: false,
       disableNPCs: false,
-      disableNukes: false,
+      disabledUnits: [],
       infiniteGold: false,
       infiniteTroops: false,
       instantBuild: false,
-      bots: 400,
+      bots: 100,
       ...gameConfig,
     });
     this.games.set(id, game);

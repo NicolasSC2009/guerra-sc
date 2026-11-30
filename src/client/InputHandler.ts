@@ -197,8 +197,8 @@ export class InputHandler {
           "Equal",
           "KeyE",
           "KeyQ",
-          "Digit1",
-          "Digit2",
+          "KeyT",
+          "KeyY",
           "KeyC",
           "ControlLeft",
           "ControlRight",
@@ -219,12 +219,14 @@ export class InputHandler {
         this.eventBus.emit(new RefreshGraphicsEvent());
       }
 
-      if (e.code === "Digit1") {
+      // GUERRA SC: os numeros viraram atalhos da barra de construcao (como
+      // no FrontWars); a proporcao de ataque passou para T (-10%) e Y (+10%).
+      if (e.code === "KeyT") {
         e.preventDefault();
         this.eventBus.emit(new AttackRatioEvent(-10));
       }
 
-      if (e.code === "Digit2") {
+      if (e.code === "KeyY") {
         e.preventDefault();
         this.eventBus.emit(new AttackRatioEvent(10));
       }
@@ -249,8 +251,8 @@ export class InputHandler {
           "Equal",
           "KeyE",
           "KeyQ",
-          "Digit1",
-          "Digit2",
+          "KeyT",
+          "KeyY",
           "KeyC",
           "ControlLeft",
           "ControlRight",

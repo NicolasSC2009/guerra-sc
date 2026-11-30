@@ -1,7 +1,6 @@
 import { LitElement, html } from "lit";
 import { customElement, state } from "lit/decorators.js";
 import { Difficulty, GameMapType, GameType } from "../core/game/Game";
-import { consolex } from "../core/Consolex";
 import { getMapsImage } from "./utilities/Maps";
 import { GameID, GameInfo } from "../core/Schemas";
 import { translateText } from "../client/Utils";
@@ -50,7 +49,7 @@ export class PublicLobby extends LitElement {
         }
       });
     } catch (error) {
-      consolex.error("Error fetching lobbies:", error);
+      console.error("Error fetching lobbies:", error);
     }
   }
 
@@ -62,7 +61,7 @@ export class PublicLobby extends LitElement {
       const data = await response.json();
       return data.lobbies;
     } catch (error) {
-      consolex.error("Error fetching lobbies:", error);
+      console.error("Error fetching lobbies:", error);
       throw error;
     }
   }

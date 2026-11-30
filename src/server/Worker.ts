@@ -164,7 +164,11 @@ export function startWorker() {
         instantBuild: req.body.instantBuild,
         bots: req.body.bots,
         disableNPCs: req.body.disableNPCs,
-        disableNukes: req.body.disableNukes,
+        disabledUnits: req.body.disabledUnits,
+        gameMode: req.body.gameMode,
+        playerTeams: req.body.playerTeams,
+        donateGold: req.body.donateGold,
+        donateTroops: req.body.donateTroops,
       });
       res.status(200).json({ success: true });
     }),
@@ -275,12 +279,14 @@ export function startWorker() {
             }
 
             // Create client and add to game
+            // GUERRA SC: sem login; o "token" e o persistentID (UUID).
             const client = new Client(
               clientMsg.clientID,
-              clientMsg.persistentID,
+              clientMsg.token ?? clientMsg.persistentID,
               ip,
               clientMsg.username,
               ws,
+              clientMsg.flag,
             );
 
             const wasFound = gm.addClient(

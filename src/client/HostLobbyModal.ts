@@ -1,8 +1,13 @@
 import { LitElement, html } from "lit";
 import { customElement, query, property, state } from "lit/decorators.js";
-import { Difficulty, GameMapType, GameType } from "../core/game/Game";
+import {
+  Difficulty,
+  GameMapType,
+  GameType,
+  maxBotsForMap,
+  UnitType,
+} from "../core/game/Game";
 import { GameConfig, GameInfo } from "../core/Schemas";
-import { consolex } from "../core/Consolex";
 import "./components/Difficulties";
 import "./components/baseComponents/Modal";
 import { DifficultyDescription } from "./components/Difficulties";
@@ -23,7 +28,7 @@ export class HostLobbyModal extends LitElement {
   @state() private selectedDifficulty: Difficulty = Difficulty.Medium;
   @state() private disableNPCs = false;
   @state() private disableNukes: boolean = false;
-  @state() private bots: number = 400;
+  @state() private bots: number = 100;
   @state() private infiniteGold: boolean = false;
   @state() private infiniteTroops: boolean = false;
   @state() private instantBuild: boolean = false;
@@ -146,7 +151,7 @@ export class HostLobbyModal extends LitElement {
                     type="range"
                     id="bots-count"
                     min="0"
-                    max="400"
+                    max="${maxBotsForMap(this.selectedMap)}"
                     step="1"
                     @input=${this.handleBotsChange}
                     @change=${this.handleBotsChange}
@@ -336,7 +341,7 @@ export class HostLobbyModal extends LitElement {
   // Modified to include debouncing
   private handleBotsChange(e: Event) {
     const value = parseInt((e.target as HTMLInputElement).value);
-    if (isNaN(value) || value < 0 || value > 400) {
+    if (isNaN(value) || value < 0 || value > maxBotsForMap(this.selectedMap)) {
       return;
     }
 
@@ -375,7 +380,7 @@ export class HostLobbyModal extends LitElement {
 
   private async handleDisableNPCsChange(e: Event) {
     this.disableNPCs = Boolean((e.target as HTMLInputElement).checked);
-    consolex.log(`updating disable npcs to ${this.disableNPCs}`);
+    console.log(`updating disable npcs to ${this.disableNPCs}`);
     this.putGameConfig();
   }
 
@@ -392,12 +397,19 @@ export class HostLobbyModal extends LitElement {
           gameMap: this.selectedMap,
           difficulty: this.selectedDifficulty,
           disableNPCs: this.disableNPCs,
-          disableNukes: this.disableNukes,
-          bots: this.bots,
+          disabledUnits: this.disableNukes
+            ? [
+                UnitType.MissileSilo,
+                UnitType.AtomBomb,
+                UnitType.MIRV,
+                UnitType.SAMLauncher,
+              ]
+            : [],
+          bots: Math.min(this.bots, maxBotsForMap(this.selectedMap)),
           infiniteGold: this.infiniteGold,
           infiniteTroops: this.infiniteTroops,
           instantBuild: this.instantBuild,
-        } as GameConfig),
+        } satisfies Partial<GameConfig>),
       },
     );
   }
@@ -414,7 +426,7 @@ export class HostLobbyModal extends LitElement {
     }
 
     await this.putGameConfig();
-    consolex.log(
+    console.log(
       `Starting private game with map: ${GameMapType[this.selectedMap]} ${this.useRandomMap ? " (Randomly selected)" : ""}`,
     );
     this.close();
@@ -441,7 +453,7 @@ export class HostLobbyModal extends LitElement {
         this.copySuccess = false;
       }, 2000);
     } catch (err) {
-      consolex.error(`Failed to copy text: ${err}`);
+      console.error(`Failed to copy text: ${err}`);
     }
   }
 
@@ -481,11 +493,11 @@ async function createLobby(): Promise<GameInfo> {
     }
 
     const data = await response.json();
-    consolex.log("Success:", data);
+    console.log("Success:", data);
 
     return data as GameInfo;
   } catch (error) {
-    consolex.error("Error creating lobby:", error);
+    console.error("Error creating lobby:", error);
     throw error; // Re-throw the error so the caller can handle it
   }
 }

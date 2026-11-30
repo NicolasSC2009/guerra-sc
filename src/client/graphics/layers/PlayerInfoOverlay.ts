@@ -202,10 +202,10 @@ export class PlayerInfoOverlay extends LitElement implements Layer {
             ? "text-green-500"
             : "text-white"}"
         >
-          ${player.flag()
+          ${player.cosmetics.flag
             ? html`<img
                 class="h-8 mr-1 aspect-[3/4]"
-                src=${"flags/" + player.flag() + ".svg"}
+                src=${"flags/" + player.cosmetics.flag + ".svg"}
               />`
             : ""}
           ${player.name()}

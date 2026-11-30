@@ -1,14 +1,17 @@
+// GUERRA SC: painel do jogador (escrito para este projeto, MIT).
+// Mostra tropas, dinheiro (R$), proporcao de ataque e contadores de unidades.
 import { LitElement, html } from "lit";
-import { customElement, property, state } from "lit/decorators.js";
-import { Layer } from "./Layer";
-import { Game } from "../../../core/game/Game";
-import { ClientID } from "../../../core/Schemas";
-import { renderNumber, renderTroops } from "../../Utils";
+import { customElement, state } from "lit/decorators.js";
+import { styleMap } from "lit/directives/style-map.js";
 import { EventBus } from "../../../core/EventBus";
-import { UIState } from "../UIState";
-import { SendSetTargetTroopRatioEvent } from "../../Transport";
+import { UnitType } from "../../../core/game/Game";
 import { GameView } from "../../../core/game/GameView";
+import { ClientID } from "../../../core/Schemas";
 import { AttackRatioEvent } from "../../InputHandler";
+import { renderGold, renderTroops, translateText } from "../../Utils";
+import { PANEL_COUNTERS } from "../UnitCatalog";
+import { UIState } from "../UIState";
+import { Layer } from "./Layer";
 
 @customElement("control-panel")
 export class ControlPanel extends LitElement implements Layer {
@@ -17,277 +20,144 @@ export class ControlPanel extends LitElement implements Layer {
   public eventBus: EventBus;
   public uiState: UIState;
 
-  @state()
-  private attackRatio: number = 0.2;
-
-  @state()
-  private targetTroopRatio = 0.95;
-
-  @state()
-  private currentTroopRatio = 0.95;
-
-  @state()
-  private _population: number;
-
-  @state()
-  private _maxPopulation: number;
-
-  @state()
-  private popRate: number;
-
-  @state()
-  private _troops: number;
-
-  @state()
-  private _workers: number;
-
-  @state()
-  private _isVisible = false;
-
-  @state()
-  private _manpower: number = 0;
-
-  @state()
-  private _gold: number;
-
-  @state()
-  private _goldPerSecond: number;
-
-  private _lastPopulationIncreaseRate: number;
-
-  private _popRateIsIncreasing: boolean = true;
+  @state() private attackRatio = 0.2;
+  @state() private _troops = 0;
+  @state() private _maxTroops = 0;
+  @state() private _troopRate = 0;
+  @state() private _gold = 0n;
+  @state() private _goldPerSecond = 0n;
+  @state() private _isVisible = false;
+  @state() private _counts: { icon: string; label: string; n: number }[] = [];
 
   init() {
     this.attackRatio = 0.2;
     this.uiState.attackRatio = this.attackRatio;
-    this.currentTroopRatio = this.targetTroopRatio;
     this.eventBus.on(AttackRatioEvent, (event) => {
-      let newAttackRatio =
-        (parseInt(
-          (document.getElementById("attack-ratio") as HTMLInputElement).value,
-        ) +
-          event.attackRatio) /
-        100;
-
-      if (newAttackRatio < 0.01) {
-        newAttackRatio = 0.01;
-      }
-
-      if (newAttackRatio > 1) {
-        newAttackRatio = 1;
-      }
-
-      if (newAttackRatio == 0.11 && this.attackRatio == 0.01) {
-        // If we're changing the ratio from 1%, then set it to 10% instead of 11% to keep a consistency
-        newAttackRatio = 0.1;
-      }
-
-      this.attackRatio = newAttackRatio;
-      this.onAttackRatioChange(this.attackRatio);
+      let r = Math.round(this.attackRatio * 100 + event.attackRatio) / 100;
+      r = Math.min(1, Math.max(0.01, r));
+      if (r === 0.11 && this.attackRatio === 0.01) r = 0.1;
+      this.attackRatio = r;
+      this.uiState.attackRatio = r;
     });
   }
 
   tick() {
-    if (!this._isVisible && !this.game.inSpawnPhase()) {
-      this.setVisibile(true);
-    }
-
     const player = this.game.myPlayer();
-    if (player == null || !player.isAlive()) {
-      this.setVisibile(false);
+    if (player === null || !player.isAlive() || this.game.inSpawnPhase()) {
+      this._isVisible = false;
       return;
     }
-
-    const popIncreaseRate = player.population() - this._population;
-    if (this.game.ticks() % 5 == 0) {
-      this._popRateIsIncreasing =
-        popIncreaseRate >= this._lastPopulationIncreaseRate;
-      this._lastPopulationIncreaseRate = popIncreaseRate;
-    }
-
-    this._population = player.population();
-    this._maxPopulation = this.game.config().maxPopulation(player);
-    this._gold = player.gold();
+    this._isVisible = true;
+    const config = this.game.config();
     this._troops = player.troops();
-    this._workers = player.workers();
-    this.popRate = this.game.config().populationIncreaseRate(player) * 10;
-    this._goldPerSecond = this.game.config().goldAdditionRate(player) * 10;
-
-    this.currentTroopRatio = player.troops() / player.population();
-    this.requestUpdate();
+    this._maxTroops = config.maxTroops(player);
+    this._troopRate = config.troopIncreaseRate(player) * 10;
+    this._gold = player.gold();
+    this._goldPerSecond = config.goldAdditionRate(player) * 10n;
+    if (this.game.ticks() % 5 === 0) {
+      this._counts = PANEL_COUNTERS.map((c) => ({
+        icon: c.icon,
+        label: translateText(c.nameKey),
+        n: c.levels
+          ? player.totalUnitLevels(c.type)
+          : c.type === UnitType.Train
+            ? player.units(c.type).filter((u) => u.trainType() === "Engine")
+                .length
+            : player.units(c.type).length,
+      })).filter((c) => c.n > 0);
+    }
   }
 
-  onAttackRatioChange(newRatio: number) {
-    this.uiState.attackRatio = newRatio;
-  }
-
-  renderLayer(context: CanvasRenderingContext2D) {
-    // Render any necessary canvas elements
-  }
-
+  renderLayer(): void {}
   shouldTransform(): boolean {
     return false;
   }
 
-  setVisibile(visible: boolean) {
-    this._isVisible = visible;
-    this.requestUpdate();
-  }
-
-  targetTroops(): number {
-    return this._manpower * this.targetTroopRatio;
-  }
-
-  onTroopChange(newRatio: number) {
-    this.eventBus.emit(new SendSetTargetTroopRatioEvent(newRatio));
-  }
-
-  delta(): number {
-    const d = this._population - this.targetTroops();
-    return d;
-  }
-
   render() {
+    if (!this._isVisible) return html``;
+    const troopPct =
+      this._maxTroops > 0
+        ? Math.min(100, (this._troops / this._maxTroops) * 100)
+        : 0;
     return html`
-      <style>
-        input[type="range"] {
-          -webkit-appearance: none;
-          background: transparent;
-          outline: none;
-        }
-        input[type="range"]::-webkit-slider-thumb {
-          -webkit-appearance: none;
-          appearance: none;
-          width: 16px;
-          height: 16px;
-          background: white;
-          border-width: 2px;
-          border-style: solid;
-          border-radius: 50%;
-          cursor: pointer;
-        }
-        input[type="range"]::-moz-range-thumb {
-          width: 16px;
-          height: 16px;
-          background: white;
-          border-width: 2px;
-          border-style: solid;
-          border-radius: 50%;
-          cursor: pointer;
-        }
-        .targetTroopRatio::-webkit-slider-thumb {
-          border-color: rgb(59 130 246);
-        }
-        .targetTroopRatio::-moz-range-thumb {
-          border-color: rgb(59 130 246);
-        }
-        .attackRatio::-webkit-slider-thumb {
-          border-color: rgb(239 68 68);
-        }
-        .attackRatio::-moz-range-thumb {
-          border-color: rgb(239 68 68);
-        }
-      </style>
       <div
-        class="${this._isVisible
-          ? "w-full text-sm lg:text-m lg:w-72 bg-gray-800/70 p-2 pr-3 lg:p-4 shadow-lg lg:rounded-lg backdrop-blur"
-          : "hidden"}"
-        @contextmenu=${(e) => e.preventDefault()}
+        class="gsc-panel w-full text-sm lg:w-72 bg-gray-800/80 p-2 pr-3 lg:p-3 shadow-lg lg:rounded-lg backdrop-blur text-white"
+        @contextmenu=${(e: Event) => e.preventDefault()}
       >
-        <div class="hidden lg:block bg-black/30 text-white mb-4 p-2 rounded">
+        <div class="bg-black/30 mb-2 p-2 rounded">
           <div class="flex justify-between mb-1">
-            <span class="font-bold">Pop:</span>
+            <span class="font-bold"
+              >${translateText("control_panel.troops")}</span
+            >
             <span translate="no"
-              >${renderTroops(this._population)} /
-              ${renderTroops(this._maxPopulation)}
-              <span
-                class="${this._popRateIsIncreasing
-                  ? "text-green-500"
-                  : "text-yellow-500"}"
-                translate="no"
-                >(+${renderTroops(this.popRate)})</span
+              >${renderTroops(this._troops)} / ${renderTroops(this._maxTroops)}
+              <span class="text-green-400"
+                >(+${renderTroops(this._troopRate)}/s)</span
               ></span
             >
           </div>
+          <div class="h-1.5 bg-white/20 rounded mb-2">
+            <div
+              class="h-1.5 bg-blue-500 rounded"
+              style=${styleMap({ width: `${troopPct}%` })}
+            ></div>
+          </div>
           <div class="flex justify-between">
-            <span class="font-bold">Gold:</span>
-            <span translate="no"
-              >${renderNumber(this._gold)}
-              (+${renderNumber(this._goldPerSecond)})</span
+            <span class="font-bold"
+              >${translateText("control_panel.gold")}</span
+            >
+            <span translate="no" class="text-yellow-300"
+              >${renderGold(this._gold)}
+              <span class="text-green-400"
+                >(+${renderGold(this._goldPerSecond)}/s)</span
+              ></span
             >
           </div>
         </div>
-
-        <div class="relative mb-4 lg:mb-4">
-          <label class="block text-white mb-1" translate="no"
-            >Troops: <span translate="no">${renderTroops(this._troops)}</span> |
-            Workers:
-            <span translate="no">${renderTroops(this._workers)}</span></label
-          >
-          <div class="relative h-8">
-            <!-- Background track -->
-            <div
-              class="absolute left-0 right-0 top-3 h-2 bg-white/20 rounded"
-            ></div>
-            <!-- Fill track -->
-            <div
-              class="absolute left-0 top-3 h-2 bg-blue-500/60 rounded transition-all duration-300"
-              style="width: ${this.currentTroopRatio * 100}%"
-            ></div>
-            <!-- Range input - exactly overlaying the visual elements -->
-            <input
-              type="range"
-              min="1"
-              max="100"
-              .value=${(this.targetTroopRatio * 100).toString()}
-              @input=${(e: Event) => {
-                this.targetTroopRatio =
-                  parseInt((e.target as HTMLInputElement).value) / 100;
-                this.onTroopChange(this.targetTroopRatio);
-              }}
-              class="absolute left-0 right-0 top-2 m-0 h-4 cursor-pointer targetTroopRatio"
-            />
-          </div>
-        </div>
-
-        <div class="relative mb-0 lg:mb-4">
-          <label class="block text-white mb-1" translate="no"
-            >Attack Ratio: ${(this.attackRatio * 100).toFixed(0)}%
+        <div class="mb-2">
+          <label class="block mb-1" translate="no"
+            >${translateText("control_panel.attack_ratio")}:
+            ${(this.attackRatio * 100).toFixed(0)}%
             (${renderTroops(
-              this.game?.myPlayer()?.troops() * this.attackRatio,
+              (this.game?.myPlayer()?.troops() ?? 0) * this.attackRatio,
             )})</label
           >
-          <div class="relative h-8">
-            <!-- Background track -->
-            <div
-              class="absolute left-0 right-0 top-3 h-2 bg-white/20 rounded"
-            ></div>
-            <!-- Fill track -->
-            <div
-              class="absolute left-0 top-3 h-2 bg-red-500/60 rounded transition-all duration-300"
-              style="width: ${this.attackRatio * 100}%"
-            ></div>
-            <!-- Range input - exactly overlaying the visual elements -->
-            <input
-              id="attack-ratio"
-              type="range"
-              min="1"
-              max="100"
-              .value=${(this.attackRatio * 100).toString()}
-              @input=${(e: Event) => {
-                this.attackRatio =
-                  parseInt((e.target as HTMLInputElement).value) / 100;
-                this.onAttackRatioChange(this.attackRatio);
-              }}
-              class="absolute left-0 right-0 top-2 m-0 h-4 cursor-pointer attackRatio"
-            />
-          </div>
+          <input
+            id="attack-ratio"
+            type="range"
+            min="1"
+            max="100"
+            class="w-full accent-red-500 cursor-pointer"
+            .value=${(this.attackRatio * 100).toString()}
+            @input=${(e: Event) => {
+              this.attackRatio =
+                parseInt((e.target as HTMLInputElement).value) / 100;
+              this.uiState.attackRatio = this.attackRatio;
+            }}
+          />
         </div>
+        ${this._counts.length > 0
+          ? html`<div
+              class="gsc-counters flex flex-wrap gap-1"
+              id="unit-counters"
+            >
+              ${this._counts.map(
+                (c) =>
+                  html`<div
+                    class="flex items-center gap-1 bg-black/30 rounded px-1.5 py-0.5"
+                    title=${c.label}
+                  >
+                    <img src=${c.icon} alt=${c.label} class="w-4 h-4" />
+                    <span translate="no">${c.n}</span>
+                  </div>`,
+              )}
+            </div>`
+          : ""}
       </div>
     `;
   }
 
   createRenderRoot() {
-    return this; // Disable shadow DOM to allow Tailwind styles
+    return this;
   }
 }

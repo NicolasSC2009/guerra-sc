@@ -91,8 +91,15 @@
     "instant_build": "Construção instantânea",
     "infinite_gold": "Ouro infinito",
     "infinite_troops": "Tropas infinitas",
-    "disable_nukes": "Desligar bombas nucleares",
-    "start": "Iniciar partida"
+    "disable_nukes": "Desligar mísseis e antimísseis",
+    "start": "Iniciar partida",
+    "mode": "Modo de jogo",
+    "mode_ffa": "Todos contra todos",
+    "mode_teams": "Times",
+    "n_teams": "{n} times",
+    "teams_Duos": "Duplas",
+    "teams_Trios": "Trios",
+    "teams_Quads": "Quartetos"
   },
   "map": {
     "santacatarina": "Santa Catarina",
@@ -147,5 +154,72 @@
   "about": {
     "title": "Sobre o GUERRA SC",
     "close": "Fechar"
+  },
+  "units": {
+    "city": "Cidade",
+    "city_desc": "+250 mil de população máxima por nível",
+    "factory": "Mina de carvão",
+    "factory_desc": "Gera trens na ferrovia; trem que para na mina rende dinheiro",
+    "port": "Porto",
+    "port_desc": "Navios mercantes rendem dinheiro; libera barcos no mar e nos rios",
+    "defense_post": "Defesa",
+    "defense_post_desc": "Raio 30: conquistar custa 5× tropas e 3× tempo",
+    "missile_silo": "Base de mísseis",
+    "missile_silo_desc": "Nível = mísseis ao mesmo tempo; recarga 7,5 s. Lança mísseis e drones",
+    "sam": "Antimíssil",
+    "sam_desc": "Intercepta os mísseis Fabio, Isac e Ronaldo no alcance (não derruba avião nem drone)",
+    "anti_air": "Antiaérea",
+    "anti_air_desc": "Derruba aviões e drones no alcance (não intercepta mísseis)",
+    "airport": "Aeroporto",
+    "airport_desc": "Nível = aviões ao mesmo tempo",
+    "warship": "Navio de guerra",
+    "warship_desc": "Captura navios mercantes e afunda barcos e navios",
+    "atom_bomb": "Míssil Fabio",
+    "atom_bomb_desc": "Cratera: destrói tudo no raio 12 e metade até 30",
+    "mirv": "Míssil Isac",
+    "mirv_desc": "Espalha várias ogivas pelo território do alvo",
+    "ronaldo": "Míssil Ronaldo",
+    "ronaldo_desc": "Nuvem de veneno permanente (raio 30): ninguém constrói ali",
+    "drone": "Drone",
+    "drone_desc": "Tira 1 nível da maior construção inimiga num raio de 20",
+    "airplane": "Avião",
+    "airplane_desc": "Leva 1/5 das tropas por cima de tudo e desembarca atacando",
+    "transport": "Barco de transporte",
+    "train": "Trem"
+  },
+  "build_menu": {
+    "title": "Construir / atacar aqui",
+    "free": "Grátis",
+    "upgrade": "Subir nível",
+    "launch": "Lançar"
+  },
+  "build_bar": {
+    "click_to": "Clique no mapa: {item} (Esc cancela)"
+  },
+  "control_panel": {
+    "troops": "Tropas",
+    "gold": "Dinheiro",
+    "attack_ratio": "Ataque (T/Y)"
+  },
+  "player_panel": {
+    "traitor": "Traidor",
+    "yes": "Sim",
+    "no": "Não",
+    "embargo_against_you": "Embargo contra você",
+    "units": "Construções e unidades",
+    "none": "Nenhuma",
+    "donate_gold": "Doar dinheiro (1/3)",
+    "stop_trade": "Parar comércio (embargo)",
+    "start_trade": "Voltar a comerciar"
+  },
+  "win_modal": {
+    "you_won": "Você venceu!",
+    "other_won": "{player} venceu!",
+    "died": "Você foi derrotado",
+    "exit": "Sair do jogo",
+    "keep": "Continuar assistindo"
+  },
+  "events_display": {
+    "unit_voluntarily_deleted": "Construção desmontada"
   }
 }

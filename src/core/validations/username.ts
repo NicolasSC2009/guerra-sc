@@ -1,14 +1,22 @@
 import {
   RegExpMatcher,
+  collapseDuplicatesTransformer,
   englishDataset,
   englishRecommendedTransformers,
+  resolveConfusablesTransformer,
+  resolveLeetSpeakTransformer,
+  skipNonAlphabeticTransformer,
 } from "obscenity";
-import { simpleHash } from "../Util";
 import { translateText } from "../../client/Utils";
+import { simpleHash } from "../Util";
 
 const matcher = new RegExpMatcher({
   ...englishDataset.build(),
   ...englishRecommendedTransformers,
+  ...resolveConfusablesTransformer(),
+  ...skipNonAlphabeticTransformer(),
+  ...collapseDuplicatesTransformer(),
+  ...resolveLeetSpeakTransformer(),
 });
 
 export const MIN_USERNAME_LENGTH = 3;
@@ -16,7 +24,7 @@ export const MAX_USERNAME_LENGTH = 27;
 
 // GUERRA SC: aceita letras acentuadas (Latin-1), apostrofo e hifen.
 const validPattern =
-  /^[a-zA-Z0-9_\[\] \u00C0-\u00D6\u00D8-\u00F6\u00F8-\u00FF'\-🐈🍀]+$/u;
+  /^[a-zA-Z0-9_[\] \u00C0-\u00D6\u00D8-\u00F6\u00F8-\u00FF'\-🐈🍀]+$/u;
 
 const shadowNames = [
   "NicePeopleOnly",
@@ -36,7 +44,7 @@ export function fixProfaneUsername(username: string): string {
 }
 
 export function isProfaneUsername(username: string): boolean {
-  return matcher.hasMatch(username) || username.toLowerCase().includes("nig");
+  return matcher.hasMatch(username);
 }
 
 export function validateUsername(username: string): {
@@ -82,11 +90,9 @@ export function sanitizeUsername(
   str: string,
   maxLength: number = MAX_USERNAME_LENGTH,
 ): string {
-  const sanitized = str
-    .replace(
-      /[^a-zA-Z0-9_\[\] \u00C0-\u00D6\u00D8-\u00F6\u00F8-\u00FF'\-🐈🍀]/gu,
-      "",
-    )
+  const sanitized = Array.from(str)
+    .filter((ch) => validPattern.test(ch))
+    .join("")
     .slice(0, maxLength);
   return sanitized.padEnd(MIN_USERNAME_LENGTH, "x");
 }

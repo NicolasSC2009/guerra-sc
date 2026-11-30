@@ -1,3 +1,4 @@
+import { translateText } from "../../Utils";
 import { LitElement, html, css } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 import { Player } from "../../../core/game/Game";
@@ -144,8 +145,12 @@ export class WinModal extends LitElement implements Layer {
       <div class="win-modal ${this.isVisible ? "visible" : ""}">
         <h2>${this._title || ""}</h2>
         <div class="button-container">
-          <button @click=${this._handleExit}>Exit Game</button>
-          <button @click=${this.hide}>Keep Playing</button>
+          <button @click=${this._handleExit}>
+            ${translateText("win_modal.exit")}
+          </button>
+          <button @click=${this.hide}>
+            ${translateText("win_modal.keep")}
+          </button>
         </div>
       </div>
     `;
@@ -174,20 +179,24 @@ export class WinModal extends LitElement implements Layer {
     const myPlayer = this.game.myPlayer();
     if (!this.hasShownDeathModal && myPlayer && !myPlayer.isAlive()) {
       this.hasShownDeathModal = true;
-      this._title = "You died";
+      this._title = translateText("win_modal.died");
       this.won = false;
       this.show();
     }
     this.game.updatesSinceLastTick()[GameUpdateType.Win].forEach((wu) => {
-      const winner = this.game.playerBySmallID(wu.winnerID) as PlayerView;
-      this.eventBus.emit(
-        new SendWinnerEvent(winner.clientID(), wu.allPlayersStats),
-      );
-      if (winner == this.game.myPlayer()) {
-        this._title = "You Won!";
+      this.eventBus.emit(new SendWinnerEvent(wu.winner, wu.allPlayersStats));
+      const me = this.game.myPlayer();
+      const iWon =
+        me !== null &&
+        ((wu.winner?.[0] === "player" && wu.winner[1] === me.clientID()) ||
+          (wu.winner?.[0] === "team" && wu.winner[1] === me.team()));
+      if (iWon) {
+        this._title = translateText("win_modal.you_won");
         this.won = true;
       } else {
-        this._title = `${winner.name()} has won!`;
+        this._title = translateText("win_modal.other_won", {
+          player: wu.winnerName ?? "?",
+        });
         this.won = false;
       }
       this.show();

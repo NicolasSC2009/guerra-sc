@@ -13,6 +13,7 @@ import {
   ServerStartGameMessageSchema,
   ServerTurnMessageSchema,
   Turn,
+  Winner,
 } from "../core/Schemas";
 import { createGameRecord } from "../core/Util";
 import { ServerConfig } from "../core/configuration/Config";
@@ -45,7 +46,7 @@ export class GameServer {
 
   private lastPingUpdate = 0;
 
-  private winner: ClientID | null = null;
+  private winner: Winner = undefined;
   // This field is currently only filled at victory
   private allPlayersStats: AllPlayersStats = {};
 
@@ -61,7 +62,7 @@ export class GameServer {
     this.log = log_.child({ gameID: id });
   }
 
-  public updateGameConfig(gameConfig: GameConfig): void {
+  public updateGameConfig(gameConfig: Partial<GameConfig>): void {
     if (gameConfig.gameMap != null) {
       this.gameConfig.gameMap = gameConfig.gameMap;
     }
@@ -71,8 +72,20 @@ export class GameServer {
     if (gameConfig.disableNPCs != null) {
       this.gameConfig.disableNPCs = gameConfig.disableNPCs;
     }
-    if (gameConfig.disableNukes != null) {
-      this.gameConfig.disableNukes = gameConfig.disableNukes;
+    if (gameConfig.disabledUnits != null) {
+      this.gameConfig.disabledUnits = gameConfig.disabledUnits;
+    }
+    if (gameConfig.gameMode != null) {
+      this.gameConfig.gameMode = gameConfig.gameMode;
+    }
+    if (gameConfig.playerTeams !== undefined) {
+      this.gameConfig.playerTeams = gameConfig.playerTeams;
+    }
+    if (gameConfig.donateGold != null) {
+      this.gameConfig.donateGold = gameConfig.donateGold;
+    }
+    if (gameConfig.donateTroops != null) {
+      this.gameConfig.donateTroops = gameConfig.donateTroops;
     }
     if (gameConfig.bots != null) {
       this.gameConfig.bots = gameConfig.bots;
@@ -141,25 +154,14 @@ export class GameServer {
           } catch (error) {
             throw Error(`error parsing schema for ${client.ip}`);
           }
-          if (this.allClients.has(clientMsg.clientID)) {
-            const client = this.allClients.get(clientMsg.clientID);
-            if (client.persistentID != clientMsg.persistentID) {
-              this.log.warn(
-                `Client ID ${clientMsg.clientID} sent incorrect id ${clientMsg.persistentID}, does not match persistent id ${client.persistentID}`,
-              );
-              return;
-            }
-          }
-
-          // Clear out persistent id to make sure it doesn't get sent to other clients.
-          clientMsg.persistentID = null;
-
+          // Protocolo novo (core 9d5c108): a mensagem nao traz o clientID;
+          // o cliente e o dono deste socket. A intencao so vale para ele.
           if (clientMsg.type == "intent") {
-            if (clientMsg.gameID == this.id) {
+            if (clientMsg.intent.clientID === client.clientID) {
               this.addIntent(clientMsg.intent);
             } else {
               this.log.warn(
-                `${this.id}: client ${clientMsg.clientID} sent to wrong game`,
+                `${this.id}: client ${client.clientID} sent intent for another client`,
               );
             }
           }
@@ -240,7 +242,15 @@ export class GameServer {
           ServerStartGameMessageSchema.parse({
             type: "start",
             turns: this.turns.slice(lastTurn),
-            config: this.gameConfig,
+            gameStartInfo: {
+              gameID: this.id,
+              config: this.gameConfig,
+              players: Array.from(this.allClients.values()).map((c) => ({
+                clientID: c.clientID,
+                username: c.username,
+                flag: c.flag,
+              })),
+            },
           }),
         ),
       );
@@ -257,7 +267,6 @@ export class GameServer {
   private endTurn() {
     const pastTurn: Turn = {
       turnNumber: this.turns.length,
-      gameID: this.id,
       intents: this.intents,
     };
     this.turns.push(pastTurn);
@@ -305,10 +314,10 @@ export class GameServer {
         const playerRecords: PlayerRecord[] = Array.from(
           this.allClients.values(),
         ).map((client) => ({
-          ip: client.ip,
           clientID: client.clientID,
           username: client.username,
           persistentID: client.persistentID,
+          stats: this.allPlayersStats[client.clientID],
         }));
         archive(
           createGameRecord(
@@ -319,7 +328,7 @@ export class GameServer {
             this._startTime,
             Date.now(),
             this.winner,
-            this.allPlayersStats,
+            this.config,
           ),
         );
       } else {

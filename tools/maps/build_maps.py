@@ -268,7 +268,7 @@ def build_terrain(cfg, region_geom, sea_from_east):
     )
     return dict(
         W=W, H=H, transform=transform, region=region, dem=dem, land=land,
-        ocean=ocean, river=river, foreign=foreign,
+        ocean=ocean, river=river, foreign=foreign, inner_water=inner_water,
     )
 
 
@@ -293,11 +293,18 @@ def pack(t, cfg):
     shore_water = water & shore
     dist = ndimage.distance_transform_cdt(~shore_water, metric="taxicab").astype(np.int32)
     water_mag = np.minimum(np.ceil(dist / 2.0), 31).astype(np.int32)
+    # GUERRA SC (fase 2): rio dentro da regiao = "terra + oceano" (bits 7 e 5).
+    # Tropas atravessam a pe (mais devagar/caro) e barcos navegam nele.
+    # Rios fora da regiao (divisa) e rios dentro de baias continuam agua.
+    river_land = t["river"] & t["region"] & ~land & ocean & ~t["inner_water"]
+    t["river_land"] = river_land
     b = np.zeros((H, W), np.uint8)
-    b |= np.where(land, 0x80, 0).astype(np.uint8)
+    b |= np.where(land | river_land, 0x80, 0).astype(np.uint8)
     b |= np.where(shore, 0x40, 0).astype(np.uint8)
     b |= np.where(ocean, 0x20, 0).astype(np.uint8)
-    b |= np.where(land, np.minimum(land_mag, 31), water_mag).astype(np.uint8)
+    mag = np.where(land, np.minimum(land_mag, 31), water_mag)
+    mag = np.where(river_land, 0, mag)
+    b |= mag.astype(np.uint8)
     t["byte"] = b
     t["land_mag"] = land_mag
     t["shore"] = shore
@@ -317,7 +324,8 @@ def mini(b):
     res = order[3].copy()
     chosen = np.zeros(res.shape, bool)
     for o in order:
-        is_water = (o & 0x80) == 0
+        # navegavel: agua ou rio (terra+oceano)
+        is_water = ((o & 0x80) == 0) | ((o & 0xA0) == 0xA0)
         take = is_water & ~chosen
         res[take] = o[take]
         chosen |= take
@@ -328,7 +336,7 @@ def thumb_colors(m):
     """Mesmas cores de getThumbnailColor (TerrainMapGenerator.ts)."""
     H, W = m.shape
     rgba = np.zeros((H, W, 4), np.uint8)
-    land = (m & 0x80) > 0
+    land = ((m & 0x80) > 0) & ((m & 0xA0) != 0xA0)  # rio (terra+oceano) = agua
     shore = (m & 0x40) > 0
     mag = (m & 0x1F).astype(np.int32)
     # agua: no original a magnitude da agua e a distancia (nao a do byte);
@@ -429,7 +437,7 @@ def write_outputs(t, cfg, nations, bot_names, places):
     with open(os.path.join(OUT, name + ".json"), "w") as f:
         json.dump(info, f, ensure_ascii=False, indent=1)
         f.write("\n")
-    land = b >> 7 == 1
+    land = (b >> 7 == 1) & ((b & 0xA0) != 0xA0)
     mag = b & 0x1F
     lm = mag[land]
     stats = {
@@ -441,6 +449,7 @@ def write_outputs(t, cfg, nations, bot_names, places):
         "pctMontanha": round(100 * float((lm >= 20).mean()), 1),
         "pixelsOceano": int(((b & 0x20) > 0).sum()),
         "pixelsRio": int(t["river"].sum()),
+        "pixelsRioAtravessavel": int(t["river_land"].sum()),
         "nacoes": len(nations),
         "nomesBots": len(bot_names),
         "rotulos": len(places),

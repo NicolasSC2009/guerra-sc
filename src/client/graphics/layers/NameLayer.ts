@@ -2,7 +2,6 @@ import {
   AllPlayers,
   Cell,
   Game,
-  NukeType,
   nukeTypes,
   Player,
   PlayerType,
@@ -185,17 +184,17 @@ export class NameLayer implements Layer {
     element.appendChild(iconsDiv);
 
     const nameDiv = document.createElement("div");
-    if (player.flag()) {
+    if (player.cosmetics.flag) {
       const flagImg = document.createElement("img");
       flagImg.classList.add("player-flag");
       flagImg.style.opacity = "0.8";
-      flagImg.src = "flags/" + player.flag() + ".svg";
+      flagImg.src = "flags/" + player.cosmetics.flag + ".svg";
       flagImg.style.zIndex = "1";
       flagImg.style.aspectRatio = "3/4";
       nameDiv.appendChild(flagImg);
     }
     nameDiv.classList.add("player-name");
-    nameDiv.style.color = this.theme.textColor(player.info());
+    nameDiv.style.color = this.theme.textColor(player);
     nameDiv.style.fontFamily = this.theme.font();
     nameDiv.style.whiteSpace = "nowrap";
     nameDiv.style.textOverflow = "ellipsis";
@@ -213,7 +212,7 @@ export class NameLayer implements Layer {
     troopsDiv.classList.add("player-troops");
     troopsDiv.setAttribute("translate", "no");
     troopsDiv.textContent = renderTroops(player.troops());
-    troopsDiv.style.color = this.theme.textColor(player.info());
+    troopsDiv.style.color = this.theme.textColor(player);
     troopsDiv.style.fontFamily = this.theme.font();
     troopsDiv.style.zIndex = "3";
     troopsDiv.style.marginTop = "-5%";
@@ -242,7 +241,7 @@ export class NameLayer implements Layer {
     // Calculate base size and scale
     const baseSize = Math.max(1, Math.floor(render.player.nameLocation().size));
     render.fontSize = Math.max(4, Math.floor(baseSize * 0.4));
-    render.fontColor = this.theme.textColor(render.player.info());
+    render.fontColor = this.theme.textColor(render.player);
 
     // Screen space calculations
     const size = this.transformHandler.scale * baseSize;
@@ -427,7 +426,8 @@ export class NameLayer implements Layer {
       );
     });
     const isMyPlayerTarget = nukesSentByOtherPlayer.find((unit) => {
-      const detonationDst = unit.detonationDst();
+      const detonationDst = unit.targetTile();
+      if (detonationDst === undefined) return false;
       const targetId = this.game.owner(detonationDst).id();
       return myPlayer && targetId == this.myPlayer.id();
     });

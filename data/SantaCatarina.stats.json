@@ -1,13 +1,14 @@
 {
- "largura": 2000,
- "altura": 1362,
- "pixelsTerra": 1133408,
- "pctPlanicie": 29.4,
- "pctPlanalto": 60.3,
- "pctMontanha": 10.3,
- "pixelsOceano": 358798,
- "pixelsRio": 29978,
- "nacoes": 40,
- "nomesBots": 255,
- "rotulos": 295
+  "largura": 2000,
+  "altura": 1362,
+  "pixelsTerra": 1133408,
+  "pctPlanicie": 29.4,
+  "pctPlanalto": 60.3,
+  "pctMontanha": 10.3,
+  "pixelsOceano": 358798,
+  "pixelsRio": 29978,
+  "pixelsRioAtravessavel": 23575,
+  "nacoes": 40,
+  "nomesBots": 255,
+  "rotulos": 295
 }

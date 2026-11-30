@@ -1,15 +1,24 @@
 import { LitElement, html } from "lit";
 import { customElement, query, state } from "lit/decorators.js";
-import { Difficulty, GameMapType, GameType } from "../core/game/Game";
+import {
+  Difficulty,
+  Duos,
+  GameMapType,
+  GameMode,
+  GameType,
+  maxBotsForMap,
+  Quads,
+  Trios,
+  UnitType,
+} from "../core/game/Game";
+import { TeamCountConfig } from "../core/Schemas";
 import { generateID as generateID } from "../core/Util";
-import { consolex } from "../core/Consolex";
 import "./components/Difficulties";
 import "./components/baseComponents/Modal";
 import "./components/baseComponents/Button";
 import { DifficultyDescription } from "./components/Difficulties";
 import "./components/Maps";
 import randomMap from "../../resources/images/RandomMap.png";
-import { GameInfo } from "../core/Schemas";
 import { JoinLobbyEvent } from "./Main";
 import { translateText } from "../client/Utils";
 
@@ -23,7 +32,9 @@ export class SinglePlayerModal extends LitElement {
   @state() private selectedDifficulty: Difficulty = Difficulty.Medium;
   @state() private disableNPCs: boolean = false;
   @state() private disableNukes: boolean = false;
-  @state() private bots: number = 400;
+  @state() private bots: number = 100;
+  @state() private gameMode: GameMode = GameMode.FFA;
+  @state() private teamCount: TeamCountConfig = 2;
   @state() private infiniteGold: boolean = false;
   @state() private infiniteTroops: boolean = false;
   @state() private instantBuild: boolean = false;
@@ -107,6 +118,53 @@ export class SinglePlayerModal extends LitElement {
             </div>
           </div>
 
+          <!-- Modo de jogo -->
+          <div class="options-section">
+            <div class="option-title">
+              ${translateText("single_modal.mode")}
+            </div>
+            <div class="option-cards">
+              ${[GameMode.FFA, GameMode.Team].map(
+                (m) => html`
+                  <div
+                    class="option-card ${this.gameMode === m ? "selected" : ""}"
+                    @click=${() => (this.gameMode = m)}
+                  >
+                    <div class="option-card-title">
+                      ${translateText(
+                        m === GameMode.FFA
+                          ? "single_modal.mode_ffa"
+                          : "single_modal.mode_teams",
+                      )}
+                    </div>
+                  </div>
+                `,
+              )}
+            </div>
+            ${this.gameMode === GameMode.Team
+              ? html`<div class="option-cards">
+                  ${(
+                    [2, 3, 4, 5, 6, 7, Duos, Trios, Quads] as TeamCountConfig[]
+                  ).map(
+                    (t) => html`
+                      <div
+                        class="option-card ${this.teamCount === t
+                          ? "selected"
+                          : ""}"
+                        @click=${() => (this.teamCount = t)}
+                      >
+                        <div class="option-card-title">
+                          ${typeof t === "number"
+                            ? translateText("single_modal.n_teams", { n: t })
+                            : translateText(`single_modal.teams_${t}`)}
+                        </div>
+                      </div>
+                    `,
+                  )}
+                </div>`
+              : ""}
+          </div>
+
           <!-- Game Options -->
           <div class="options-section">
             <div class="option-title">
@@ -118,7 +176,7 @@ export class SinglePlayerModal extends LitElement {
                   type="range"
                   id="bots-count"
                   min="0"
-                  max="400"
+                  max="${maxBotsForMap(this.selectedMap)}"
                   step="1"
                   @input=${this.handleBotsChange}
                   @change=${this.handleBotsChange}
@@ -242,6 +300,7 @@ export class SinglePlayerModal extends LitElement {
 
   private handleMapSelection(value: GameMapType) {
     this.selectedMap = value;
+    this.bots = Math.min(this.bots, maxBotsForMap(value));
     this.useRandomMap = false;
   }
 
@@ -251,7 +310,7 @@ export class SinglePlayerModal extends LitElement {
 
   private handleBotsChange(e: Event) {
     const value = parseInt((e.target as HTMLInputElement).value);
-    if (isNaN(value) || value < 0 || value > 400) {
+    if (isNaN(value) || value < 0 || value > maxBotsForMap(this.selectedMap)) {
       return;
     }
     this.bots = value;
@@ -288,8 +347,10 @@ export class SinglePlayerModal extends LitElement {
     if (this.useRandomMap) {
       this.selectedMap = this.getRandomMap();
     }
+    const bots = Math.min(this.bots, maxBotsForMap(this.selectedMap));
+    const isTeam = this.gameMode === GameMode.Team;
 
-    consolex.log(
+    console.log(
       `Starting single player game with map: ${GameMapType[this.selectedMap]}${this.useRandomMap ? " (Randomly selected)" : ""}`,
     );
 
@@ -300,15 +361,27 @@ export class SinglePlayerModal extends LitElement {
           gameConfig: {
             gameMap: this.selectedMap,
             gameType: GameType.Singleplayer,
+            gameMode: this.gameMode,
+            playerTeams: isTeam ? this.teamCount : undefined,
             difficulty: this.selectedDifficulty,
             disableNPCs: this.disableNPCs,
-            disableNukes: this.disableNukes,
-            bots: this.bots,
+            // Como no FrontWars: doacoes ligadas no modo Times.
+            donateGold: isTeam,
+            donateTroops: isTeam,
+            bots,
             infiniteGold: this.infiniteGold,
             infiniteTroops: this.infiniteTroops,
             instantBuild: this.instantBuild,
+            disabledUnits: this.disableNukes
+              ? [
+                  UnitType.MissileSilo,
+                  UnitType.AtomBomb,
+                  UnitType.MIRV,
+                  UnitType.SAMLauncher,
+                ]
+              : [],
           },
-        } as JoinLobbyEvent,
+        } as unknown as JoinLobbyEvent,
         bubbles: true,
         composed: true,
       }),

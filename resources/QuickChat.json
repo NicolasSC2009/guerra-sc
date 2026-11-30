@@ -1,0 +1,13 @@
+{
+  "help": [
+    { "key": "troops", "requiresPlayer": false },
+    { "key": "gold", "requiresPlayer": false },
+    { "key": "help_defend", "requiresPlayer": true }
+  ],
+  "attack": [{ "key": "attack", "requiresPlayer": true }],
+  "defend": [{ "key": "defend", "requiresPlayer": true }],
+  "greet": [
+    { "key": "hello", "requiresPlayer": false },
+    { "key": "thanks", "requiresPlayer": false }
+  ]
+}

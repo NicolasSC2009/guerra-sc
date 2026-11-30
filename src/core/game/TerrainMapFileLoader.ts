@@ -1,90 +1,109 @@
-import { Cell, GameMapType, TerrainType } from "./Game";
-import { consolex } from "../Consolex";
-import { NationMap } from "./TerrainMapLoader";
-
-interface MapData {
-  mapBin: string;
-  miniMapBin: string;
-  nationMap: NationMap;
-}
-
-interface MapCache {
-  bin?: string;
-  miniMapBin?: string;
-  nationMap?: NationMap;
-}
+// GUERRA SC: carregador dos mapas empacotados no bundle (binary-loader).
+// Os arquivos de resources/maps/ seguem o formato descrito em data/MAPS.md:
+// <Nome>.bin e <Nome>Mini.bin com 4 bytes de cabecalho (largura e altura,
+// uint16 LE) + 1 byte por pixel, e <Nome>.json com nations/botNames/places.
+// Implementa a interface GameMapLoader do motor (portado do 9d5c108).
+import { GameMapType } from "./Game";
+import { GameMapLoader, MapData } from "./GameMapLoader";
+import { MapManifest, MapMetadata, Nation } from "./TerrainMapLoader";
 
 interface BinModule {
   default: string;
 }
 
-interface NationMapModule {
-  default: NationMap;
+interface MapJson {
+  nations: Nation[];
+  botNames?: string[];
+  places?: { name: string; coordinates: [number, number] }[];
 }
 
-// Mapping from GameMap enum values to file names
 const MAP_FILE_NAMES: Record<GameMapType, string> = {
   [GameMapType.SantaCatarina]: "SantaCatarina",
   [GameMapType.Criciuma]: "Criciuma",
 };
 
-class GameMapLoader {
-  private maps: Map<GameMapType, MapCache>;
-  private loadingPromises: Map<GameMapType, Promise<MapData>>;
+export interface ParsedBin {
+  meta: MapMetadata;
+  data: Uint8Array;
+}
 
-  constructor() {
-    this.maps = new Map<GameMapType, MapCache>();
-    this.loadingPromises = new Map<GameMapType, Promise<MapData>>();
+export function parseMapBin(raw: string | Uint8Array): ParsedBin {
+  const at = (i: number) =>
+    typeof raw === "string" ? raw.charCodeAt(i) : raw[i];
+  const width = (at(1) << 8) | at(0);
+  const height = (at(3) << 8) | at(2);
+  if (raw.length !== width * height + 4) {
+    throw new Error(
+      `Mapa invalido: ${raw.length} bytes para ${width}x${height} + 4`,
+    );
   }
+  const data = new Uint8Array(width * height);
+  let land = 0;
+  for (let i = 0; i < width * height; i++) {
+    const b = at(i + 4);
+    data[i] = b;
+    if (b & 0b10000000) land++;
+  }
+  return { meta: { width, height, num_land_tiles: land }, data };
+}
 
-  public async getMapData(map: GameMapType): Promise<MapData> {
-    const cachedMap = this.maps.get(map);
-    if (cachedMap?.bin && cachedMap?.nationMap) {
-      return cachedMap as MapData;
-    }
+export class BundledGameMapLoader implements GameMapLoader {
+  private maps = new Map<GameMapType, MapData>();
 
-    if (!this.loadingPromises.has(map)) {
-      this.loadingPromises.set(map, this.loadMapData(map));
-    }
+  getMapData(map: GameMapType): MapData {
+    const cached = this.maps.get(map);
+    if (cached) return cached;
+    const fileName = MAP_FILE_NAMES[map];
+    if (!fileName) throw new Error(`Mapa desconhecido: ${map}`);
 
-    const data = await this.loadingPromises.get(map)!;
+    let all: Promise<{
+      bin: ParsedBin;
+      mini: ParsedBin;
+      json: MapJson;
+    }> | null = null;
+    const load = () => {
+      all ??= Promise.all([
+        import(
+          `!!binary-loader!../../../resources/maps/${fileName}.bin`
+        ) as Promise<BinModule>,
+        import(
+          `!!binary-loader!../../../resources/maps/${fileName}Mini.bin`
+        ) as Promise<BinModule>,
+        import(`../../../resources/maps/${fileName}.json`) as Promise<{
+          default: MapJson;
+        }>,
+      ]).then(([b, m, j]) => ({
+        bin: parseMapBin(b.default),
+        mini: parseMapBin(m.default),
+        json: j.default,
+      }));
+      return all;
+    };
+
+    const data: MapData = {
+      mapBin: async () => (await load()).bin.data,
+      miniMapBin: async () => (await load()).mini.data,
+      manifest: async (): Promise<MapManifest> => {
+        const l = await load();
+        return {
+          name: fileName,
+          map: l.bin.meta,
+          mini_map: l.mini.meta,
+          nations: l.json.nations,
+          botNames: l.json.botNames ?? [],
+          places: l.json.places ?? [],
+        };
+      },
+      webpPath: async () =>
+        (
+          (await import(`../../../resources/maps/${fileName}Thumb.png`)) as {
+            default: string;
+          }
+        ).default,
+    };
     this.maps.set(map, data);
     return data;
   }
-
-  private async loadMapData(map: GameMapType): Promise<MapData> {
-    const fileName = MAP_FILE_NAMES[map];
-    if (!fileName) {
-      throw new Error(`No file name mapping found for map: ${map}`);
-    }
-
-    const [binModule, miniBinModule, infoModule] = await Promise.all([
-      import(
-        `!!binary-loader!../../../resources/maps/${fileName}.bin`
-      ) as Promise<BinModule>,
-      import(
-        `!!binary-loader!../../../resources/maps/${fileName}Mini.bin`
-      ) as Promise<BinModule>,
-      import(
-        `../../../resources/maps/${fileName}.json`
-      ) as Promise<NationMapModule>,
-    ]);
-
-    return {
-      mapBin: binModule.default,
-      miniMapBin: miniBinModule.default,
-      nationMap: infoModule.default,
-    };
-  }
-
-  public isMapLoaded(map: GameMapType): boolean {
-    const mapData = this.maps.get(map);
-    return !!mapData?.bin && !!mapData?.nationMap;
-  }
-
-  public getLoadedMaps(): GameMapType[] {
-    return Array.from(this.maps.keys()).filter((map) => this.isMapLoaded(map));
-  }
 }
 
-export const terrainMapFileLoader = new GameMapLoader();
+export const terrainMapFileLoader = new BundledGameMapLoader();

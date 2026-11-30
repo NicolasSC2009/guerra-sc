@@ -226,9 +226,18 @@ export class UnitLayer implements Layer {
         this.handleMIRVWarhead(unit);
         break;
       case UnitType.AtomBomb:
-      case UnitType.HydrogenBomb:
+      case UnitType.RonaldoMissile:
       case UnitType.MIRV:
         this.handleNuke(unit);
+        break;
+      case UnitType.Train:
+        this.handleTrainEvent(unit);
+        break;
+      case UnitType.Airplane:
+        this.handleAircraftEvent(unit, 3);
+        break;
+      case UnitType.Drone:
+        this.handleAircraftEvent(unit, 2);
         break;
     }
   }
@@ -248,11 +257,11 @@ export class UnitLayer implements Layer {
       return;
     }
 
-    let outerColor = this.theme.territoryColor(unit.owner().info());
-    if (unit.warshipTargetId()) {
+    let outerColor = this.theme.territoryColor(unit.owner());
+    if (unit.targetUnitId()) {
       const targetOwner = this.game
         .units()
-        .find((u) => u.id() == unit.warshipTargetId())
+        .find((u) => u.id() == unit.targetUnitId())
         ?.owner();
       if (targetOwner == this.myPlayer) {
         outerColor = colord({ r: 200, b: 0, g: 0 });
@@ -276,7 +285,7 @@ export class UnitLayer implements Layer {
         this.game.x(t),
         this.game.y(t),
         rel,
-        this.theme.borderColor(unit.owner().info()),
+        this.theme.borderColor(unit.owner()),
         255,
       );
     }
@@ -290,7 +299,7 @@ export class UnitLayer implements Layer {
         this.game.x(t),
         this.game.y(t),
         rel,
-        this.theme.territoryColor(unit.owner().info()),
+        this.theme.territoryColor(unit.owner()),
         255,
       );
     }
@@ -316,14 +325,14 @@ export class UnitLayer implements Layer {
       this.game.x(unit.tile()),
       this.game.y(unit.tile()),
       rel,
-      this.theme.borderColor(unit.owner().info()),
+      this.theme.borderColor(unit.owner()),
       255,
     );
     this.paintCell(
       this.game.x(unit.lastTile()),
       this.game.y(unit.lastTile()),
       rel,
-      this.theme.borderColor(unit.owner().info()),
+      this.theme.borderColor(unit.owner()),
       255,
     );
   }
@@ -358,7 +367,7 @@ export class UnitLayer implements Layer {
         this.game.x(unit.tile()),
         this.game.y(unit.tile()),
         rel,
-        this.theme.borderColor(unit.owner().info()),
+        this.theme.borderColor(unit.owner()),
         255,
       );
     }
@@ -371,8 +380,8 @@ export class UnitLayer implements Layer {
       case UnitType.AtomBomb:
         range = 4;
         break;
-      case UnitType.HydrogenBomb:
-        range = 6;
+      case UnitType.RonaldoMissile:
+        range = 4;
         break;
       case UnitType.MIRV:
         range = 9;
@@ -408,11 +417,81 @@ export class UnitLayer implements Layer {
           this.game.x(t),
           this.game.y(t),
           rel,
-          this.theme.borderColor(unit.owner().info()),
+          this.theme.borderColor(unit.owner()),
           255,
         );
       }
     }
+  }
+
+  // GUERRA SC: trem (locomotiva e vagoes) sobre os trilhos
+  private handleTrainEvent(unit: UnitView) {
+    const rel = this.relationship(unit);
+    for (const t of this.game.bfs(
+      unit.lastTile(),
+      euclDistFN(unit.lastTile(), 2, false),
+    )) {
+      this.clearCell(this.game.x(t), this.game.y(t));
+    }
+    if (!unit.isActive()) return;
+    const isEngine = unit.trainType() === "Engine";
+    for (const t of this.game.bfs(
+      unit.tile(),
+      euclDistFN(unit.tile(), 1, false),
+    )) {
+      this.paintCell(
+        this.game.x(t),
+        this.game.y(t),
+        rel,
+        isEngine
+          ? this.theme.borderColor(unit.owner())
+          : this.theme.territoryColor(unit.owner()),
+        255,
+      );
+    }
+    this.paintCell(
+      this.game.x(unit.tile()),
+      this.game.y(unit.tile()),
+      rel,
+      isEngine
+        ? colord({ r: 30, g: 30, b: 30 })
+        : colord({ r: 60, g: 45, b: 30 }),
+      255,
+    );
+  }
+
+  // GUERRA SC: aviao (cruz maior) e drone (cruz menor) com rastro curto
+  private handleAircraftEvent(unit: UnitView, size: number) {
+    const rel = this.relationship(unit);
+    const last = unit.lastTile();
+    for (const t of this.game.bfs(last, euclDistFN(last, size + 2, false))) {
+      this.clearCell(this.game.x(t), this.game.y(t));
+    }
+    if (!unit.isActive()) return;
+    const x = this.game.x(unit.tile());
+    const y = this.game.y(unit.tile());
+    const border = this.theme.borderColor(unit.owner());
+    const fill =
+      unit.type() === UnitType.Drone
+        ? colord({ r: 40, g: 40, b: 40 })
+        : colord({ r: 245, g: 245, b: 245 });
+    // asas (horizontal) e fuselagem (vertical)
+    for (let d = -size; d <= size; d++) {
+      this.paintAt(x + d, y, rel, border);
+      this.paintAt(x, y + d, rel, border);
+    }
+    for (let d = -size + 1; d <= size - 1; d++) {
+      this.paintAt(x + d, y - 1, rel, fill);
+    }
+    this.paintAt(x, y, rel, fill);
+    if (unit.type() === UnitType.Airplane) {
+      this.paintAt(x - 1, y + size, rel, border);
+      this.paintAt(x + 1, y + size, rel, border);
+    }
+  }
+
+  private paintAt(x: number, y: number, rel: Relationship, c: Colord) {
+    if (this.game.isValidCoord(x, y)) this.paintCell(x, y, rel, c, 255);
   }
 
   private handleMIRVWarhead(unit: UnitView) {
@@ -426,7 +505,7 @@ export class UnitLayer implements Layer {
         this.game.x(unit.tile()),
         this.game.y(unit.tile()),
         rel,
-        this.theme.borderColor(unit.owner().info()),
+        this.theme.borderColor(unit.owner()),
         255,
       );
     }
@@ -453,7 +532,7 @@ export class UnitLayer implements Layer {
           this.game.x(t),
           this.game.y(t),
           rel,
-          this.theme.territoryColor(unit.owner().info()),
+          this.theme.territoryColor(unit.owner()),
           255,
         );
       }
@@ -467,7 +546,7 @@ export class UnitLayer implements Layer {
           this.game.x(t),
           this.game.y(t),
           rel,
-          this.theme.borderColor(unit.owner().info()),
+          this.theme.borderColor(unit.owner()),
           255,
         );
       }
@@ -498,7 +577,7 @@ export class UnitLayer implements Layer {
           this.game.x(t),
           this.game.y(t),
           rel,
-          this.theme.territoryColor(unit.owner().info()),
+          this.theme.territoryColor(unit.owner()),
           150,
         );
       }
@@ -512,7 +591,7 @@ export class UnitLayer implements Layer {
           this.game.x(t),
           this.game.y(t),
           rel,
-          this.theme.borderColor(unit.owner().info()),
+          this.theme.borderColor(unit.owner()),
           255,
         );
       }
@@ -526,7 +605,7 @@ export class UnitLayer implements Layer {
           this.game.x(t),
           this.game.y(t),
           rel,
-          this.theme.territoryColor(unit.owner().info()),
+          this.theme.territoryColor(unit.owner()),
           255,
         );
       }

@@ -5,6 +5,7 @@ import {
   Game,
   Player,
   PlayerActions,
+  UnitType,
 } from "../../../core/game/Game";
 import { ClientID } from "../../../core/Schemas";
 import {
@@ -16,6 +17,7 @@ import {
 import {
   SendAllianceRequestIntentEvent,
   SendAttackIntentEvent,
+  SendAirplaneIntentEvent,
   SendBoatAttackIntentEvent,
   SendBreakAllianceIntentEvent,
   SendDonateIntentEvent,
@@ -29,6 +31,7 @@ import * as d3 from "d3";
 import traitorIcon from "../../../../resources/images/TraitorIconWhite.svg";
 import allianceIcon from "../../../../resources/images/AllianceIconWhite.svg";
 import boatIcon from "../../../../resources/images/BoatIconWhite.svg";
+import airplaneIcon from "../../../../resources/images/AirplaneIconWhite.svg";
 import swordIcon from "../../../../resources/images/SwordIconWhite.svg";
 import infoIcon from "../../../../resources/images/InfoIcon.svg";
 import targetIcon from "../../../../resources/images/TargetIconWhite.svg";
@@ -40,7 +43,6 @@ import buildIcon from "../../../../resources/images/BuildIconWhite.svg";
 import { EmojiTable } from "./EmojiTable";
 import { UIState } from "../UIState";
 import { BuildMenu } from "./BuildMenu";
-import { consolex } from "../../../core/Consolex";
 import { GameView, PlayerView } from "../../../core/game/GameView";
 import { TileRef } from "../../../core/game/GameMap";
 import { PlayerInfoOverlay } from "./PlayerInfoOverlay";
@@ -49,6 +51,7 @@ import { PlayerPanel } from "./PlayerPanel";
 enum Slot {
   Info,
   Boat,
+  Airplane,
   Build,
   Close,
 }
@@ -64,6 +67,16 @@ export class RadialMenu implements Layer {
       Slot.Boat,
       {
         name: "boat",
+        disabled: true,
+        action: () => {},
+        color: null,
+        icon: null,
+      },
+    ],
+    [
+      Slot.Airplane,
+      {
+        name: "airplane",
         disabled: true,
         action: () => {},
         color: null,
@@ -329,7 +342,7 @@ export class RadialMenu implements Layer {
       .playerViews()
       .find((p) => p.clientID() == this.clientID);
     if (!myPlayer) {
-      consolex.warn("my player not found");
+      console.warn("my player not found");
       return;
     }
     if (myPlayer && !myPlayer.isAlive() && !this.g.inSpawnPhase()) {
@@ -355,16 +368,43 @@ export class RadialMenu implements Layer {
     }
     this.activateMenuElement(Slot.Close, "#DC2626", xIcon, () => {});
 
-    if (actions.canBoat) {
-      this.activateMenuElement(Slot.Boat, "#3f6ab1", boatIcon, () => {
-        this.eventBus.emit(
-          new SendBoatAttackIntentEvent(
-            this.g.owner(tile).id(),
-            this.clickedCell,
-            this.uiState.attackRatio * myPlayer.troops(),
-          ),
-        );
-      });
+    // GUERRA SC: barco (agua e rios) e aviao (por cima de tudo)
+    const owner = this.g.owner(tile);
+    const notMine = owner !== myPlayer;
+    const notFriend =
+      !owner.isPlayer() || !myPlayer.isFriendly(owner as PlayerView);
+    const clicked = this.clickedCell;
+    if (notMine && notFriend && this.g.isLand(tile)) {
+      if (
+        myPlayer.units(UnitType.TransportShip).length <
+        this.g.config().boatMaxNumber()
+      ) {
+        myPlayer.bestTransportShipSpawn(tile).then((spawn) => {
+          if (spawn === false) return;
+          this.activateMenuElement(Slot.Boat, "#3f6ab1", boatIcon, () => {
+            this.eventBus.emit(
+              new SendBoatAttackIntentEvent(
+                owner.id(),
+                clicked,
+                this.uiState.attackRatio * myPlayer.troops(),
+              ),
+            );
+          });
+        });
+      }
+      const plane = actions.buildableUnits.find(
+        (b) => b.type === UnitType.Airplane,
+      );
+      if (plane !== undefined && plane.canBuild !== false) {
+        this.activateMenuElement(Slot.Airplane, "#6b4fb1", airplaneIcon, () => {
+          this.eventBus.emit(
+            new SendAirplaneIntentEvent(
+              clicked,
+              Math.floor(this.uiState.attackRatio * myPlayer.troops()),
+            ),
+          );
+        });
+      }
     }
     if (actions.canAttack) {
       this.enableCenterButton(true);
@@ -405,7 +445,7 @@ export class RadialMenu implements Layer {
     if (!this.isCenterButtonEnabled) {
       return;
     }
-    consolex.log("Center button clicked");
+    console.log("Center button clicked");
     const clicked = this.g.ref(this.clickedCell.x, this.clickedCell.y);
     if (this.g.inSpawnPhase()) {
       this.eventBus.emit(new SendSpawnIntentEvent(this.clickedCell));

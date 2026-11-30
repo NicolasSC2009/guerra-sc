@@ -1,4 +1,3 @@
-import { consolex } from "../core/Consolex";
 import { PlayerID } from "../core/game/Game";
 import { GameConfig, GameID, GameRecord } from "../core/Schemas";
 
@@ -50,10 +49,10 @@ export namespace LocalPersistantStats {
     }
 
     const stats = getStats();
-    const gameStat = stats[gameRecord.id];
+    const gameStat = stats[gameRecord.info.gameID];
 
     if (!gameStat) {
-      consolex.log("LocalPersistantStats: game not found");
+      console.log("LocalPersistantStats: game not found");
       return;
     }
 

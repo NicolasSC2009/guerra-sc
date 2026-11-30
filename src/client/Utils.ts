@@ -2,8 +2,8 @@ export function renderTroops(troops: number): string {
   return renderNumber(troops / 10);
 }
 
-export function renderNumber(num: number): string {
-  num = Math.max(num, 0);
+export function renderNumber(input: number | bigint): string {
+  let num = Math.max(Number(input), 0);
 
   if (num >= 10_000_000) {
     const value = Math.floor(num / 100000) / 10;
@@ -22,6 +22,28 @@ export function renderNumber(num: number): string {
   } else {
     return Math.floor(num).toString();
   }
+}
+
+// GUERRA SC: dinheiro em reais. Ex.: 125000 -> "R$ 125 mil",
+// 1125000 -> "R$ 1,125 mi", 35000000 -> "R$ 35 mi".
+export function renderGold(input: number | bigint): string {
+  const n = Math.max(0, Math.floor(Number(input)));
+  const fmt = (v: number, maxDec: number) =>
+    v.toLocaleString("pt-BR", {
+      minimumFractionDigits: 0,
+      maximumFractionDigits: maxDec,
+    });
+  if (n >= 1_000_000) {
+    const dec = n >= 100_000_000 ? 0 : n >= 10_000_000 ? 1 : 3;
+    const v = Math.floor((n / 1_000_000) * 10 ** dec) / 10 ** dec;
+    return `R$ ${fmt(v, dec)} mi`;
+  }
+  if (n >= 1000) {
+    const dec = n >= 100_000 ? 0 : 1;
+    const v = Math.floor((n / 1000) * 10 ** dec) / 10 ** dec;
+    return `R$ ${fmt(v, dec)} mil`;
+  }
+  return `R$ ${n}`;
 }
 
 export function createCanvas(): HTMLCanvasElement {
@@ -91,6 +113,7 @@ export function translateText(
     }
   }
 
+  if (typeof text !== "string") return key;
   for (const [param, value] of Object.entries(params)) {
     text = text.replace(`{${param}}`, String(value));
   }

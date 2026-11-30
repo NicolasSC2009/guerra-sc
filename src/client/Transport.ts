@@ -1,5 +1,4 @@
 import { Config, ServerConfig } from "../core/configuration/Config";
-import { SendLogEvent } from "../core/Consolex";
 import { EventBus, GameEvent } from "../core/EventBus";
 import {
   AllianceRequest,
@@ -26,7 +25,9 @@ import {
   ClientSendWinnerSchema,
   ClientMessageSchema,
   AllPlayersStats,
+  Winner,
 } from "../core/Schemas";
+import { flattenedEmojiTable, replacer } from "../core/Util";
 import { LobbyConfig } from "./ClientGameRunner";
 import { LocalServer } from "./LocalServer";
 import { PlayerView } from "../core/game/GameView";
@@ -103,6 +104,35 @@ export class SendDonateIntentEvent implements GameEvent {
   ) {}
 }
 
+export class SendDonateGoldIntentEvent implements GameEvent {
+  constructor(
+    public readonly recipient: PlayerView,
+    public readonly gold: bigint | null,
+  ) {}
+}
+
+export class SendUpgradeStructureIntentEvent implements GameEvent {
+  constructor(
+    public readonly unitId: number,
+    public readonly unitType: UnitType,
+  ) {}
+}
+
+export class SendAirplaneIntentEvent implements GameEvent {
+  constructor(
+    public readonly cell: Cell,
+    public readonly troops: number | null,
+  ) {}
+}
+
+export class SendDeleteUnitIntentEvent implements GameEvent {
+  constructor(public readonly unitId: number) {}
+}
+
+export class SendAllianceExtensionIntentEvent implements GameEvent {
+  constructor(public readonly recipient: PlayerView) {}
+}
+
 export class SendEmbargoIntentEvent implements GameEvent {
   constructor(
     public readonly sender: PlayerView,
@@ -118,13 +148,9 @@ export class CancelAttackIntentEvent implements GameEvent {
   ) {}
 }
 
-export class SendSetTargetTroopRatioEvent implements GameEvent {
-  constructor(public readonly ratio: number) {}
-}
-
 export class SendWinnerEvent implements GameEvent {
   constructor(
-    public readonly winner: ClientID,
+    public readonly winner: Winner,
     public readonly allPlayersStats: AllPlayersStats,
   ) {}
 }
@@ -154,6 +180,13 @@ export class Transport {
 
   private pingInterval: number | null = null;
   private isLocal: boolean;
+  private tileOf: (cell: Cell) => number = () => {
+    throw new Error("mapa ainda nao carregado");
+  };
+
+  setTileResolver(fn: (cell: Cell) => number) {
+    this.tileOf = fn;
+  }
 
   constructor(
     private lobbyConfig: LobbyConfig,
@@ -189,12 +222,46 @@ export class Transport {
     this.eventBus.on(SendEmbargoIntentEvent, (e) =>
       this.onSendEmbargoIntent(e),
     );
-    this.eventBus.on(SendSetTargetTroopRatioEvent, (e) =>
-      this.onSendSetTargetTroopRatioEvent(e),
+    this.eventBus.on(SendDonateGoldIntentEvent, (e) =>
+      this.sendIntent({
+        type: "donate_gold",
+        clientID: this.lobbyConfig.clientID,
+        recipient: e.recipient.id(),
+        gold: e.gold,
+      }),
+    );
+    this.eventBus.on(SendUpgradeStructureIntentEvent, (e) =>
+      this.sendIntent({
+        type: "upgrade_structure",
+        clientID: this.lobbyConfig.clientID,
+        unit: e.unitType,
+        unitId: e.unitId,
+      }),
+    );
+    this.eventBus.on(SendAirplaneIntentEvent, (e) =>
+      this.sendIntent({
+        type: "airplane",
+        clientID: this.lobbyConfig.clientID,
+        dst: this.tileOf(e.cell),
+        troops: e.troops,
+      }),
+    );
+    this.eventBus.on(SendDeleteUnitIntentEvent, (e) =>
+      this.sendIntent({
+        type: "delete_unit",
+        clientID: this.lobbyConfig.clientID,
+        unitId: e.unitId,
+      }),
+    );
+    this.eventBus.on(SendAllianceExtensionIntentEvent, (e) =>
+      this.sendIntent({
+        type: "allianceExtension",
+        clientID: this.lobbyConfig.clientID,
+        recipient: e.recipient.id(),
+      }),
     );
     this.eventBus.on(BuildUnitIntentEvent, (e) => this.onBuildUnitIntent(e));
 
-    this.eventBus.on(SendLogEvent, (e) => this.onSendLogEvent(e));
     this.eventBus.on(PauseGameEvent, (e) => this.onPauseGameEvent(e));
     this.eventBus.on(SendWinnerEvent, (e) => this.onSendWinnerEvent(e));
     this.eventBus.on(SendHashEvent, (e) => this.onSendHashEvent(e));
@@ -299,21 +366,6 @@ export class Transport {
     };
   }
 
-  private onSendLogEvent(event: SendLogEvent) {
-    this.sendMsg(
-      JSON.stringify(
-        ClientLogMessageSchema.parse({
-          type: "log",
-          gameID: this.lobbyConfig.gameID,
-          clientID: this.lobbyConfig.clientID,
-          persistentID: this.lobbyConfig.persistentID,
-          log: event.log,
-          severity: event.severity,
-        }),
-      ),
-    );
-  }
-
   joinGame(numTurns: number) {
     this.sendMsg(
       JSON.stringify(
@@ -322,8 +374,9 @@ export class Transport {
           gameID: this.lobbyConfig.gameID,
           clientID: this.lobbyConfig.clientID,
           lastTurn: numTurns,
-          persistentID: this.lobbyConfig.persistentID,
+          token: this.lobbyConfig.persistentID,
           username: this.lobbyConfig.playerName(),
+          flag: this.lobbyConfig.flag() || undefined,
         }),
       ),
     );
@@ -352,7 +405,6 @@ export class Transport {
     this.sendIntent({
       type: "allianceRequest",
       clientID: this.lobbyConfig.clientID,
-      playerID: event.requestor.id(),
       recipient: event.recipient.id(),
     });
   }
@@ -362,7 +414,6 @@ export class Transport {
       type: "allianceRequestReply",
       clientID: this.lobbyConfig.clientID,
       requestor: event.requestor.id(),
-      playerID: event.recipient.id(),
       accept: event.accepted,
     });
   }
@@ -371,7 +422,6 @@ export class Transport {
     this.sendIntent({
       type: "breakAlliance",
       clientID: this.lobbyConfig.clientID,
-      playerID: event.requestor.id(),
       recipient: event.recipient.id(),
     });
   }
@@ -380,12 +430,7 @@ export class Transport {
     this.sendIntent({
       type: "spawn",
       clientID: this.lobbyConfig.clientID,
-      playerID: this.lobbyConfig.playerID,
-      flag: this.lobbyConfig.flag(),
-      name: this.lobbyConfig.playerName(),
-      playerType: PlayerType.Human,
-      x: event.cell.x,
-      y: event.cell.y,
+      tile: this.tileOf(event.cell),
     });
   }
 
@@ -393,7 +438,6 @@ export class Transport {
     this.sendIntent({
       type: "attack",
       clientID: this.lobbyConfig.clientID,
-      playerID: this.lobbyConfig.playerID,
       targetID: event.targetID,
       troops: event.troops,
     });
@@ -403,11 +447,10 @@ export class Transport {
     this.sendIntent({
       type: "boat",
       clientID: this.lobbyConfig.clientID,
-      playerID: this.lobbyConfig.playerID,
       targetID: event.targetID,
       troops: event.troops,
-      x: event.cell.x,
-      y: event.cell.y,
+      dst: this.tileOf(event.cell),
+      src: null,
     });
   }
 
@@ -415,7 +458,6 @@ export class Transport {
     this.sendIntent({
       type: "targetPlayer",
       clientID: this.lobbyConfig.clientID,
-      playerID: this.lobbyConfig.playerID,
       target: event.targetID,
     });
   }
@@ -424,18 +466,16 @@ export class Transport {
     this.sendIntent({
       type: "emoji",
       clientID: this.lobbyConfig.clientID,
-      playerID: this.lobbyConfig.playerID,
       recipient:
         event.recipient == AllPlayers ? AllPlayers : event.recipient.id(),
-      emoji: event.emoji,
+      emoji: Math.max(0, flattenedEmojiTable.indexOf(event.emoji)),
     });
   }
 
   private onSendDonateIntent(event: SendDonateIntentEvent) {
     this.sendIntent({
-      type: "donate",
+      type: "donate_troops",
       clientID: this.lobbyConfig.clientID,
-      playerID: event.sender.id(),
       recipient: event.recipient.id(),
       troops: event.troops,
     });
@@ -445,18 +485,8 @@ export class Transport {
     this.sendIntent({
       type: "embargo",
       clientID: this.lobbyConfig.clientID,
-      playerID: this.lobbyConfig.playerID,
       targetID: event.target.id(),
       action: event.action,
-    });
-  }
-
-  private onSendSetTargetTroopRatioEvent(event: SendSetTargetTroopRatioEvent) {
-    this.sendIntent({
-      type: "troop_ratio",
-      clientID: this.lobbyConfig.clientID,
-      playerID: this.lobbyConfig.playerID,
-      ratio: event.ratio,
     });
   }
 
@@ -464,10 +494,8 @@ export class Transport {
     this.sendIntent({
       type: "build_unit",
       clientID: this.lobbyConfig.clientID,
-      playerID: this.lobbyConfig.playerID,
       unit: event.unit,
-      x: event.cell.x,
-      y: event.cell.y,
+      tile: this.tileOf(event.cell),
     });
   }
 
@@ -493,7 +521,7 @@ export class Transport {
         winner: event.winner,
         allPlayersStats: event.allPlayersStats,
       });
-      this.sendMsg(JSON.stringify(msg));
+      this.sendMsg(JSON.stringify(msg, replacer));
     } else {
       console.log(
         "WebSocket is not open. Current state:",
@@ -513,7 +541,7 @@ export class Transport {
         turnNumber: event.tick,
         hash: event.hash,
       });
-      this.sendMsg(JSON.stringify(msg));
+      this.sendMsg(JSON.stringify(msg, replacer));
     } else {
       console.log(
         "WebSocket is not open. Current state:",
@@ -527,7 +555,6 @@ export class Transport {
     this.sendIntent({
       type: "cancel_attack",
       clientID: this.lobbyConfig.clientID,
-      playerID: event.playerID,
       attackID: event.attackID,
     });
   }
@@ -536,12 +563,12 @@ export class Transport {
     this.sendIntent({
       type: "move_warship",
       clientID: this.lobbyConfig.clientID,
-      playerID: this.lobbyConfig.playerID,
       unitId: event.unitId,
       tile: event.tile,
     });
   }
 
+  // Envia JSON com bigint convertido (doacao de ouro usa bigint).
   private sendIntent(intent: Intent) {
     if (this.isLocal || this.socket.readyState === WebSocket.OPEN) {
       const msg = ClientIntentMessageSchema.parse({
@@ -551,7 +578,7 @@ export class Transport {
         gameID: this.lobbyConfig.gameID,
         intent: intent,
       });
-      this.sendMsg(JSON.stringify(msg));
+      this.sendMsg(JSON.stringify(msg, replacer));
     } else {
       console.log(
         "WebSocket is not open. Current state:",

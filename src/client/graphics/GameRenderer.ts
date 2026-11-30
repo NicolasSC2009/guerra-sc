@@ -13,11 +13,13 @@ import { Leaderboard } from "./layers/Leaderboard";
 import { ControlPanel } from "./layers/ControlPanel";
 import { UIState } from "./UIState";
 import { BuildMenu } from "./layers/BuildMenu";
+import { BuildBar } from "./layers/BuildBar";
+import { PoisonLayer } from "./layers/PoisonLayer";
+import { RailroadLayer } from "./layers/RailroadLayer";
 import { UnitLayer } from "./layers/UnitLayer";
 import { UILayer } from "./layers/UILayer";
 import { StructureLayer } from "./layers/StructureLayer";
 import { PlayerInfoOverlay } from "./layers/PlayerInfoOverlay";
-import { consolex } from "../../core/Consolex";
 import { RefreshGraphicsEvent as RedrawGraphicsEvent } from "../InputHandler";
 import { GameView } from "../../core/game/GameView";
 import { WinModal } from "./layers/WinModal";
@@ -35,7 +37,7 @@ export function createRenderer(
 ): GameRenderer {
   const transformHandler = new TransformHandler(game, eventBus, canvas);
 
-  const uiState = { attackRatio: 20 };
+  const uiState: UIState = { attackRatio: 0.2, ghostItem: null };
 
   //hide when the game renders
   const startingModal = document.querySelector(
@@ -47,18 +49,28 @@ export function createRenderer(
   // TODO maybe append this to dcoument instead of querying for them?
   const emojiTable = document.querySelector("emoji-table") as EmojiTable;
   if (!emojiTable || !(emojiTable instanceof EmojiTable)) {
-    consolex.error("EmojiTable element not found in the DOM");
+    console.error("EmojiTable element not found in the DOM");
   }
   const buildMenu = document.querySelector("build-menu") as BuildMenu;
   if (!buildMenu || !(buildMenu instanceof BuildMenu)) {
-    consolex.error("BuildMenu element not found in the DOM");
+    console.error("BuildMenu element not found in the DOM");
   }
   buildMenu.game = game;
   buildMenu.eventBus = eventBus;
+  buildMenu.uiState = uiState;
+
+  const buildBar = document.querySelector("build-bar") as BuildBar;
+  if (!(buildBar instanceof BuildBar)) {
+    console.error("build bar not found");
+  }
+  buildBar.game = game;
+  buildBar.eventBus = eventBus;
+  buildBar.uiState = uiState;
+  buildBar.transformHandler = transformHandler;
 
   const leaderboard = document.querySelector("leader-board") as Leaderboard;
   if (!emojiTable || !(leaderboard instanceof Leaderboard)) {
-    consolex.error("EmojiTable element not found in the DOM");
+    console.error("EmojiTable element not found in the DOM");
   }
   leaderboard.clientID = clientID;
   leaderboard.eventBus = eventBus;
@@ -66,7 +78,7 @@ export function createRenderer(
 
   const controlPanel = document.querySelector("control-panel") as ControlPanel;
   if (!(controlPanel instanceof ControlPanel)) {
-    consolex.error("ControlPanel element not found in the DOM");
+    console.error("ControlPanel element not found in the DOM");
   }
   controlPanel.clientID = clientID;
   controlPanel.eventBus = eventBus;
@@ -77,7 +89,7 @@ export function createRenderer(
     "events-display",
   ) as EventsDisplay;
   if (!(eventsDisplay instanceof EventsDisplay)) {
-    consolex.error("events display not found");
+    console.error("events display not found");
   }
   eventsDisplay.eventBus = eventBus;
   eventsDisplay.game = game;
@@ -87,7 +99,7 @@ export function createRenderer(
     "player-info-overlay",
   ) as PlayerInfoOverlay;
   if (!(playerInfo instanceof PlayerInfoOverlay)) {
-    consolex.error("player info overlay not found");
+    console.error("player info overlay not found");
   }
   playerInfo.eventBus = eventBus;
   playerInfo.clientID = clientID;
@@ -125,12 +137,15 @@ export function createRenderer(
   const layers: Layer[] = [
     new TerrainLayer(game),
     new TerritoryLayer(game, eventBus),
+    new PoisonLayer(game),
+    new RailroadLayer(game),
     new StructureLayer(game, eventBus),
     new UnitLayer(game, eventBus, clientID, transformHandler),
     new UILayer(game, eventBus, clientID, transformHandler),
     new NameLayer(game, transformHandler, clientID),
     eventsDisplay,
     buildMenu,
+    buildBar,
     new RadialMenu(
       eventBus,
       game,

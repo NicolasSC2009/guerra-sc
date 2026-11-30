@@ -1,5 +1,6 @@
 import { PlayerID, GameMapType, Difficulty, GameType } from "../core/game/Game";
 import { EventBus } from "../core/EventBus";
+import { performAction } from "./graphics/BuildActions";
 import { createRenderer, GameRenderer } from "./graphics/GameRenderer";
 import { InputHandler, MouseUpEvent } from "./InputHandler";
 import {
@@ -9,8 +10,10 @@ import {
   ServerMessage,
   PlayerRecord,
   GameRecord,
+  GameStartInfo,
 } from "../core/Schemas";
 import { loadTerrainMap } from "../core/game/TerrainMapLoader";
+import { terrainMapFileLoader } from "../core/game/TerrainMapFileLoader";
 import {
   SendAttackIntentEvent,
   SendHashEvent,
@@ -25,7 +28,6 @@ import {
   WinUpdate,
 } from "../core/game/GameUpdates";
 import { WorkerClient } from "../core/worker/WorkerClient";
-import { consolex, initRemoteSender } from "../core/Consolex";
 import { ServerConfig } from "../core/configuration/Config";
 import { getConfig } from "../core/configuration/ConfigLoader";
 import { GameView, PlayerView } from "../core/game/GameView";
@@ -47,6 +49,8 @@ export interface LobbyConfig {
   gameConfig?: GameConfig;
   // GameRecord exists when replaying an archived game.
   gameRecord?: GameRecord;
+  // Preenchido quando o servidor (ou o LocalServer) inicia a partida.
+  gameStartInfo?: GameStartInfo;
 }
 
 export function joinLobby(
@@ -54,9 +58,8 @@ export function joinLobby(
   onjoin: () => void,
 ): () => void {
   const eventBus = new EventBus();
-  initRemoteSender(eventBus);
 
-  consolex.log(
+  console.log(
     `joinging lobby: gameID: ${lobbyConfig.gameID}, clientID: ${lobbyConfig.clientID}, persistentID: ${lobbyConfig.persistentID}`,
   );
 
@@ -70,15 +73,16 @@ export function joinLobby(
   const transport = new Transport(lobbyConfig, eventBus);
 
   const onconnect = () => {
-    consolex.log(`Joined game lobby ${lobbyConfig.gameID}`);
+    console.log(`Joined game lobby ${lobbyConfig.gameID}`);
     transport.joinGame(0);
   };
   const onmessage = (message: ServerMessage) => {
     if (message.type == "start") {
-      consolex.log("lobby: game started");
+      console.log("lobby: game started");
       onjoin();
       // For multiplayer games, GameConfig is not known until game starts.
-      lobbyConfig.gameConfig = message.config;
+      lobbyConfig.gameStartInfo = message.gameStartInfo;
+      lobbyConfig.gameConfig = message.gameStartInfo.config;
       createClientGame(lobbyConfig, eventBus, transport, userSettings).then(
         (r) => r.start(),
       );
@@ -86,7 +90,7 @@ export function joinLobby(
   };
   transport.connect(onconnect, onmessage);
   return () => {
-    consolex.log("leaving game");
+    console.log("leaving game");
     transport.leaveGame();
   };
 }
@@ -99,23 +103,25 @@ export async function createClientGame(
 ): Promise<ClientGameRunner> {
   const config = await getConfig(lobbyConfig.gameConfig, userSettings);
 
-  const gameMap = await loadTerrainMap(lobbyConfig.gameConfig.gameMap);
-  const worker = new WorkerClient(
-    lobbyConfig.gameID,
-    lobbyConfig.gameConfig,
-    lobbyConfig.clientID,
+  const gameStartInfo = lobbyConfig.gameStartInfo!;
+  const gameMap = await loadTerrainMap(
+    lobbyConfig.gameConfig.gameMap,
+    terrainMapFileLoader,
   );
+  const worker = new WorkerClient(gameStartInfo, lobbyConfig.clientID);
   await worker.initialize();
   const gameView = new GameView(
     worker,
     config,
-    gameMap.gameMap,
+    gameMap,
     lobbyConfig.clientID,
-    lobbyConfig.gameID,
+    gameStartInfo.gameID,
+    gameStartInfo.players,
   );
+  transport.setTileResolver((c) => gameView.ref(c.x, c.y));
 
-  consolex.log("going to init path finder");
-  consolex.log("inited path finder");
+  console.log("going to init path finder");
+  console.log("inited path finder");
   const canvas = createCanvas();
   const gameRenderer = createRenderer(
     canvas,
@@ -124,7 +130,7 @@ export async function createClientGame(
     lobbyConfig.clientID,
   );
 
-  consolex.log(
+  console.log(
     `creating private game got difficulty: ${lobbyConfig.gameConfig.difficulty}`,
   );
 
@@ -159,10 +165,10 @@ export class ClientGameRunner {
   private saveGame(update: WinUpdate) {
     const players: PlayerRecord[] = [
       {
-        ip: null,
         persistentID: getPersistentIDFromCookie(),
         username: this.lobby.playerName(),
         clientID: this.lobby.clientID,
+        stats: update.allPlayersStats[this.lobby.clientID],
       },
     ];
     const record = createGameRecord(
@@ -173,14 +179,14 @@ export class ClientGameRunner {
       [],
       LocalPersistantStats.startTime(),
       Date.now(),
-      this.gameView.playerBySmallID(update.winnerID).id(),
-      update.allPlayersStats,
+      update.winner,
+      this.lobby.serverConfig,
     );
     LocalPersistantStats.endGame(record);
   }
 
   public start() {
-    consolex.log("starting client game");
+    console.log("starting client game");
     this.isActive = true;
     this.eventBus.on(MouseUpEvent, (e) => this.inputEvent(e));
 
@@ -215,13 +221,13 @@ export class ClientGameRunner {
     requestAnimationFrame(keepWorkerAlive);
 
     const onconnect = () => {
-      consolex.log("Connected to game server!");
+      console.log("Connected to game server!");
       this.transport.joinGame(this.turnsSeen);
     };
     const onmessage = (message: ServerMessage) => {
       if (message.type == "start") {
         this.hasJoined = true;
-        consolex.log("starting game!");
+        console.log("starting game!");
         for (const turn of message.turns) {
           if (turn.turnNumber < this.turnsSeen) {
             continue;
@@ -229,7 +235,6 @@ export class ClientGameRunner {
           while (turn.turnNumber - 1 > this.turnsSeen) {
             this.worker.sendTurn({
               turnNumber: this.turnsSeen,
-              gameID: turn.gameID,
               intents: [],
             });
             this.turnsSeen++;
@@ -254,7 +259,7 @@ export class ClientGameRunner {
           return;
         }
         if (this.turnsSeen != message.turn.turnNumber) {
-          consolex.error(
+          console.error(
             `got wrong turn have turns ${this.turnsSeen}, received turn ${message.turn.turnNumber}`,
           );
         } else {
@@ -283,7 +288,7 @@ export class ClientGameRunner {
     if (!this.gameView.isValidCoord(cell.x, cell.y)) {
       return;
     }
-    consolex.log(`clicked cell ${cell}`);
+    console.log(`clicked cell ${cell}`);
     const tile = this.gameView.ref(cell.x, cell.y);
     if (
       this.gameView.isLand(tile) &&
@@ -302,8 +307,21 @@ export class ClientGameRunner {
         return;
       }
     }
+    const ghost = this.renderer.uiState.ghostItem ?? null;
     this.myPlayer.actions(tile).then((actions) => {
-      console.log(`got actions: ${JSON.stringify(actions)}`);
+      // GUERRA SC: item escolhido na barra de construcao -> constroi/lanca
+      if (ghost !== null) {
+        performAction(
+          ghost,
+          tile,
+          actions.buildableUnits,
+          this.gameView,
+          this.eventBus,
+          this.renderer.uiState,
+        );
+        this.renderer.uiState.ghostItem = null;
+        return;
+      }
       if (actions.canAttack) {
         this.eventBus.emit(
           new SendAttackIntentEvent(

@@ -1,7 +1,13 @@
 import cluster from "cluster";
 import http from "http";
 import express from "express";
-import { GameMapType, GameType, Difficulty } from "../core/game/Game";
+import {
+  GameMapType,
+  GameType,
+  Difficulty,
+  GameMode,
+  maxBotsForMap,
+} from "../core/game/Game";
 import { generateID } from "../core/Util";
 import { PseudoRandom } from "../core/PseudoRandom";
 import { getServerConfigFromServer } from "../core/configuration/ConfigLoader";
@@ -224,18 +230,21 @@ async function schedulePublicGame() {
   const map = getNextMap();
   publicLobbyIDs.add(gameID);
   // Create the default public game config (from your GameManager)
-  const defaultGameConfig = {
+  const defaultGameConfig: GameConfig = {
     gameMap: map,
-    maxPlayers: config.lobbyMaxPlayers(map),
+    maxPlayers: config.lobbyMaxPlayers(map, GameMode.FFA, undefined),
     gameType: GameType.Public,
+    gameMode: GameMode.FFA,
     difficulty: Difficulty.Medium,
+    donateGold: false,
+    donateTroops: false,
     infiniteGold: false,
     infiniteTroops: false,
     instantBuild: false,
     disableNPCs: false,
-    disableNukes: false,
-    bots: 400,
-  } as GameConfig;
+    disabledUnits: [],
+    bots: maxBotsForMap(map),
+  };
 
   const workerPath = config.workerPath(gameID);
 

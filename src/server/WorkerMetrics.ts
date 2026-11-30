@@ -3,7 +3,7 @@ import { GameManager } from "./GameManager";
 import { getServerConfigFromServer } from "../core/configuration/ConfigLoader";
 
 const config = getServerConfigFromServer();
-const region = config.region();
+const region = process.env.REGION ?? "local";
 
 // Initialize the Prometheus registry
 const register = new promClient.Registry();

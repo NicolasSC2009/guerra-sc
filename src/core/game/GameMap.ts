@@ -5,7 +5,7 @@ export type TileUpdate = bigint;
 
 export interface GameMap {
   ref(x: number, y: number): TileRef;
-
+  isValidRef(ref: TileRef): boolean;
   x(ref: TileRef): number;
   y(ref: TileRef): number;
   cell(ref: TileRef): Cell;
@@ -26,11 +26,19 @@ export interface GameMap {
 
   setOwnerID(ref: TileRef, playerId: number): void;
   hasFallout(ref: TileRef): boolean;
+  // GUERRA SC: nuvem de veneno do Missel Ronaldo (permanente; impede construir)
+  hasPoison(ref: TileRef): boolean;
+  setPoison(ref: TileRef, value: boolean): void;
   setFallout(ref: TileRef, value: boolean): void;
   isOnEdgeOfMap(ref: TileRef): boolean;
   isBorder(ref: TileRef): boolean;
   neighbors(ref: TileRef): TileRef[];
   isWater(ref: TileRef): boolean;
+  // GUERRA SC: rio atravessavel (terra + oceano): conquistavel a pe e
+  // navegavel por barcos.
+  isRiver(ref: TileRef): boolean;
+  // agua de verdade ou rio: por onde barcos podem andar
+  isNavigable(ref: TileRef): boolean;
   isLake(ref: TileRef): boolean;
   isShore(ref: TileRef): boolean;
   cost(ref: TileRef): number;
@@ -38,7 +46,7 @@ export interface GameMap {
   forEachTile(fn: (tile: TileRef) => void): void;
 
   manhattanDist(c1: TileRef, c2: TileRef): number;
-  euclideanDist(c1: TileRef, c2: TileRef): number;
+  euclideanDistSquared(c1: TileRef, c2: TileRef): number;
   bfs(
     tile: TileRef,
     filter: (gm: GameMap, tile: TileRef) => boolean,
@@ -58,19 +66,23 @@ export class GameMapImpl implements GameMap {
   private readonly width_: number;
   private readonly height_: number;
 
+  // Lookup tables (LUTs) contain pre-computed values to avoid performing division at runtime
+  private readonly refToX: number[];
+  private readonly refToY: number[];
+  private readonly yToRef: number[];
+
   // Terrain bits (Uint8Array)
   private static readonly IS_LAND_BIT = 7;
   private static readonly SHORELINE_BIT = 6;
   private static readonly OCEAN_BIT = 5;
-  private static readonly MAGNITUDE_OFFSET = 4; // Uses bits 3-7 (5 bits)
   private static readonly MAGNITUDE_MASK = 0x1f; // 11111 in binary
 
   // State bits (Uint16Array)
-  private static readonly PLAYER_ID_OFFSET = 0; // Uses bits 0-11 (12 bits)
   private static readonly PLAYER_ID_MASK = 0xfff;
   private static readonly FALLOUT_BIT = 13;
   private static readonly DEFENSE_BONUS_BIT = 14;
-  // Bit 15 still reserved
+  // GUERRA SC: bit 15 = veneno (Missel Ronaldo)
+  private static readonly POISON_BIT = 15;
 
   constructor(
     width: number,
@@ -87,6 +99,19 @@ export class GameMapImpl implements GameMap {
     this.height_ = height;
     this.terrain = terrainData;
     this.state = new Uint16Array(width * height);
+    // Precompute the LUTs
+    let ref = 0;
+    this.refToX = new Array(width * height);
+    this.refToY = new Array(width * height);
+    this.yToRef = new Array(height);
+    for (let y = 0; y < height; y++) {
+      this.yToRef[y] = ref;
+      for (let x = 0; x < width; x++) {
+        this.refToX[ref] = x;
+        this.refToY[ref] = y;
+        ref++;
+      }
+    }
   }
   numTilesWithFallout(): number {
     return this._numTilesWithFallout;
@@ -96,15 +121,19 @@ export class GameMapImpl implements GameMap {
     if (!this.isValidCoord(x, y)) {
       throw new Error(`Invalid coordinates: ${x},${y}`);
     }
-    return y * this.width_ + x;
+    return this.yToRef[y] + x;
+  }
+
+  isValidRef(ref: TileRef): boolean {
+    return ref >= 0 && ref < this.refToX.length;
   }
 
   x(ref: TileRef): number {
-    return ref % this.width_;
+    return this.refToX[ref];
   }
 
   y(ref: TileRef): number {
-    return Math.floor(ref / this.width_);
+    return this.refToY[ref];
   }
 
   cell(ref: TileRef): Cell {
@@ -131,8 +160,12 @@ export class GameMapImpl implements GameMap {
   }
 
   isOceanShore(ref: TileRef): boolean {
+    // GUERRA SC: margem de rio conta como costa (porto na margem); o proprio
+    // rio nao.
     return (
-      this.isLand(ref) && this.neighbors(ref).some((tr) => this.isOcean(tr))
+      this.isLand(ref) &&
+      !this.isRiver(ref) &&
+      this.neighbors(ref).some((tr) => this.isOcean(tr))
     );
   }
 
@@ -154,7 +187,7 @@ export class GameMapImpl implements GameMap {
   }
 
   hasOwner(ref: TileRef): boolean {
-    return this.ownerID(ref) != 0;
+    return this.ownerID(ref) !== 0;
   }
 
   setOwnerID(ref: TileRef, playerId: number): void {
@@ -186,15 +219,29 @@ export class GameMapImpl implements GameMap {
     }
   }
 
+  hasPoison(ref: TileRef): boolean {
+    return Boolean(this.state[ref] & (1 << GameMapImpl.POISON_BIT));
+  }
+
+  setPoison(ref: TileRef, value: boolean): void {
+    if (value) {
+      this.state[ref] |= 1 << GameMapImpl.POISON_BIT;
+    } else {
+      this.state[ref] &= ~(1 << GameMapImpl.POISON_BIT);
+    }
+  }
+
   isOnEdgeOfMap(ref: TileRef): boolean {
     const x = this.x(ref);
     const y = this.y(ref);
-    return x == 0 || x == this.width() - 1 || y == 0 || y == this.height() - 1;
+    return (
+      x === 0 || x === this.width() - 1 || y === 0 || y === this.height() - 1
+    );
   }
 
   isBorder(ref: TileRef): boolean {
     return this.neighbors(ref).some(
-      (tr) => this.ownerID(tr) != this.ownerID(ref),
+      (tr) => this.ownerID(tr) !== this.ownerID(ref),
     );
   }
 
@@ -215,6 +262,18 @@ export class GameMapImpl implements GameMap {
     return !this.isLand(ref);
   }
 
+  isRiver(ref: TileRef): boolean {
+    const t = this.terrain[ref];
+    return (
+      (t & (1 << GameMapImpl.IS_LAND_BIT)) !== 0 &&
+      (t & (1 << GameMapImpl.OCEAN_BIT)) !== 0
+    );
+  }
+
+  isNavigable(ref: TileRef): boolean {
+    return !this.isLand(ref) || this.isRiver(ref);
+  }
+
   isLake(ref: TileRef): boolean {
     return !this.isLand(ref) && !this.isOcean(ref);
   }
@@ -229,6 +288,7 @@ export class GameMapImpl implements GameMap {
 
   terrainType(ref: TileRef): TerrainType {
     if (this.isLand(ref)) {
+      if (this.isRiver(ref)) return TerrainType.River;
       const magnitude = this.magnitude(ref);
       if (magnitude < 10) return TerrainType.Plains;
       if (magnitude < 20) return TerrainType.Highland;
@@ -240,24 +300,19 @@ export class GameMapImpl implements GameMap {
   neighbors(ref: TileRef): TileRef[] {
     const neighbors: TileRef[] = [];
     const w = this.width_;
+    const x = this.refToX[ref];
 
     if (ref >= w) neighbors.push(ref - w);
     if (ref < (this.height_ - 1) * w) neighbors.push(ref + w);
-    if (ref % w !== 0) neighbors.push(ref - 1);
-    if (ref % w !== w - 1) neighbors.push(ref + 1);
-
-    for (const n of neighbors) {
-      this.ref(this.x(n), this.y(n));
-    }
+    if (x !== 0) neighbors.push(ref - 1);
+    if (x !== w - 1) neighbors.push(ref + 1);
 
     return neighbors;
   }
 
   forEachTile(fn: (tile: TileRef) => void): void {
-    for (let x = 0; x < this.width_; x++) {
-      for (let y = 0; y < this.height_; y++) {
-        fn(this.ref(x, y));
-      }
+    for (let ref: TileRef = 0; ref < this.width_ * this.height_; ref++) {
+      fn(ref);
     }
   }
 
@@ -266,11 +321,10 @@ export class GameMapImpl implements GameMap {
       Math.abs(this.x(c1) - this.x(c2)) + Math.abs(this.y(c1) - this.y(c2))
     );
   }
-  euclideanDist(c1: TileRef, c2: TileRef): number {
-    return Math.sqrt(
-      Math.pow(this.x(c1) - this.x(c2), 2) +
-        Math.pow(this.y(c1) - this.y(c2), 2),
-    );
+  euclideanDistSquared(c1: TileRef, c2: TileRef): number {
+    const x = this.x(c1) - this.x(c2);
+    const y = this.y(c1) - this.y(c2);
+    return x * x + y * y;
   }
   bfs(
     tile: TileRef,
@@ -278,9 +332,14 @@ export class GameMapImpl implements GameMap {
   ): Set<TileRef> {
     const seen = new Set<TileRef>();
     const q: TileRef[] = [];
-    q.push(tile);
+    if (filter(this, tile)) {
+      seen.add(tile);
+      q.push(tile);
+    }
+
     while (q.length > 0) {
       const curr = q.pop();
+      if (curr === undefined) continue;
       for (const n of this.neighbors(curr)) {
         if (!seen.has(n) && filter(this, n)) {
           seen.add(n);
@@ -322,8 +381,10 @@ export function euclDistFN(
   dist: number,
   center: boolean = false,
 ): (gm: GameMap, tile: TileRef) => boolean {
+  const dist2 = dist * dist;
   if (!center) {
-    return (gm: GameMap, n: TileRef) => gm.euclideanDist(root, n) <= dist;
+    return (gm: GameMap, n: TileRef) =>
+      gm.euclideanDistSquared(root, n) <= dist2;
   } else {
     return (gm: GameMap, n: TileRef) => {
       // shifts the root tile’s coordinates by -0.5 so that its “center”
@@ -333,7 +394,7 @@ export function euclDistFN(
       const rootY = gm.y(root) - 0.5;
       const dx = gm.x(n) - rootX;
       const dy = gm.y(n) - rootY;
-      return Math.sqrt(dx * dx + dy * dy) <= dist;
+      return dx * dx + dy * dy <= dist2;
     };
   }
 }
@@ -374,6 +435,39 @@ export function rectDistFN(
       const dx = Math.abs(gm.x(n) - rootX);
       const dy = Math.abs(gm.y(n) - rootY);
       return dx <= dist && dy <= dist;
+    };
+  }
+}
+
+function isInIsometricTile(
+  center: { x: number; y: number },
+  tile: { x: number; y: number },
+  yOffset: number,
+  distance: number,
+): boolean {
+  const dx = Math.abs(tile.x - center.x);
+  const dy = Math.abs(tile.y - (center.y + yOffset));
+  return dx + dy * 2 <= distance + 1;
+}
+
+export function isometricDistFN(
+  root: TileRef,
+  dist: number,
+  center: boolean = false,
+): (gm: GameMap, tile: TileRef) => boolean {
+  if (!center) {
+    return (gm: GameMap, n: TileRef) => gm.manhattanDist(root, n) <= dist;
+  } else {
+    return (gm: GameMap, n: TileRef) => {
+      const rootX = gm.x(root) - 0.5;
+      const rootY = gm.y(root) - 0.5;
+
+      return isInIsometricTile(
+        { x: rootX, y: rootY },
+        { x: gm.x(n), y: gm.y(n) },
+        0,
+        dist,
+      );
     };
   }
 }
