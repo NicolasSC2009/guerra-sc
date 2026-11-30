@@ -1,4 +1,4 @@
-import { base64url } from "jose";
+import { base64url } from "./Base64";
 import { z } from "zod/v4";
 import { PatternDecoder } from "./PatternDecoder";
 

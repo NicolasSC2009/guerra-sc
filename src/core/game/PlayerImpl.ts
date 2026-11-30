@@ -311,6 +311,14 @@ export class PlayerImpl implements Player {
   setTroops(troops: number) {
     this._troops = toInt(troops);
   }
+  private _landingZones = new Map<TileRef, Tick>();
+  addLandingZone(tile: TileRef): void {
+    this._landingZones.set(tile, this.mg.ticks());
+  }
+  landingZones(): Map<TileRef, Tick> {
+    return this._landingZones;
+  }
+
   conquer(tile: TileRef) {
     this.mg.conquer(this, tile);
   }

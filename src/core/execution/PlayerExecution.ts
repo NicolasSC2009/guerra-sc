@@ -98,6 +98,36 @@ export class PlayerExecution implements Execution {
     }
   }
 
+  // GUERRA SC: um desembarque aereo (ou de barco) em andamento nao e
+  // "engolido" pelo inimigo que o cerca enquanto o ataque estiver ativo.
+  private static readonly LANDING_GRACE_TICKS = 300; // 30 s
+
+  private hasActiveLanding(cluster: Set<TileRef>): boolean {
+    // os clusters sao calculados so com tiles de borda: testa se o ponto de
+    // desembarque (nosso) esta dentro da caixa do cluster
+    const box = calculateBoundingBox(this.mg, cluster);
+    const inside = (t: TileRef) =>
+      this.mg.ownerID(t) === this.player.smallID() &&
+      this.mg.x(t) >= box.min.x &&
+      this.mg.x(t) <= box.max.x &&
+      this.mg.y(t) >= box.min.y &&
+      this.mg.y(t) <= box.max.y;
+    const attacking = this.player.outgoingAttacks().some((a) => {
+      const src = a.sourceTile();
+      return a.isActive() && src !== null && inside(src);
+    });
+    if (attacking) return true;
+    const zones = this.player.landingZones();
+    for (const [tile, tick] of zones) {
+      if (this.mg.ticks() - tick > PlayerExecution.LANDING_GRACE_TICKS) {
+        zones.delete(tile);
+        continue;
+      }
+      if (inside(tile)) return true;
+    }
+    return false;
+  }
+
   private removeClusters() {
     const clusters = this.calculateClusters();
     clusters.sort((a, b) => b.size - a.size);
@@ -106,12 +136,16 @@ export class PlayerExecution implements Execution {
     if (main === undefined) throw new Error("No clusters");
     this.player.largestClusterBoundingBox = calculateBoundingBox(this.mg, main);
     const surroundedBy = this.surroundedBySamePlayer(main);
-    if (surroundedBy && !this.player.isFriendly(surroundedBy)) {
+    if (
+      surroundedBy &&
+      !this.player.isFriendly(surroundedBy) &&
+      !this.hasActiveLanding(main)
+    ) {
       this.removeCluster(main);
     }
 
     for (const cluster of clusters) {
-      if (this.isSurrounded(cluster)) {
+      if (this.isSurrounded(cluster) && !this.hasActiveLanding(cluster)) {
         this.removeCluster(cluster);
       }
     }

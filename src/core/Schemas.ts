@@ -1,6 +1,6 @@
 import { z } from "zod";
-import quickChatData from "../../resources/QuickChat.json" with { type: "json" };
-import countries from "../client/data/countries.json" with { type: "json" };
+import quickChatData from "../../resources/QuickChat.json";
+import countries from "../client/data/countries.json";
 import { PatternSchema } from "./CosmeticSchemas";
 import {
   AllPlayers,
@@ -195,7 +195,9 @@ export const ID = z
 export const AllPlayersStatsSchema = z.record(ID, PlayerStatsSchema);
 
 export const UsernameSchema = SafeString;
-const countryCodes = countries.filter((c) => !c.restricted).map((c) => c.code);
+const countryCodes = (countries as { code: string; restricted?: boolean }[])
+  .filter((c) => !c.restricted)
+  .map((c) => c.code);
 export const FlagSchema = z
   .string()
   .max(128)

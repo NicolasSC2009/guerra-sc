@@ -18,6 +18,7 @@ import { euclDistFN, manhattanDistFN, TileRef } from "../game/GameMap";
 import { PseudoRandom } from "../PseudoRandom";
 import { GameID } from "../Schemas";
 import { calculateBoundingBox, flattenedEmojiTable, simpleHash } from "../Util";
+import { AirplaneExecution } from "./AirplaneExecution";
 import { ConstructionExecution } from "./ConstructionExecution";
 import { EmojiExecution } from "./EmojiExecution";
 import { NukeExecution } from "./NukeExecution";
@@ -220,9 +221,19 @@ export class FakeHumanExecution implements Execution {
     if (!enemy) return;
     this.maybeSendEmoji(enemy);
     this.maybeSendNuke(enemy);
+    if (this.isHardOrMore()) {
+      this.maybeSendDrone(enemy);
+      this.maybeSendRonaldo(enemy);
+    }
     if (this.player.sharesBorderWith(enemy)) {
       this.behavior.sendAttack(enemy);
-    } else {
+    } else if (
+      !(
+        this.isHardOrMore() &&
+        this.random.chance(2) &&
+        this.maybeSendAirplane(enemy)
+      )
+    ) {
       this.maybeSendBoatAttack(enemy);
     }
   }
@@ -419,14 +430,148 @@ export class FakeHumanExecution implements Execution {
     );
   }
 
+  // GUERRA SC: dificuldade da partida (as nacoes usam mais coisas nas
+  // dificuldades maiores).
+  private isHardOrMore(): boolean {
+    const d = this.mg.config().gameConfig().difficulty;
+    return d === Difficulty.Hard || d === Difficulty.Impossible;
+  }
+  private isMediumOrMore(): boolean {
+    return (
+      this.isHardOrMore() ||
+      this.mg.config().gameConfig().difficulty === Difficulty.Medium
+    );
+  }
+
   private handleUnits() {
     return (
       this.maybeSpawnStructure(UnitType.City) ||
       this.maybeSpawnStructure(UnitType.Port) ||
       this.maybeSpawnWarship() ||
       this.maybeSpawnStructure(UnitType.Factory) ||
-      this.maybeSpawnStructure(UnitType.MissileSilo)
+      this.maybeSpawnStructure(UnitType.MissileSilo) ||
+      // GUERRA SC: defesas e aviacao pelas nacoes
+      (this.isMediumOrMore() &&
+        this.enemiesNearby() &&
+        this.player!.unitsOwned(UnitType.DefensePost) <
+          Math.max(1, Math.floor(this.player!.numTilesOwned() / 4000)) &&
+        this.maybeSpawnStructure(UnitType.DefensePost)) ||
+      (this.isHardOrMore() && this.maybeSpawnStructure(UnitType.Airport)) ||
+      (this.isHardOrMore() &&
+        this.threat(UnitType.MissileSilo) &&
+        this.maybeSpawnStructure(UnitType.SAMLauncher)) ||
+      (this.isHardOrMore() &&
+        (this.threat(UnitType.Airport) || this.threat(UnitType.MissileSilo)) &&
+        this.maybeSpawnStructure(UnitType.AntiAir))
     );
+  }
+
+  // Algum inimigo (nao amigo) tem esse tipo de construcao?
+  private threat(type: UnitType): boolean {
+    if (this.player === null) return false;
+    const me = this.player;
+    return this.mg
+      .players()
+      .some(
+        (p) =>
+          p !== me &&
+          p.isAlive() &&
+          !me.isFriendly(p) &&
+          p.type() !== PlayerType.Bot &&
+          p.unitCount(type) > 0,
+      );
+  }
+
+  private enemiesNearby(): boolean {
+    if (this.player === null) return false;
+    for (const t of this.player.borderTiles()) {
+      for (const n of this.mg.neighbors(t)) {
+        const o = this.mg.owner(n);
+        if (o.isPlayer() && o !== this.player && !this.player.isFriendly(o)) {
+          return true;
+        }
+      }
+    }
+    return false;
+  }
+
+  // GUERRA SC: Drone na construcao de maior nivel do inimigo
+  private lastDroneTick = -10_000;
+  private maybeSendDrone(enemy: Player) {
+    if (this.player === null) return;
+    if (this.mg.ticks() - this.lastDroneTick < 300) return;
+    if (this.player.unitCount(UnitType.MissileSilo) === 0) return;
+    if (this.player.gold() < this.cost(UnitType.Drone) * 2n) return;
+    if (this.player.isOnSameTeam(enemy)) return;
+    const targets = enemy
+      .units()
+      .filter(
+        (u) =>
+          u.isActive() &&
+          [
+            UnitType.City,
+            UnitType.Factory,
+            UnitType.Port,
+            UnitType.MissileSilo,
+            UnitType.SAMLauncher,
+            UnitType.AntiAir,
+            UnitType.Airport,
+          ].includes(u.type()),
+      )
+      .sort((a, b) => b.level() - a.level());
+    if (targets.length === 0 || targets[0].level() < 2) return;
+    const tile = targets[0].tile();
+    if (this.player.canBuild(UnitType.Drone, tile) === false) return;
+    this.lastDroneTick = this.mg.ticks();
+    this.mg.addExecution(
+      new ConstructionExecution(this.player, UnitType.Drone, tile),
+    );
+  }
+
+  // GUERRA SC: Missil Ronaldo onde o inimigo tem mais construcoes
+  private lastRonaldoTick = -10_000;
+  private maybeSendRonaldo(enemy: Player) {
+    if (this.player === null) return;
+    if (this.mg.ticks() - this.lastRonaldoTick < 1200) return;
+    if (this.player.unitCount(UnitType.MissileSilo) === 0) return;
+    if (this.player.gold() < this.cost(UnitType.RonaldoMissile) * 3n) return;
+    if (this.player.isOnSameTeam(enemy)) return;
+    const structures = enemy
+      .units()
+      .filter((u) =>
+        [UnitType.City, UnitType.Factory, UnitType.Port].includes(u.type()),
+      );
+    if (structures.length < 3) return;
+    const r = this.mg.config().poisonRadius();
+    let best: TileRef | null = null;
+    let bestN = 0;
+    for (const s of structures) {
+      if (this.mg.hasPoison(s.tile())) continue;
+      const n = structures.filter(
+        (o) => this.mg.euclideanDistSquared(o.tile(), s.tile()) <= r * r,
+      ).length;
+      if (n > bestN) {
+        bestN = n;
+        best = s.tile();
+      }
+    }
+    if (best === null || bestN < 2) return;
+    if (this.player.canBuild(UnitType.RonaldoMissile, best) === false) return;
+    this.lastRonaldoTick = this.mg.ticks();
+    this.mg.addExecution(
+      new ConstructionExecution(this.player, UnitType.RonaldoMissile, best),
+    );
+  }
+
+  // GUERRA SC: aviao para atacar inimigo sem fronteira (ou atras de rio)
+  private maybeSendAirplane(enemy: Player): boolean {
+    if (this.player === null) return false;
+    if (this.player.isFriendly(enemy)) return false;
+    const tile = this.randTerritoryTile(enemy);
+    if (tile === null) return false;
+    if (this.player.canBuild(UnitType.Airplane, tile) === false) return false;
+    this.mg.addExecution(new AirplaneExecution(this.player, tile, null));
+    return true;
   }
 
   private maybeSpawnStructure(type: UnitType): boolean {
@@ -517,9 +662,20 @@ export class FakeHumanExecution implements Execution {
 
           return w;
         };
+      case UnitType.DefensePost:
+        // GUERRA SC: defesa perto da fronteira
+        return (tile) => {
+          const closestBorder = closestTwoTiles(mg, borderTiles, [tile]);
+          if (closestBorder === null) return 1;
+          const d = mg.manhattanDist(closestBorder.x, tile);
+          return Math.max(1, 40 - Math.abs(d - 8));
+        };
       case UnitType.City:
       case UnitType.Factory:
       case UnitType.MissileSilo:
+      case UnitType.SAMLauncher:
+      case UnitType.AntiAir:
+      case UnitType.Airport:
         return (tile) => {
           let w = 0;
 
@@ -668,7 +824,11 @@ export class FakeHumanExecution implements Execution {
         continue;
       }
       const tile = this.mg.ref(x, y);
-      if (this.mg.isLand(tile) && !this.mg.hasOwner(tile)) {
+      if (
+        this.mg.isLand(tile) &&
+        !this.mg.isRiver(tile) &&
+        !this.mg.hasOwner(tile)
+      ) {
         if (
           this.mg.terrainType(tile) === TerrainType.Mountain &&
           this.random.chance(2)

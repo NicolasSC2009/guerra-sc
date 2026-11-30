@@ -38,7 +38,7 @@ export class BotSpawner {
 
   spawnBot(botName: string): SpawnExecution | null {
     const tile = this.randTile();
-    if (!this.gs.isLand(tile)) {
+    if (!this.gs.isLand(tile) || this.gs.isRiver(tile)) {
       return null;
     }
     for (const spawn of this.bots) {

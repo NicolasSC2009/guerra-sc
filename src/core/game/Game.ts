@@ -496,6 +496,10 @@ export interface Player {
   borderTiles(): ReadonlySet<TileRef>;
   numTilesOwned(): number;
   conquer(tile: TileRef): void;
+  // GUERRA SC: pontos de desembarque aereo (protegidos por um tempo de
+  // serem engolidos pelo territorio inimigo em volta)
+  addLandingZone(tile: TileRef): void;
+  landingZones(): Map<TileRef, Tick>;
   relinquish(tile: TileRef): void;
 
   // Resources & Troops

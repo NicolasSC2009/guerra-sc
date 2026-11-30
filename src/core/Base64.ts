@@ -1,4 +1,54 @@
-import { base64url } from "jose";
+// GUERRA SC: base64url proprio (sem a dependencia "jose", que era usada so
+// para isto e nao carrega no Jest).
+const ALPHA =
+  "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
+
+export const base64url = {
+  encode(bytes: Uint8Array): string {
+    let out = "";
+    let i = 0;
+    for (; i + 2 < bytes.length; i += 3) {
+      const n = (bytes[i] << 16) | (bytes[i + 1] << 8) | bytes[i + 2];
+      out +=
+        ALPHA[(n >> 18) & 63] +
+        ALPHA[(n >> 12) & 63] +
+        ALPHA[(n >> 6) & 63] +
+        ALPHA[n & 63];
+    }
+    const rest = bytes.length - i;
+    if (rest === 1) {
+      const n = bytes[i] << 16;
+      out += ALPHA[(n >> 18) & 63] + ALPHA[(n >> 12) & 63];
+    } else if (rest === 2) {
+      const n = (bytes[i] << 16) | (bytes[i + 1] << 8);
+      out +=
+        ALPHA[(n >> 18) & 63] + ALPHA[(n >> 12) & 63] + ALPHA[(n >> 6) & 63];
+    }
+    return out;
+  },
+  decode(input: string | Uint8Array): Uint8Array {
+    const str =
+      typeof input === "string" ? input : new TextDecoder().decode(input);
+    const clean = str
+      .replace(/=+$/, "")
+      .replace(/\+/g, "-")
+      .replace(/\//g, "_");
+    const out: number[] = [];
+    let buf = 0;
+    let bits = 0;
+    for (const ch of clean) {
+      const v = ALPHA.indexOf(ch);
+      if (v < 0) throw new Error("invalid base64url");
+      buf = (buf << 6) | v;
+      bits += 6;
+      if (bits >= 8) {
+        bits -= 8;
+        out.push((buf >> bits) & 0xff);
+      }
+    }
+    return new Uint8Array(out);
+  },
+};
 
 /**
  * Converts a UUID string to a base64url-encoded binary representation.

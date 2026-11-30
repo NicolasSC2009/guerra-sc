@@ -103,6 +103,7 @@ export class AirplaneExecution implements Execution {
     } else {
       // desembarca atacando (como o barco de transporte)
       this.player.conquer(this.dst);
+      this.player.addLandingZone(this.dst);
       this.mg.addExecution(
         new AttackExecution(
           troops,

@@ -1,4 +1,4 @@
-import { base64url } from "jose";
+import { base64url } from "../Base64";
 import { Config } from "../configuration/Config";
 import { PatternDecoder } from "../PatternDecoder";
 import { ClientID, GameID, Player } from "../Schemas";
