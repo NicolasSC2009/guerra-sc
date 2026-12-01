@@ -118,6 +118,8 @@ api.get("/limits", (_req, res) => {
 });
 
 api.get("/public_lobbies", (_req, res) => {
+  // Sem esperar o timer: a proxima partida aparece assim que a anterior sai.
+  schedulePublicGame();
   res.json({ lobbies: gm.publicLobbiesInfo() });
 });
 

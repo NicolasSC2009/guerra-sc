@@ -56,7 +56,13 @@ export function staticFiles(staticDir: string) {
       return next();
     }
     if (p === "/") p = "/index.html";
-    const entry = files.get(p);
+    let entry = files.get(p);
+    // Caminhos relativos (ex.: "flags/x.png") pedidos de /join/<codigo>
+    // chegam como /join/flags/x.png: tenta sem o /join.
+    if (!entry && p.startsWith("/join/")) {
+      p = p.slice("/join".length);
+      entry = files.get(p);
+    }
     if (!entry) return next();
     sendEntry(req, res, next, p, entry);
   };
