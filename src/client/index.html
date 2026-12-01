@@ -3,117 +3,143 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0a0a0a" />
     <title>GUERRA SC</title>
   </head>
-  <body
-    class="h-full select-none font-sans min-h-screen bg-opacity-0 bg-cover bg-center bg-fixed transition-opacity duration-300 ease-in-out flex flex-col"
-  >
-    <header class="l-header">
-      <div class="l-header__content">
-        <h1 class="l-header__title">GUERRA SC</h1>
-        <div class="l-header__highlightText" data-i18n="main.based_on">
-          Baseado no OpenFront (MIT)
-        </div>
+  <body class="h-full select-none font-sans gs-body">
+    <div class="gs-bg" aria-hidden="true"></div>
+
+    <!-- Menu principal -->
+    <div id="main-menu" class="gs-menu">
+      <nav class="gs-sidebar" aria-label="Menu">
+        <button id="sidebar-home" class="gs-side-btn is-active" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M3 11 12 3l9 8v10h-6v-6H9v6H3z" />
+          </svg>
+          <span data-i18n="main.home">Início</span>
+        </button>
+        <button id="settings-button" class="gs-side-btn" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              d="M19.4 13a7.5 7.5 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.6 7.6 0 0 0-1.7-1L15 3h-4l-.4 2.9a7.6 7.6 0 0 0-1.7 1l-2.5-1-2 3.5L6.5 11a7.5 7.5 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1c.5.4 1.1.7 1.7 1L11 21h4l.4-2.9c.6-.3 1.2-.6 1.7-1l2.5 1 2-3.5zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z"
+            />
+          </svg>
+          <span data-i18n="main.settings">Configurações</span>
+        </button>
+        <button id="about-button" class="gs-side-btn" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 15h-2v-6h2zm0-8h-2V7h2z"
+            />
+          </svg>
+          <span data-i18n="main.about">Sobre</span>
+        </button>
+      </nav>
+
+      <div class="gs-menu__main">
+        <header class="gs-topbar">
+          <div class="gs-player">
+            <flag-input></flag-input>
+            <username-input></username-input>
+          </div>
+        </header>
+
+        <main class="gs-center">
+          <h1 class="gs-logo">
+            <img
+              class="gs-logo__img"
+              src="../../resources/images/menu/logo.png"
+              alt="GUERRA SC"
+              width="933"
+              height="191"
+            />
+          </h1>
+          <p class="gs-tagline" data-i18n="main.tagline">
+            Conquiste Santa Catarina, cidade por cidade.
+          </p>
+
+          <div class="multiplayer-only gs-lobby-slot">
+            <public-lobby></public-lobby>
+          </div>
+
+          <div class="gs-actions">
+            <button
+              id="single-player"
+              class="gs-btn gs-btn--primary gs-btn--xl"
+              type="button"
+            >
+              <span data-i18n="main.single_player">Um jogador</span>
+              <small data-i18n="main.single_player_sub"
+                >Contra bots e nações</small
+              >
+            </button>
+            <div class="gs-actions__row multiplayer-only">
+              <button
+                id="host-lobby-button"
+                class="gs-btn gs-btn--secondary gs-btn--lg"
+                type="button"
+              >
+                <span data-i18n="main.create_lobby">Criar sala</span>
+                <small data-i18n="main.create_lobby_sub"
+                  >Jogue com os amigos</small
+                >
+              </button>
+              <button
+                id="join-private-lobby-button"
+                class="gs-btn gs-btn--secondary gs-btn--lg"
+                type="button"
+              >
+                <span data-i18n="main.join_lobby">Entrar em sala</span>
+                <small data-i18n="main.join_lobby_sub">Com o código</small>
+              </button>
+            </div>
+            <div class="gs-actions__row">
+              <button
+                id="tutorial-button"
+                class="gs-btn gs-btn--ghost"
+                type="button"
+              >
+                <span data-i18n="main.tutorial">Tutorial</span>
+              </button>
+              <button
+                id="help-button"
+                class="gs-btn gs-btn--ghost"
+                type="button"
+              >
+                <span data-i18n="main.instructions">Instruções</span>
+              </button>
+            </div>
+          </div>
+        </main>
+
+        <footer class="gs-footer">
+          <span data-i18n="main.based_on">Baseado no OpenFront (MIT)</span>
+        </footer>
       </div>
-    </header>
-    <div class="bg-image"></div>
-
-    <main class="flex justify-center items-center flex-grow">
-      <div class="container">
-        <div class="container__row">
-          <flag-input class="w-[20%] md:w-[15%]"></flag-input>
-          <username-input class="w-full"></username-input>
-        </div>
-        <div class="multiplayer-only">
-          <public-lobby class="w-full"></public-lobby>
-        </div>
-        <div class="container__row container__row--equal multiplayer-only">
-          <o-button
-            id="host-lobby-button"
-            title="Criar sala"
-            translationKey="main.create_lobby"
-            block
-            secondary
-          ></o-button>
-          <o-button
-            id="join-private-lobby-button"
-            title="Entrar em sala"
-            translationKey="main.join_lobby"
-            block
-            secondary
-          ></o-button>
-        </div>
-
-        <o-button
-          id="single-player"
-          title="Um jogador"
-          translationKey="main.single_player"
-          block
-        ></o-button>
-
-        <o-button
-          id="help-button"
-          title="Instruções"
-          translationKey="main.instructions"
-          block
-          secondary
-        ></o-button>
-        <div class="container__row">
-          <select
-            id="lang-selector"
-            aria-label="Idioma"
-            class="text-center appearance-none w-full bg-blue-100 hover:bg-blue-200 text-blue-900 p-3 sm:p-4 lg:p-5 font-medium text-sm sm:text-base lg:text-lg rounded-md border-none cursor-pointer transition-colors duration-300"
-          ></select>
-        </div>
-      </div>
-    </main>
-
-    <!-- Game components -->
-    <div id="customMenu" class="mt-4 sm:mt-6 lg:mt-8">
-      <ul></ul>
     </div>
+
+    <!-- Componentes do jogo -->
     <div id="app"></div>
     <div id="radialMenu" class="radial-menu"></div>
-    <div
-      class="flex flex-column gap-2 fixed right-[10px] top-[10px] z-50 flex flex-col w-32 sm:w-32 lg:w-48"
-    >
+    <div class="gs-hud-topright">
       <options-menu></options-menu>
       <player-info-overlay></player-info-overlay>
     </div>
 
-    <div
-      class="bottom-0 w-full flex-col-reverse sm:flex-row z-50 events-container-wrapper"
-    >
-      <div
-        class="w-full sm:w-2/3 sm:fixed sm:right-0 sm:bottom-0 lg:bottom-[68px] sm:flex justify-end pointer-none"
-      >
+    <div class="events-container-wrapper">
+      <div class="gs-hud-events pointer-none">
         <events-display></events-display>
       </div>
-      <div class="w-full sm:w-1/3 md:max-w-72 pointer-auto">
+      <div class="gs-hud-control pointer-auto">
         <control-panel></control-panel>
       </div>
     </div>
 
-    <footer class="l-footer">
-      <div class="l-footer__content">
-        <div class="l-footer__col">
-          <button
-            id="about-button"
-            class="t-link l-footer__button"
-            data-i18n="main.about"
-          >
-            Sobre
-          </button>
-        </div>
-        <div class="l-footer__col t-text-white">
-          GUERRA SC · Baseado no OpenFront (MIT)
-        </div>
-      </div>
-    </footer>
-    <!-- Game modals and overlays -->
+    <!-- Janelas -->
     <single-player-modal></single-player-modal>
     <host-lobby-modal></host-lobby-modal>
     <join-private-lobby-modal></join-private-lobby-modal>
+    <settings-modal></settings-modal>
     <emoji-table></emoji-table>
     <leader-board></leader-board>
     <build-menu></build-menu>
@@ -124,6 +150,6 @@
     <player-panel></player-panel>
     <help-modal></help-modal>
     <about-modal></about-modal>
-    <dark-mode-button></dark-mode-button>
+    <tutorial-overlay></tutorial-overlay>
   </body>
 </html>

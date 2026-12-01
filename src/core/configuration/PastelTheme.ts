@@ -116,8 +116,16 @@ export class PastelTheme implements Theme {
       return this.shore;
     }
     switch (gm.terrainType(tile)) {
+      case TerrainType.Lake: {
+        // GUERRA SC (fase 3): fora da regiao jogavel (PR, RS, Argentina; fora
+        // do municipio em Criciuma) e "lago" no formato do mapa. Desenha como
+        // terra vizinha inativa, cinza com hachura, para SC nao parecer ilha.
+        const hatched = (gm.x(tile) + gm.y(tile)) % 7 === 0;
+        return hatched
+          ? colord({ r: 170, g: 170, b: 162 })
+          : colord({ r: 186, g: 186, b: 178 });
+      }
       case TerrainType.Ocean:
-      case TerrainType.Lake:
         const w = this.water.rgba;
         if (gm.isShoreline(tile) && gm.isWater(tile)) {
           return this.shorelineWater;

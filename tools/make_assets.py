@@ -423,19 +423,9 @@ def main():
                         im.putpixel((60 + x * 10 + dx, 10 + y * 10 + dy), (200, 200, 200, 255))
     im.save(os.path.join(IMG, "RandomMap.png"))
 
-    # "xx" = sem bandeira (o seletor mostra este quadro vazio)
-    with open(os.path.join(FLAGS, "xx.svg"), "w") as f:
-        f.write('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 30 40" width="30" height="40">'
-                '<rect x="1" y="1" width="28" height="38" fill="none" stroke="#999" stroke-width="2" stroke-dasharray="4 3"/></svg>\n')
-    countries = [{"code": "xx", "name": "Nenhuma"}]
-    for code, name, parts in FLAG_DEFS:
-        with open(os.path.join(FLAGS, code + ".svg"), "w") as f:
-            f.write(flag_svg(parts))
-        countries.append({"code": code, "continent": "Geral", "name": name})
-    with open(os.path.join(ROOT, "src", "client", "data", "countries.json"), "w") as f:
-        json.dump(countries, f, indent=2, ensure_ascii=False)
-        f.write("\n")
-    print(f"{len(ICONS) + 1} icones, {len(SPRITES)} sprites, {len(FLAG_DEFS)} bandeiras")
+    # GUERRA SC fase 3: as bandeiras geometricas sairam; as bandeiras das
+    # cidades de SC sao geradas por tools/make_flags.py (data/flags/).
+    print(f"{len(ICONS) + 1} icones, {len(SPRITES)} sprites")
 
 
 if __name__ == "__main__":

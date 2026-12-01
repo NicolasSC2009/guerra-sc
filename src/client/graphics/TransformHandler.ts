@@ -85,6 +85,16 @@ export class TransformHandler {
     return { x: screenX, y: screenY };
   }
 
+  // GUERRA SC: coordenadas do canvas sem consultar o DOM (rotulos do mapa).
+  worldToCanvas(gameX: number, gameY: number): { x: number; y: number } {
+    const w = this.game.width() / 2;
+    const h = this.game.height() / 2;
+    return {
+      x: (gameX - w - this.offsetX) * this.scale + w,
+      y: (gameY - h - this.offsetY) * this.scale + h,
+    };
+  }
+
   screenToWorldCoordinates(screenX: number, screenY: number): Cell {
     const canvasRect = this.boundingRect();
     const canvasX = screenX - canvasRect.left;

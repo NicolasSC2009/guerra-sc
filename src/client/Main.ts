@@ -2,7 +2,6 @@ import "./ServerWake";
 import { ClientGameRunner, joinLobby } from "./ClientGameRunner";
 import favicon from "../../resources/images/Favicon.svg";
 import "./PublicLobby";
-import "./components/baseComponents/Button";
 import "./components/baseComponents/Modal";
 import "./UsernameInput";
 import "./styles.css";
@@ -18,12 +17,15 @@ import { FlagInput } from "./FlagInput";
 import page from "page";
 import { PublicLobby } from "./PublicLobby";
 import { UserSettings } from "../core/game/UserSettings";
-import "./DarkModeButton";
-import { DarkModeButton } from "./DarkModeButton";
 import "./AboutModal";
 import { AboutModal } from "./AboutModal";
 import { initI18n } from "./I18n";
+import "./HelpModal";
 import { HelpModal } from "./HelpModal";
+import "./SettingsModal";
+import { SettingsModal } from "./SettingsModal";
+import "./TutorialOverlay";
+import { TutorialOverlay } from "./TutorialOverlay";
 import { GameType } from "../core/game/Game";
 import { getServerConfigFromClient } from "../core/configuration/ConfigLoader";
 import { GameConfig, GameInfo, GameRecord } from "../core/Schemas";
@@ -42,7 +44,6 @@ class Client {
 
   private usernameInput: UsernameInput | null = null;
   private flagInput: FlagInput | null = null;
-  private darkModeButton: DarkModeButton | null = null;
 
   private joinModal: JoinPrivateLobbyModal;
   private publicLobby: PublicLobby;
@@ -54,13 +55,6 @@ class Client {
     this.flagInput = document.querySelector("flag-input") as FlagInput;
     if (!this.flagInput) {
       console.warn("Flag input element not found");
-    }
-
-    this.darkModeButton = document.querySelector(
-      "dark-mode-button",
-    ) as DarkModeButton;
-    if (!this.darkModeButton) {
-      console.warn("Dark mode button element not found");
     }
 
     this.usernameInput = document.querySelector(
@@ -101,10 +95,24 @@ class Client {
     });
 
     const hlpModal = document.querySelector("help-modal") as HelpModal;
-    hlpModal instanceof HelpModal;
     document.getElementById("help-button").addEventListener("click", () => {
       hlpModal.open();
     });
+
+    const settingsModal = document.querySelector(
+      "settings-modal",
+    ) as SettingsModal;
+    document
+      .getElementById("settings-button")
+      ?.addEventListener("click", () => settingsModal.open());
+
+    document
+      .getElementById("tutorial-button")
+      ?.addEventListener("click", () => {
+        if (this.usernameInput.isValid()) {
+          document.dispatchEvent(TutorialOverlay.startEvent());
+        }
+      });
 
     const hostModal = document.querySelector(
       "host-lobby-modal",
@@ -189,6 +197,7 @@ class Client {
         ) as GameStartingModal;
         startingModal instanceof GameStartingModal;
         startingModal.show();
+        document.body.classList.add("in-game");
 
         if (
           !process.env.STATIC_SOLO &&

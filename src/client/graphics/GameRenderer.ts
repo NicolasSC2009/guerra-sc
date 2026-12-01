@@ -28,6 +28,8 @@ import { OptionsMenu } from "./layers/OptionsMenu";
 import { TopBar } from "./layers/TopBar";
 import { PlayerPanel } from "./layers/PlayerPanel";
 import { GameStartingModal } from "../gameStartingModal";
+import { TutorialOverlay } from "../TutorialOverlay";
+import { PlaceLabelLayer } from "./layers/PlaceLabelLayer";
 
 export function createRenderer(
   canvas: HTMLCanvasElement,
@@ -134,6 +136,15 @@ export function createRenderer(
   playerPanel.eventBus = eventBus;
   playerPanel.emojiTable = emojiTable;
 
+  const tutorial = document.querySelector(
+    "tutorial-overlay",
+  ) as TutorialOverlay;
+  if (tutorial) {
+    tutorial.game = game;
+    tutorial.eventBus = eventBus;
+    tutorial.uiState = uiState;
+  }
+
   const layers: Layer[] = [
     new TerrainLayer(game),
     new TerritoryLayer(game, eventBus),
@@ -142,6 +153,7 @@ export function createRenderer(
     new StructureLayer(game, eventBus),
     new UnitLayer(game, eventBus, clientID, transformHandler),
     new UILayer(game, eventBus, clientID, transformHandler),
+    new PlaceLabelLayer(game, transformHandler),
     new NameLayer(game, transformHandler, clientID),
     eventsDisplay,
     buildMenu,
@@ -165,6 +177,7 @@ export function createRenderer(
     optionsMenu,
     topBar,
     playerPanel,
+    ...(tutorial ? [tutorial] : []),
   ];
 
   return new GameRenderer(
@@ -218,8 +231,19 @@ export class GameRenderer {
     //this.redraw()
   }
 
+  private lastFrame = 0;
+
   renderGame() {
     const start = performance.now();
+    // GUERRA SC: "modo desempenho" (Configuracoes) limita a ~30 quadros/s.
+    if (
+      this.game.config().userSettings()?.lowFps() &&
+      start - this.lastFrame < 30
+    ) {
+      requestAnimationFrame(() => this.renderGame());
+      return;
+    }
+    this.lastFrame = start;
     // Set background
     this.context.fillStyle = this.game
       .config()

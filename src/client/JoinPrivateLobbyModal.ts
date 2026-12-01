@@ -1,11 +1,10 @@
-import { LitElement, css, html } from "lit";
+import { LitElement, html } from "lit";
 import { customElement, query, state } from "lit/decorators.js";
 import { GameInfo, GameRecord } from "../core/Schemas";
 import { getServerConfigFromClient } from "../core/configuration/ConfigLoader";
 import { JoinLobbyEvent } from "./Main";
 import { translateText } from "../client/Utils";
 import "./components/baseComponents/Modal";
-import "./components/baseComponents/Button";
 
 @customElement("join-private-lobby-modal")
 export class JoinPrivateLobbyModal extends LitElement {
@@ -22,66 +21,69 @@ export class JoinPrivateLobbyModal extends LitElement {
 
   render() {
     return html`
-      <o-modal title=${translateText("private_lobby.title")}>
-        <div class="lobby-id-box">
-          <input
-            type="text"
-            id="lobbyIdInput"
-            placeholder=${translateText("private_lobby.enter_id")}
-            @keyup=${this.handleChange}
-          />
-          <button
-            @click=${this.pasteFromClipboard}
-            class="lobby-id-paste-button"
+      <o-modal title=${translateText("private_lobby.title")} narrow>
+        <div class="gs-section">
+          <label class="gs-label" for="lobbyIdInput"
+            >${translateText("private_lobby.code_label")}</label
           >
-            <svg
-              class="lobby-id-paste-button-icon"
-              stroke="currentColor"
-              fill="currentColor"
-              stroke-width="0"
-              viewBox="0 0 32 32"
-              height="18px"
-              width="18px"
-              xmlns="http://www.w3.org/2000/svg"
+          <div class="gs-code-box">
+            <input
+              type="text"
+              id="lobbyIdInput"
+              class="gs-input gs-input--code"
+              autocomplete="off"
+              spellcheck="false"
+              placeholder=${translateText("private_lobby.enter_id")}
+              @keyup=${this.handleKey}
+            />
+            <button
+              type="button"
+              class="gs-btn gs-btn--secondary gs-btn--sm"
+              @click=${this.pasteFromClipboard}
             >
-              <path
-                d="M 15 3 C 13.742188 3 12.847656 3.890625 12.40625 5 L 5 5 L 5 28 L 13 28 L 13 30 L 27 30 L 27 14 L 25 14 L 25 5 L 17.59375 5 C 17.152344 3.890625 16.257813 3 15 3 Z M 15 5 C 15.554688 5 16 5.445313 16 6 L 16 7 L 19 7 L 19 9 L 11 9 L 11 7 L 14 7 L 14 6 C 14 5.445313 14.445313 5 15 5 Z M 7 7 L 9 7 L 9 11 L 21 11 L 21 7 L 23 7 L 23 14 L 13 14 L 13 26 L 7 26 Z M 15 16 L 25 16 L 25 28 L 15 28 Z"
-              ></path>
-            </svg>
-          </button>
+              ${translateText("private_lobby.paste")}
+            </button>
+          </div>
         </div>
-        <div class="message-area ${this.message ? "show" : ""}">
-          ${this.message}
-        </div>
-        <div class="options-layout">
-          ${this.hasJoined && this.players.length > 0
-            ? html` <div class="options-section">
-                <div class="option-title">
-                  ${this.players.length}
-                  ${this.players.length === 1
-                    ? translateText("private_lobby.player")
-                    : translateText("private_lobby.players")}
-                </div>
-
-                <div class="players-list">
-                  ${this.players.map(
-                    (player) => html`<span class="player-tag">${player}</span>`,
-                  )}
-                </div>
-              </div>`
-            : ""}
-        </div>
-        <div class="flex justify-center">
-          ${!this.hasJoined
-            ? html` <o-button
-                title=${translateText("private_lobby.join_lobby")}
-                block
+        ${this.message
+          ? html`<div class="gs-msg" id="join-message">${this.message}</div>`
+          : ""}
+        ${this.hasJoined && this.players.length > 0
+          ? html`<div class="gs-section">
+              <span class="gs-label"
+                >${translateText("host_modal.players", {
+                  n: this.players.length,
+                })}</span
+              >
+              <div class="gs-players">
+                ${this.players.map(
+                  (p, i) =>
+                    html`<span class="gs-player-tag ${i === 0 ? "is-host" : ""}"
+                      >${p}</span
+                    >`,
+                )}
+              </div>
+            </div>`
+          : ""}
+        ${!this.hasJoined
+          ? html`<div class="gs-modal-actions">
+              <button
+                id="join-lobby-submit"
+                type="button"
+                class="gs-btn gs-btn--primary gs-btn--lg"
                 @click=${this.joinLobby}
-              ></o-button>`
-            : ""}
-        </div>
+              >
+                ${translateText("private_lobby.join_lobby")}
+              </button>
+            </div>`
+          : ""}
       </o-modal>
     `;
+  }
+
+  private handleKey(e: KeyboardEvent) {
+    this.handleChange(e);
+    if (e.key === "Enter") this.joinLobby();
   }
 
   createRenderRoot() {
@@ -218,8 +220,7 @@ export class JoinPrivateLobbyModal extends LitElement {
         `Git commit hash mismatch for game ${lobbyId}`,
         archiveData.details,
       );
-      this.message =
-        "This game was created with a different version. Cannot join.";
+      this.message = translateText("private_lobby.version_mismatch");
       return true;
     }
 

@@ -1,3 +1,4 @@
+import { flagUrl } from "../../Flags";
 import { LitElement, css, html } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 import { Layer } from "./Layer";
@@ -202,10 +203,10 @@ export class PlayerInfoOverlay extends LitElement implements Layer {
             ? "text-green-500"
             : "text-white"}"
         >
-          ${player.cosmetics.flag
+          ${flagUrl(player.cosmetics.flag)
             ? html`<img
-                class="h-8 mr-1 aspect-[3/4]"
-                src=${"flags/" + player.cosmetics.flag + ".svg"}
+                class="h-6 mr-2 aspect-[3/2] self-center"
+                src=${flagUrl(player.cosmetics.flag)}
               />`
             : ""}
           ${player.name()}

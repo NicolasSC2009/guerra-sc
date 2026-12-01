@@ -43,12 +43,12 @@ export class UsernameInput extends LitElement {
         @change=${this.handleChange}
         placeholder="${translateText("username.enter_username")}"
         maxlength="${MAX_USERNAME_LENGTH}"
-        class="w-full px-4 py-2 border border-gray-300 rounded-xl shadow-sm text-2xl text-center focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 dark:border-gray-300/60 dark:bg-gray-700 dark:text-white"
+        class="gs-input gs-input--name"
+        aria-label="${translateText("username.label")}"
+        id="username"
       />
       ${this.validationError
-        ? html`<div
-            class="mt-2 px-3 py-1 text-lg border rounded bg-white text-red-600 border-red-600 dark:bg-gray-700 dark:text-red-300 dark:border-red-300"
-          >
+        ? html`<div class="gs-error gs-name-error">
             ${this.validationError}
           </div>`
         : null}
@@ -93,7 +93,7 @@ export class UsernameInput extends LitElement {
   }
 
   private generateNewUsername(): string {
-    const newUsername = "Anon" + this.uuidToThreeDigits();
+    const newUsername = "Soldado" + this.uuidToThreeDigits();
     this.storeUsername(newUsername);
     return newUsername;
   }

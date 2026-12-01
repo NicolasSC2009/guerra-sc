@@ -1,3 +1,4 @@
+import { flagUrl } from "../../Flags";
 import {
   AllPlayers,
   Cell,
@@ -184,13 +185,13 @@ export class NameLayer implements Layer {
     element.appendChild(iconsDiv);
 
     const nameDiv = document.createElement("div");
-    if (player.cosmetics.flag) {
+    if (flagUrl(player.cosmetics.flag)) {
       const flagImg = document.createElement("img");
       flagImg.classList.add("player-flag");
-      flagImg.style.opacity = "0.8";
-      flagImg.src = "flags/" + player.cosmetics.flag + ".svg";
+      flagImg.style.opacity = "0.85";
+      flagImg.src = flagUrl(player.cosmetics.flag);
       flagImg.style.zIndex = "1";
-      flagImg.style.aspectRatio = "3/4";
+      flagImg.style.aspectRatio = "3/2";
       nameDiv.appendChild(flagImg);
     }
     nameDiv.classList.add("player-name");

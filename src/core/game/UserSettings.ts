@@ -52,6 +52,23 @@ export class UserSettings {
     return this.get("settings.leftClickOpensMenu", false);
   }
 
+  // GUERRA SC (fase 3)
+  placeLabels() {
+    return this.get("settings.placeLabels", true);
+  }
+
+  togglePlaceLabels() {
+    this.set("settings.placeLabels", !this.placeLabels());
+  }
+
+  lowFps() {
+    return this.get("settings.lowFps", false);
+  }
+
+  toggleLowFps() {
+    this.set("settings.lowFps", !this.lowFps());
+  }
+
   territoryPatterns() {
     return this.get("settings.territoryPatterns", true);
   }

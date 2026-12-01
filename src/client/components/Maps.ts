@@ -1,89 +1,29 @@
-import { LitElement, html, css } from "lit";
-import { customElement, property } from "lit/decorators.js";
-import { GameMapType } from "../../core/game/Game";
-import { getMapsImage } from "../utilities/Maps";
+import { GameMapType, maxBotsForMap } from "../../core/game/Game";
+import { translateText } from "../Utils";
 
-// Add map descriptions
+// GUERRA SC: nomes e descricoes curtas dos mapas (miniaturas em
+// utilities/Maps.ts).
 export const MapDescription: Record<keyof typeof GameMapType, string> = {
   SantaCatarina: "Santa Catarina",
   Criciuma: "Criciúma",
 };
 
-@customElement("map-display")
-export class MapDisplay extends LitElement {
-  @property({ type: String }) mapKey = "";
-  @property({ type: Boolean }) selected = false;
-  @property({ type: String }) translation: string = "";
+export function mapKeyOf(map: GameMapType): keyof typeof GameMapType {
+  return (Object.keys(GameMapType) as (keyof typeof GameMapType)[]).find(
+    (k) => GameMapType[k] === map,
+  )!;
+}
 
-  static styles = css`
-    .option-card {
-      width: 100%;
-      min-width: 100px;
-      max-width: 120px;
-      padding: 4px 4px 0 4px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: space-between;
-      background: rgba(30, 30, 30, 0.95);
-      border: 2px solid rgba(255, 255, 255, 0.1);
-      border-radius: 12px;
-      cursor: pointer;
-      transition: all 0.2s ease-in-out;
-    }
+export function mapName(map: GameMapType): string {
+  const key = mapKeyOf(map);
+  if (!key) return String(map);
+  const t = translateText(`map.${key.toLowerCase()}`);
+  return t.startsWith("map.") ? MapDescription[key] : t;
+}
 
-    .option-card:hover {
-      transform: translateY(-2px);
-      border-color: rgba(255, 255, 255, 0.3);
-      background: rgba(40, 40, 40, 0.95);
-    }
-
-    .option-card.selected {
-      border-color: #4a9eff;
-      background: rgba(74, 158, 255, 0.1);
-    }
-
-    .option-card-title {
-      font-size: 14px;
-      color: #aaa;
-      text-align: center;
-      margin: 0 0 4px 0;
-    }
-
-    .option-image {
-      width: 100%;
-      aspect-ratio: 4/2;
-      color: #aaa;
-      transition: transform 0.2s ease-in-out;
-      border-radius: 8px;
-      background-color: rgba(255, 255, 255, 0.1);
-      font-size: 14px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-  `;
-
-  render() {
-    const mapValue = GameMapType[this.mapKey as keyof typeof GameMapType];
-
-    return html`
-      <div class="option-card ${this.selected ? "selected" : ""}">
-        ${getMapsImage(mapValue)
-          ? html`<img
-              src="${getMapsImage(mapValue)}"
-              alt="${this.mapKey}"
-              class="option-image"
-            />`
-          : html`<div class="option-image">
-              <p>${this.mapKey}</p>
-            </div>`}
-        <div class="option-card-title">
-          <!-- ${MapDescription[this.mapKey as keyof typeof GameMapType]}-->
-          ${this.translation ||
-          MapDescription[this.mapKey as keyof typeof GameMapType]}
-        </div>
-      </div>
-    `;
-  }
+export function mapSubtitle(map: GameMapType): string {
+  return translateText(
+    map === GameMapType.Criciuma ? "map.criciuma_sub" : "map.santacatarina_sub",
+    { bots: maxBotsForMap(map) },
+  );
 }

@@ -25,6 +25,15 @@ const COMPONENTS = [
   "about-modal",
   "username-input",
   "public-lobby",
+  "settings-modal",
+  "flag-input",
+  "game-setup-form",
+  "tutorial-overlay",
+  "control-panel",
+  "events-display",
+  "options-menu",
+  "build-bar",
+  "player-info-overlay",
 ];
 
 function lookup(obj: any, key: string): string | undefined {
@@ -36,7 +45,13 @@ function lookup(obj: any, key: string): string | undefined {
   return typeof text === "string" ? text : undefined;
 }
 
+let activeLang = DEFAULT_LANG;
+export function currentLang(): string {
+  return activeLang;
+}
+
 export function applyTranslation(lang: string) {
+  activeLang = LANGUAGES[lang] ? lang : DEFAULT_LANG;
   const translations = (LANGUAGES[lang] ?? LANGUAGES[DEFAULT_LANG]).data;
   (window as any).translations = translations;
   (window as any).defaultTranslations = LANGUAGES[DEFAULT_LANG].data;
@@ -52,10 +67,9 @@ export function applyTranslation(lang: string) {
     }
   });
   COMPONENTS.forEach((tagName) => {
-    const el = document.querySelector(tagName) as any;
-    if (el && typeof el.requestUpdate === "function") {
-      el.requestUpdate();
-    }
+    document.querySelectorAll(tagName).forEach((el: any) => {
+      if (typeof el.requestUpdate === "function") el.requestUpdate();
+    });
   });
 }
 
@@ -65,26 +79,7 @@ export function initI18n() {
   // Disponivel antes de qualquer componente renderizar.
   (window as any).translations = LANGUAGES[lang].data;
   (window as any).defaultTranslations = LANGUAGES[DEFAULT_LANG].data;
-  const apply = () => {
-    applyTranslation(lang);
-    const selector = document.getElementById(
-      "lang-selector",
-    ) as HTMLSelectElement | null;
-    if (selector) {
-      selector.innerHTML = "";
-      for (const [code, { name }] of Object.entries(LANGUAGES)) {
-        const opt = document.createElement("option");
-        opt.value = code;
-        opt.textContent = name;
-        selector.appendChild(opt);
-      }
-      selector.value = lang;
-      selector.addEventListener("change", () => {
-        localStorage.setItem("lang", selector.value);
-        applyTranslation(selector.value);
-      });
-    }
-  };
+  const apply = () => applyTranslation(lang);
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", apply);
   } else {

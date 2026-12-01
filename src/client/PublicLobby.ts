@@ -1,6 +1,7 @@
 import { LitElement, html } from "lit";
 import { customElement, state } from "lit/decorators.js";
-import { Difficulty, GameMapType, GameType } from "../core/game/Game";
+import { GameMode } from "../core/game/Game";
+import { mapName } from "./components/Maps";
 import { getMapsImage } from "./utilities/Maps";
 import { GameID, GameInfo } from "../core/Schemas";
 import { translateText } from "../client/Utils";
@@ -86,59 +87,46 @@ export class PublicLobby extends LitElement {
       Math.floor((this.lobbyIDToStart.get(lobby.gameID) - Date.now()) / 1000),
     );
 
-    // Format time to show minutes and seconds
     const minutes = Math.floor(timeRemaining / 60);
     const seconds = timeRemaining % 60;
-    const timeDisplay = minutes > 0 ? `${minutes}m ${seconds}s` : `${seconds}s`;
-    const playersRemainingBeforeMax =
-      lobby.gameConfig.maxPlayers - lobby.numClients;
+    const timeDisplay =
+      minutes > 0
+        ? `${minutes}:${String(seconds).padStart(2, "0")}`
+        : `${seconds}s`;
+    const cfg = lobby.gameConfig;
+    const mode =
+      cfg.gameMode === GameMode.Team
+        ? translateText("game_setup.mode_teams")
+        : translateText("game_setup.mode_ffa");
 
     return html`
       <button
+        type="button"
+        id="public-lobby-card"
         @click=${() => this.lobbyClicked(lobby)}
         ?disabled=${this.isButtonDebounced}
-        class="w-full mx-auto p-4 md:p-6 ${this.isLobbyHighlighted
-          ? "bg-gradient-to-r from-green-600 to-green-500"
-          : "bg-gradient-to-r from-blue-600 to-blue-500"} text-white font-medium rounded-xl transition-opacity duration-200 hover:opacity-90 ${this
-          .isButtonDebounced
-          ? "opacity-70 cursor-not-allowed"
-          : ""}"
+        class="gs-lobby-card ${this.isLobbyHighlighted ? "is-joined" : ""}"
       >
-        <div class="text-lg md:text-2xl font-semibold mb-2">
-          ${translateText("public_lobby.join")}
-        </div>
-        <div class="flex">
-          <img
-            src="${getMapsImage(lobby.gameConfig.gameMap)}"
-            alt="${lobby.gameConfig.gameMap}"
-            class="w-1/3 md:w-1/5 md:h-[80px]"
-            style="border: 1px solid rgba(255, 255, 255, 0.5)"
-          />
-          <div
-            class="w-full flex flex-col md:flex-row items-center justify-center gap-4"
-          >
-            <div class="flex flex-col items-start">
-              <div class="text-md font-medium text-blue-100">
-                <!-- ${lobby.gameConfig.gameMap} -->
-                ${translateText(
-                  `map.${lobby.gameConfig.gameMap.toLowerCase().replace(/\s+/g, "")}`,
-                )}
-              </div>
-            </div>
-            <div class="flex flex-col items-start">
-              <div class="text-md font-medium text-blue-100">
-                ${lobby.numClients} / ${lobby.gameConfig.maxPlayers}
-                ${translateText("public_lobby.waiting")}
-              </div>
-            </div>
-            <div class="flex items-center">
-              <div
-                class="min-w-20 text-sm font-medium px-2 py-1 bg-white/10 rounded-xl text-blue-100 text-center"
-              >
-                ${timeDisplay}
-              </div>
-            </div>
+        <img src="${getMapsImage(cfg.gameMap)}" alt="" />
+        <div>
+          <div class="gs-lobby-card__kicker">
+            ${this.isLobbyHighlighted
+              ? translateText("public_lobby.joined")
+              : translateText("public_lobby.next")}
           </div>
+          <div class="gs-lobby-card__map">${mapName(cfg.gameMap)}</div>
+          <div class="gs-lobby-card__meta">
+            ${mode} · ${lobby.numClients}/${cfg.maxPlayers}
+            ${translateText("public_lobby.players")}
+          </div>
+        </div>
+        <div>
+          <div class="gs-lobby-card__timer">${timeDisplay}</div>
+          <span class="gs-lobby-card__cta"
+            >${this.isLobbyHighlighted
+              ? translateText("public_lobby.leave")
+              : translateText("public_lobby.join")}</span
+          >
         </div>
       </button>
     `;
