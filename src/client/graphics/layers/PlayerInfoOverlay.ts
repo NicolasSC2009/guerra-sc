@@ -18,7 +18,8 @@ import { TransformHandler } from "../TransformHandler";
 import { MouseMoveEvent } from "../../InputHandler";
 import { GameView, PlayerView, UnitView } from "../../../core/game/GameView";
 import { TileRef } from "../../../core/game/GameMap";
-import { renderNumber, renderTroops } from "../../Utils";
+import { renderGold, renderTroops, translateText } from "../../Utils";
+import { unitLabel } from "../UnitCatalog";
 
 function euclideanDistWorld(
   coord: { x: number; y: number },
@@ -175,24 +176,27 @@ export class PlayerInfoOverlay extends LitElement implements Layer {
       const relation =
         this.playerProfile?.relations[myPlayer.smallID()] ?? Relation.Neutral;
       const relationClass = this.getRelationClass(relation);
-      const relationName = Relation[relation];
+      const relationName = translateText(
+        `info.relation_${String(Relation[relation]).toLowerCase()}`,
+      );
 
       relationHtml = html`
         <div class="text-sm opacity-80">
-          Attitude: <span class="${relationClass}">${relationName}</span>
+          ${translateText("info.attitude")}:
+          <span class="${relationClass}">${relationName}</span>
         </div>
       `;
     }
     let playerType = "";
     switch (player.type()) {
       case PlayerType.Bot:
-        playerType = "Bot";
+        playerType = translateText("info.type_bot");
         break;
       case PlayerType.FakeHuman:
-        playerType = "Nation";
+        playerType = translateText("info.type_nation");
         break;
       case PlayerType.Human:
-        playerType = "Player";
+        playerType = translateText("info.type_human");
         break;
     }
 
@@ -211,31 +215,34 @@ export class PlayerInfoOverlay extends LitElement implements Layer {
             : ""}
           ${player.name()}
         </div>
-        <div class="text-sm opacity-80">Type: ${playerType}</div>
+        <div class="text-sm opacity-80">${playerType}</div>
         ${player.troops() >= 1
           ? html`<div class="text-sm opacity-80" translate="no">
-              Defending troops: ${renderTroops(player.troops())}
+              ${translateText("info.troops")}: ${renderTroops(player.troops())}
             </div>`
           : ""}
         ${attackingTroops >= 1
           ? html`<div class="text-sm opacity-80" translate="no">
-              Attacking troops: ${renderTroops(attackingTroops)}
+              ${translateText("info.attacking")}:
+              ${renderTroops(attackingTroops)}
             </div>`
           : ""}
         <div class="text-sm opacity-80" translate="no">
-          Gold: ${renderNumber(player.gold())}
+          ${translateText("info.gold")}: ${renderGold(player.gold())}
         </div>
         <div class="text-sm opacity-80" translate="no">
-          Ports: ${player.units(UnitType.Port).length}
+          ${translateText("units.port")}: ${player.units(UnitType.Port).length}
         </div>
         <div class="text-sm opacity-80" translate="no">
-          Cities: ${player.units(UnitType.City).length}
+          ${translateText("units.city")}: ${player.units(UnitType.City).length}
         </div>
         <div class="text-sm opacity-80" translate="no">
-          Missile launchers: ${player.units(UnitType.MissileSilo).length}
+          ${translateText("units.missile_silo")}:
+          ${player.units(UnitType.MissileSilo).length}
         </div>
         <div class="text-sm opacity-80" translate="no">
-          SAMs: ${player.units(UnitType.SAMLauncher).length}
+          ${translateText("units.sam")}:
+          ${player.units(UnitType.SAMLauncher).length}
         </div>
         ${relationHtml}
       </div>
@@ -254,10 +261,12 @@ export class PlayerInfoOverlay extends LitElement implements Layer {
           ${unit.owner().name()}
         </div>
         <div class="mt-1">
-          <div class="text-sm opacity-80">${unit.type()}</div>
+          <div class="text-sm opacity-80">${unitLabel(unit.type())}</div>
           ${unit.hasHealth()
             ? html`
-                <div class="text-sm opacity-80">Health: ${unit.health()}</div>
+                <div class="text-sm opacity-80">
+                  ${translateText("info.health")}: ${unit.health()}
+                </div>
               `
             : ""}
         </div>

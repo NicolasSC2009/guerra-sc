@@ -1,5 +1,7 @@
+// GUERRA SC (fase 3): aviso "partida comecando" enquanto o mapa carrega.
 import { LitElement, html, css } from "lit";
 import { customElement, state } from "lit/decorators.js";
+import { translateText } from "./Utils";
 
 @customElement("game-starting-modal")
 export class GameStartingModal extends LitElement {
@@ -8,88 +10,65 @@ export class GameStartingModal extends LitElement {
 
   static styles = css`
     .modal {
-      display: none;
       position: fixed;
       top: 50%;
       left: 50%;
       transform: translate(-50%, -50%);
-      background-color: rgba(30, 30, 30, 0.7);
-      padding: 25px;
-      border-radius: 10px;
       z-index: 9999;
-      box-shadow: 0 0 20px rgba(0, 0, 0, 0.5);
-      backdrop-filter: blur(5px);
-      color: white;
-      width: 300px;
+      width: min(360px, calc(100vw - 24px));
+      padding: 20px 22px;
+      background: rgba(10, 10, 10, 0.96);
+      border: 1px solid #333;
+      border-top: 4px solid #e01010;
+      color: #f4f4f4;
       text-align: center;
-      transition:
-        opacity 0.3s ease-in-out,
-        visibility 0.3s ease-in-out;
+      font-family: system-ui, "Segoe UI", Roboto, Arial, sans-serif;
     }
-
-    .modal.visible {
+    h2 {
+      margin: 0 0 8px;
+      font-family:
+        "Anton", Impact, "Arial Narrow Bold", "Arial Black", sans-serif;
+      font-weight: 400;
+      font-size: 28px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+    p {
+      margin: 0;
+      color: #a8a8a8;
+      font-size: 14px;
+    }
+    .bar {
+      height: 3px;
+      margin-top: 14px;
+      background: #2a2a2a;
+      overflow: hidden;
+    }
+    .bar::after {
+      content: "";
       display: block;
-      animation: fadeIn 0.3s ease-out;
+      width: 40%;
+      height: 100%;
+      background: #e01010;
+      animation: slide 1.1s ease-in-out infinite;
     }
-
-    @keyframes fadeIn {
+    @keyframes slide {
       from {
-        opacity: 0;
-        transform: translate(-50%, -48%);
+        transform: translateX(-100%);
       }
       to {
-        opacity: 1;
-        transform: translate(-50%, -50%);
+        transform: translateX(250%);
       }
-    }
-
-    .modal h2 {
-      margin-bottom: 15px;
-      font-size: 22px;
-      color: white;
-    }
-
-    .modal p {
-      margin-bottom: 20px;
-      background-color: rgba(0, 0, 0, 0.3);
-      padding: 10px;
-      border-radius: 5px;
-    }
-
-    .button-container {
-      display: flex;
-      justify-content: center;
-      gap: 10px;
-    }
-
-    .modal button {
-      padding: 12px;
-      font-size: 16px;
-      cursor: pointer;
-      background: rgba(255, 100, 100, 0.7);
-      color: white;
-      border: none;
-      border-radius: 5px;
-      transition:
-        background-color 0.2s ease,
-        transform 0.1s ease;
-    }
-
-    .modal button:hover {
-      background: rgba(255, 100, 100, 0.9);
-      transform: translateY(-1px);
-    }
-
-    .modal button:active {
-      transform: translateY(1px);
     }
   `;
 
   render() {
+    if (!this.isVisible) return html``;
     return html`
-      <div class="modal ${this.isVisible ? "visible" : ""}">
-        <h2>Game is Starting...</h2>
-        <p>Preparing for the lobby to start. Please wait.</p>
+      <div class="modal" role="status">
+        <h2>${translateText("game.starting")}</h2>
+        <p>${translateText("game.starting_text")}</p>
+        <div class="bar"></div>
       </div>
     `;
   }

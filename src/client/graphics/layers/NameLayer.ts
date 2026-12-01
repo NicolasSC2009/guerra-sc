@@ -205,7 +205,7 @@ export class NameLayer implements Layer {
     nameDiv.style.alignItems = "center";
 
     const nameSpan = document.createElement("span");
-    nameSpan.innerHTML = player.name();
+    nameSpan.textContent = player.name();
     nameDiv.appendChild(nameSpan);
     element.appendChild(nameDiv);
 

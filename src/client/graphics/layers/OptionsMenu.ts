@@ -1,4 +1,5 @@
 import { LitElement, html } from "lit";
+import { goToMenu, translateText } from "../../Utils";
 import { customElement, state } from "lit/decorators.js";
 import { EventBus } from "../../../core/EventBus";
 import { PauseGameEvent } from "../../Transport";
@@ -8,27 +9,6 @@ import { Layer } from "./Layer";
 import { GameUpdateType } from "../../../core/game/GameUpdates";
 import { UserSettings } from "../../../core/game/UserSettings";
 import { AlternateViewEvent, RefreshGraphicsEvent } from "../../InputHandler";
-
-const button = ({
-  classes = "",
-  onClick = () => {},
-  title = "",
-  children,
-}) => html`
-  <button
-    class="flex items-center justify-center p-1
-                               bg-opacity-70 bg-gray-700 text-opacity-90 text-white
-                               border-none rounded cursor-pointer
-                               hover:bg-opacity-60 hover:bg-gray-600
-                               transition-colors duration-200
-                               text-sm lg:text-xl ${classes}"
-    @click=${onClick}
-    aria-label=${title}
-    title=${title}
-  >
-    ${children}
-  </button>
-`;
 
 const secondsToHms = (d: number): string => {
   const h = Math.floor(d / 3600);
@@ -74,11 +54,10 @@ export class OptionsMenu extends LitElement implements Layer {
   private onExitButtonClick() {
     const isAlive = this.game.myPlayer()?.isAlive();
     if (isAlive) {
-      const isConfirmed = confirm("Are you sure you want to exit the game?");
+      const isConfirmed = confirm(translateText("game.exit_confirm"));
       if (!isConfirmed) return;
     }
-    // redirect to the home page
-    window.location.href = "/";
+    goToMenu();
   }
 
   createRenderRoot() {
@@ -86,8 +65,11 @@ export class OptionsMenu extends LitElement implements Layer {
   }
 
   private onSettingsButtonClick() {
-    this.showSettings = !this.showSettings;
-    this.requestUpdate();
+    (
+      document.querySelector("settings-modal") as unknown as {
+        open: () => void;
+      } | null
+    )?.open();
   }
 
   private onPauseButtonClick() {
@@ -111,7 +93,11 @@ export class OptionsMenu extends LitElement implements Layer {
   }
 
   init() {
-    console.log("init called from OptionsMenu");
+    // GUERRA SC: as Configuracoes (janela) avisam aqui para redesenhar
+    // (mapa escuro etc.).
+    window.addEventListener("settings-changed", () =>
+      this.eventBus.emit(new RefreshGraphicsEvent()),
+    );
     this.showPauseButton =
       this.game.config().gameConfig().gameType == GameType.Singleplayer;
     this.isVisible = true;
@@ -136,71 +122,46 @@ export class OptionsMenu extends LitElement implements Layer {
       return html``;
     }
     return html`
-      <div
-        class="top-0 lg:top-4 right-0 lg:right-4 z-50 pointer-events-auto"
-        @contextmenu=${(e) => e.preventDefault()}
-      >
-        <div
-          class="bg-opacity-60 bg-gray-900 p-1 lg:p-2 rounded-es-sm lg:rounded-lg backdrop-blur-md"
-        >
-          <div class="flex items-stretch gap-1 lg:gap-2">
-            ${button({
-              classes: !this.showPauseButton ? "hidden" : "",
-              onClick: this.onPauseButtonClick,
-              title: this.isPaused ? "Resume game" : "Pause game",
-              children: this.isPaused ? "▶️" : "⏸",
-            })}
-            <div
-              class="w-15 h-8 lg:w-24 lg:h-10 flex items-center justify-center
-                              bg-opacity-50 bg-gray-700 text-opacity-90 text-white
-                              rounded text-sm lg:text-xl"
+      <div class="gs-options" @contextmenu=${(e: Event) => e.preventDefault()}>
+        ${this.showPauseButton
+          ? html`<button
+              type="button"
+              class="gs-options__btn"
+              id="pause-button"
+              title=${translateText(
+                this.isPaused ? "game.resume" : "game.pause",
+              )}
+              aria-label=${translateText(
+                this.isPaused ? "game.resume" : "game.pause",
+              )}
+              @click=${this.onPauseButtonClick}
             >
-              ${secondsToHms(this.timer)}
-            </div>
-            ${button({
-              onClick: this.onExitButtonClick,
-              title: "Exit game",
-              children: "❌",
-            })}
-            ${button({
-              onClick: this.onSettingsButtonClick,
-              title: "Settings",
-              children: "⚙️",
-            })}
-          </div>
+              ${this.isPaused ? "▶" : "❚❚"}
+            </button>`
+          : ""}
+        <div class="gs-options__timer" title=${translateText("game.time")}>
+          ${secondsToHms(this.timer)}
         </div>
-
-        <div
-          class="options-menu flex flex-col justify-around gap-y-3 mt-2 bg-opacity-60 bg-gray-900 p-1 lg:p-2 rounded-lg backdrop-blur-md ${!this
-            .showSettings
-            ? "hidden"
-            : ""}"
+        <button
+          type="button"
+          class="gs-options__btn"
+          id="game-settings-button"
+          title=${translateText("game.settings")}
+          aria-label=${translateText("game.settings")}
+          @click=${this.onSettingsButtonClick}
         >
-          ${button({
-            onClick: this.onTerrainButtonClick,
-            title: "Toggle Terrain",
-            children: "🌲: " + (this.alternateView ? "On" : "Off"),
-          })}
-          ${button({
-            onClick: this.onToggleEmojisButtonClick,
-            title: "Toggle Emojis",
-            children: "🙂: " + (this.userSettings.emojis() ? "On" : "Off"),
-          })}
-          ${button({
-            onClick: this.onToggleDarkModeButtonClick,
-            title: "Dark Mode",
-            children: "🌙: " + (this.userSettings.darkMode() ? "On" : "Off"),
-          })}
-          ${button({
-            onClick: this.onToggleLeftClickOpensMenu,
-            title: "Left click",
-            children:
-              "🖱️: " +
-              (this.userSettings.leftClickOpensMenu()
-                ? "Opens menu"
-                : "Attack"),
-          })}
-        </div>
+          ⚙
+        </button>
+        <button
+          type="button"
+          class="gs-options__btn gs-options__btn--exit"
+          id="exit-button"
+          title=${translateText("game.exit")}
+          aria-label=${translateText("game.exit")}
+          @click=${this.onExitButtonClick}
+        >
+          ✕
+        </button>
       </div>
     `;
   }

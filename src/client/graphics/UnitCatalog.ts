@@ -18,6 +18,7 @@ import samIcon from "../../../resources/images/SamLauncherIconWhite.svg";
 import shieldIcon from "../../../resources/images/ShieldIconWhite.svg";
 import trainIcon from "../../../resources/images/TrainIconWhite.svg";
 import { UnitType } from "../../core/game/Game";
+import { translateText } from "../Utils";
 
 export type CatalogKind = "structure" | "weapon" | "ship" | "aircraft";
 
@@ -246,3 +247,19 @@ export const PANEL_COUNTERS: {
     levels: false,
   },
 ];
+
+// GUERRA SC (fase 3): nome em portugues de qualquer tipo de unidade.
+const OTHER_UNIT_KEYS: Partial<Record<UnitType, string>> = {
+  [UnitType.TransportShip]: "units.transport",
+  [UnitType.TradeShip]: "units.trade_ship",
+  [UnitType.Train]: "units.train",
+  [UnitType.Construction]: "units.construction",
+  [UnitType.MIRVWarhead]: "units.warhead",
+  [UnitType.SAMMissile]: "units.sam_missile",
+  [UnitType.Shell]: "units.shell",
+};
+
+export function unitLabel(type: UnitType): string {
+  const key = catalogItem(type)?.nameKey ?? OTHER_UNIT_KEYS[type];
+  return key ? translateText(key) : String(type);
+}

@@ -20,7 +20,7 @@ import {
   SendSpawnIntentEvent,
   Transport,
 } from "./Transport";
-import { createCanvas } from "./Utils";
+import { createCanvas, translateText } from "./Utils";
 import {
   ErrorUpdate,
   GameUpdateType,
@@ -258,7 +258,7 @@ export class ClientGameRunner {
           this.lobby.gameID,
           this.lobby.clientID,
           true,
-          "You are desynced from other players. What you see might differ from other players.",
+          translateText("game.desync"),
         );
       }
       if (message.type == "turn") {
@@ -348,7 +348,7 @@ function showErrorModal(
   gameID: GameID,
   clientID: ClientID,
   closable = false,
-  heading = "Game crashed!",
+  heading = translateText("game.crashed"),
 ) {
   const errorText = `Error: ${errMsg}\nStack: ${stack}`;
 
@@ -356,41 +356,45 @@ function showErrorModal(
     return;
   }
 
+  // GUERRA SC (fase 3): janela de erro com classes (sem estilo inline).
   const modal = document.createElement("div");
+  modal.id = "error-modal";
+  modal.className = "gs-error-modal";
   const content = `${heading}\n game id: ${gameID}, client id: ${clientID}\nCopie o texto abaixo ao relatar o erro:\n${errorText}`;
 
-  // Create elements
+  const title = document.createElement("h2");
+  title.textContent = heading;
   const pre = document.createElement("pre");
   pre.textContent = content;
 
+  const actions = document.createElement("div");
+  actions.className = "gs-error-modal__actions";
   const button = document.createElement("button");
-  button.textContent = "Copy to clipboard";
-  button.style.cssText =
-    "padding: 8px 16px; margin-top: 10px; background: #4CAF50; color: white; border: none; border-radius: 4px; cursor: pointer;";
+  button.className = "gs-btn gs-btn--secondary gs-btn--sm";
+  button.textContent = translateText("game.copy");
   button.addEventListener("click", () => {
     navigator.clipboard
       .writeText(content)
-      .then(() => (button.textContent = "Copied!"))
-      .catch(() => (button.textContent = "Failed to copy"));
+      .then(() => (button.textContent = translateText("game.copied")))
+      .catch(() => (button.textContent = translateText("game.copy_failed")));
   });
-
-  const closeButton = document.createElement("button");
-  closeButton.textContent = "X";
-  closeButton.style.cssText =
-    "color: white;top: 0px;right: 0px;cursor: pointer;background: red;margin-right: 0px;position: fixed;width: 40px;";
-  closeButton.addEventListener("click", () => {
-    modal.style.display = "none";
-  });
-
-  // Add to modal
-  modal.style.cssText =
-    "position:fixed; padding:20px; background:white; border:1px solid black; top:50%; left:50%; transform:translate(-50%,-50%); z-index:9999;";
-  modal.appendChild(pre);
-  modal.appendChild(button);
-  modal.id = "error-modal";
+  const reload = document.createElement("button");
+  reload.className = "gs-btn gs-btn--primary gs-btn--sm";
+  reload.textContent = translateText("game.reload");
+  reload.addEventListener("click", () => window.location.reload());
+  actions.appendChild(button);
   if (closable) {
-    modal.appendChild(closeButton);
+    const closeButton = document.createElement("button");
+    closeButton.className = "gs-btn gs-btn--ghost gs-btn--sm";
+    closeButton.textContent = translateText("game.close");
+    closeButton.addEventListener("click", () => modal.remove());
+    actions.appendChild(closeButton);
+  } else {
+    actions.appendChild(reload);
   }
 
+  modal.appendChild(title);
+  modal.appendChild(pre);
+  modal.appendChild(actions);
   document.body.appendChild(modal);
 }

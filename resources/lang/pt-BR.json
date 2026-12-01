@@ -213,7 +213,12 @@
     "airplane": "Avião",
     "airplane_desc": "Leva 1/5 das tropas por cima de tudo e desembarca atacando",
     "transport": "Barco de transporte",
-    "train": "Trem"
+    "train": "Trem",
+    "trade_ship": "Navio mercante",
+    "construction": "Em construção",
+    "warhead": "Ogiva",
+    "sam_missile": "Míssil antimíssil",
+    "shell": "Projétil"
   },
   "build_menu": {
     "title": "Construir / atacar aqui",
@@ -241,11 +246,16 @@
     "start_trade": "Voltar a comerciar"
   },
   "win_modal": {
-    "you_won": "Você venceu!",
-    "other_won": "{player} venceu!",
+    "you_won": "Vitória!",
+    "other_won": "{player} venceu",
     "died": "Você foi derrotado",
-    "exit": "Sair do jogo",
-    "keep": "Continuar assistindo"
+    "exit": "Voltar ao menu",
+    "keep": "Continuar assistindo",
+    "kicker_won": "Fim de partida",
+    "kicker_lost": "Fim de jogo para você",
+    "text_won": "Santa Catarina é sua. Parabéns, comandante!",
+    "text_died": "Seu território caiu. Você pode continuar assistindo ou voltar ao menu.",
+    "text_other": "A partida acabou. Você pode continuar assistindo ou voltar ao menu."
   },
   "events_display": {
     "unit_voluntarily_deleted": "Construção desmontada",
@@ -428,6 +438,24 @@
     "copy": "Copiar",
     "copy_failed": "Falha ao copiar",
     "copied": "Copiado!",
-    "reload": "Recarregar"
+    "reload": "Recarregar",
+    "time": "Tempo de partida",
+    "close": "Fechar",
+    "starting": "Preparando a guerra…",
+    "starting_text": "Carregando o mapa e as tropas. Na sala, a partida começa quando o criador iniciar."
+  },
+  "info": {
+    "attitude": "Atitude",
+    "relation_hostile": "Hostil",
+    "relation_distrustful": "Desconfiada",
+    "relation_neutral": "Neutra",
+    "relation_friendly": "Amigável",
+    "type_bot": "Tribo (bot)",
+    "type_nation": "Nação",
+    "type_human": "Jogador",
+    "troops": "Tropas",
+    "attacking": "Atacando com",
+    "gold": "Dinheiro",
+    "health": "Vida"
   }
 }

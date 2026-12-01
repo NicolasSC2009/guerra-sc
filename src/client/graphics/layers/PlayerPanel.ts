@@ -299,7 +299,7 @@ export class PlayerPanel extends LitElement implements Layer {
                            bg-opacity-50 bg-gray-700 hover:bg-opacity-70
                            text-white rounded-lg transition-colors"
                   >
-                    <img src=${targetIcon} alt="Target" class="w-6 h-6" />
+                    <img src=${targetIcon} alt="Alvo" class="w-6 h-6" />
                   </button>`
                 : ""}
               ${canBreakAlliance
@@ -312,7 +312,7 @@ export class PlayerPanel extends LitElement implements Layer {
                   >
                     <img
                       src=${traitorIcon}
-                      alt="Break Alliance"
+                      alt="Romper aliança"
                       class="w-6 h-6"
                     />
                   </button>`
@@ -325,7 +325,7 @@ export class PlayerPanel extends LitElement implements Layer {
                            bg-opacity-50 bg-gray-700 hover:bg-opacity-70
                            text-white rounded-lg transition-colors"
                   >
-                    <img src=${allianceIcon} alt="Alliance" class="w-6 h-6" />
+                    <img src=${allianceIcon} alt="Aliança" class="w-6 h-6" />
                   </button>`
                 : ""}
               ${canDonate
@@ -335,7 +335,7 @@ export class PlayerPanel extends LitElement implements Layer {
                            bg-opacity-50 bg-gray-700 hover:bg-opacity-70
                            text-white rounded-lg transition-colors"
                   >
-                    <img src=${donateIcon} alt="Donate" class="w-6 h-6" />
+                    <img src=${donateIcon} alt="Doar tropas" class="w-6 h-6" />
                   </button>`
                 : ""}
               ${canDonateGold

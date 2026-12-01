@@ -41,9 +41,9 @@ export class BuildBar extends LitElement implements Layer {
     .bar {
       display: flex;
       gap: 3px;
-      background: #1b1d22e6;
-      border: 1px solid #444;
-      border-radius: 10px;
+      background: rgba(10, 10, 10, 0.9);
+      border: 1px solid #2c2c2c;
+      border-top: 2px solid #e01010;
       padding: 4px;
       box-shadow: 0 2px 12px #0008;
     }
@@ -56,9 +56,8 @@ export class BuildBar extends LitElement implements Layer {
       position: relative;
       width: 50px;
       height: 54px;
-      border: 1px solid #3a3a3a;
-      background: #2a2d33;
-      border-radius: 7px;
+      border: 1px solid #333;
+      background: #181818;
       color: #fff;
       cursor: pointer;
       display: flex;
@@ -69,12 +68,13 @@ export class BuildBar extends LitElement implements Layer {
       font: inherit;
     }
     button:hover {
-      background: #3a3e46;
-      border-color: #777;
+      background: #261010;
+      border-color: #e01010;
     }
     button.sel {
-      border-color: #ffd54a;
-      box-shadow: 0 0 0 2px #ffd54a80 inset;
+      border-color: #ff2b2b;
+      background: #3a0808;
+      box-shadow: 0 0 0 2px #e0101080 inset;
     }
     button.off img {
       opacity: 0.35;
@@ -109,11 +109,11 @@ export class BuildBar extends LitElement implements Layer {
     .tip {
       position: fixed;
       pointer-events: none;
-      background: #000c;
+      background: #0a0a0af0;
+      border-left: 3px solid #e01010;
       color: #fff;
       font-size: 12px;
-      padding: 3px 7px;
-      border-radius: 5px;
+      padding: 4px 8px;
       white-space: nowrap;
     }
     @media (max-width: 1023px) {

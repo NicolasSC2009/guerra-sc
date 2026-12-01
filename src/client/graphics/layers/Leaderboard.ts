@@ -142,16 +142,17 @@ export class Leaderboard extends LitElement implements Layer {
       top: 10px;
       left: 10px;
       z-index: 9999;
-      background-color: rgb(31 41 55 / 0.7);
-      padding: 10px;
-      padding-top: 0px;
-      box-shadow: 0 0 20px rgba(0, 0, 0, 0.5);
-      border-radius: 10px;
-      max-width: 500px;
-      max-height: 30vh;
+      background-color: rgba(10, 10, 10, 0.86);
+      border: 1px solid #2c2c2c;
+      border-top: 2px solid #e01010;
+      padding: 6px 8px 8px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5);
+      max-width: 420px;
+      max-height: 32vh;
       overflow-y: auto;
-      width: 400px;
-      backdrop-filter: blur(5px);
+      width: 360px;
+      font-size: 13px;
+      font-family: system-ui, "Segoe UI", Roboto, Arial, sans-serif;
     }
     table {
       width: 100%;
@@ -159,31 +160,39 @@ export class Leaderboard extends LitElement implements Layer {
     }
     th,
     td {
-      padding: 5px;
+      padding: 3px 5px;
       text-align: center;
-      border-bottom: 1px solid rgba(51, 51, 51, 0.2);
-      color: white;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      color: #eee;
+      white-space: nowrap;
     }
     th {
-      background-color: rgb(31 41 55 / 0.5);
-      color: white;
+      font-family:
+        "Anton", Impact, "Arial Narrow Bold", "Arial Black", sans-serif;
+      font-weight: 400;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      font-size: 12px;
+      color: #a8a8a8;
+      border-bottom: 1px solid #444;
     }
     .myPlayer {
       font-weight: bold;
-      font-size: 1.2em;
+      color: #fff;
+      background: rgba(224, 16, 16, 0.25) !important;
     }
     .otherPlayer {
       font-size: 1em;
     }
     tr:nth-child(even) {
-      background-color: rgb(31 41 55 / 0.5);
+      background-color: rgba(255, 255, 255, 0.03);
     }
     tbody tr {
       cursor: pointer;
       transition: background-color 0.2s;
     }
     tbody tr:hover {
-      background-color: rgba(78, 78, 78, 0.8);
+      background-color: rgba(224, 16, 16, 0.18);
     }
     .hidden {
       display: none !important;
@@ -193,10 +202,10 @@ export class Leaderboard extends LitElement implements Layer {
       left: 10px;
       top: 10px;
       z-index: 9999;
-      background-color: rgb(31 41 55 / 0.7);
+      background-color: rgba(10, 10, 10, 0.86);
       color: white;
-      border: none;
-      border-radius: 4px;
+      border: 1px solid #333;
+      border-top: 2px solid #e01010;
       padding: 5px 10px;
       cursor: pointer;
     }
@@ -216,9 +225,10 @@ export class Leaderboard extends LitElement implements Layer {
     }
 
     .player-name {
-      max-width: 10ch;
+      max-width: 17ch;
       overflow: hidden;
       text-overflow: ellipsis;
+      text-align: left;
     }
 
     @media (max-width: 1000px) {

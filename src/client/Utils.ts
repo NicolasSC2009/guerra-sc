@@ -120,3 +120,13 @@ export function translateText(
 
   return text;
 }
+
+// GUERRA SC: volta ao menu principal. No build estatico (que pode estar num
+// subdiretorio) recarrega a propria pagina; com servidor, vai para "/".
+export function goToMenu(): void {
+  if (process.env.STATIC_SOLO) {
+    window.location.href = window.location.pathname;
+  } else {
+    window.location.href = "/";
+  }
+}

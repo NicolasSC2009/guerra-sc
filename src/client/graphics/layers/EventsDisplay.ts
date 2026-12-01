@@ -653,11 +653,10 @@ export class EventsDisplay extends LitElement implements Layer {
             >
           </button>
           <table
-            class="w-full border-collapse text-white shadow-lg lg:text-xl text-xs ${this
+            class="pointer-auto w-full border-collapse text-white shadow-lg lg:text-sm text-xs ${this
               ._hidden
               ? "hidden"
               : ""}"
-            style="pointer-events: auto;"
           >
             <tbody>
               ${this.events.map(

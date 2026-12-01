@@ -6,9 +6,14 @@ Uso:
   python3 -m http.server 8790 --directory dist &      # ou outro host estatico
   python3 tools/smoke_test.py [http://127.0.0.1:8790/] [--map SantaCatarina|Criciuma]
 
+Fase 3: menu novo (bandeira, configuracoes, instrucoes, sobre), menu em
+1366x768 e no celular, tutorial (abre, avanca pelo botao e sozinho ao nascer),
+tela de vitoria.
+
 Para cada mapa (fase 2):
-  - menu -> partida solo (construcao instantanea, dinheiro e tropas infinitos
-    para caber no tempo do teste; dificuldade Dificil);
+  - menu -> partida solo (com ?gsc_test a partida solo liga construcao
+    instantanea, dinheiro e tropas infinitos para caber no tempo do teste;
+    dificuldade Dificil);
   - nasce perto de um rio/costa e expande clicando;
   - constroi cada predio pela barra de construcao (teclas 1-6, Z, X e 7),
     usa o menu de construcao (botao direito -> construir) uma vez;
@@ -197,6 +202,112 @@ def hotkey_at(page, key, tile):
     page.wait_for_timeout(400)
 
 
+def menu_checks(page, check):
+    """Menu novo: bandeira, configuracoes, instrucoes, sobre."""
+    shot(page, "01-menu")
+    check(page.is_visible("#single-player") and page.is_visible("#tutorial-button") and page.is_visible("#help-button"), "botoes do menu visiveis")
+    check(not page.is_visible("#host-lobby-button"), "build estatico esconde Criar sala")
+    # bandeira
+    page.click("#flag-button")
+    page.wait_for_timeout(400)
+    n = page.locator("flag-input .gs-flag-item").count()
+    check(n == 30, f"seletor com 29 bandeiras + nenhuma ({n})")
+    shot(page, "03-bandeiras")
+    page.click("flag-input .gs-flag-item[data-flag='4204608']")
+    page.wait_for_timeout(300)
+    check(ev(page, "() => localStorage.getItem('flag')") == "4204608", "escolheu a bandeira de Criciuma")
+    src = page.get_attribute("#flag-button img", "src")
+    check(src.endswith("flags/4204608.png"), f"bandeira no botao ({src})")
+    ok_img = ev(page, "() => { const i = document.querySelector('#flag-button img'); return i.complete && i.naturalWidth > 0; }")
+    check(ok_img, "imagem da bandeira carregou")
+    # configuracoes
+    page.click("#settings-button")
+    page.wait_for_timeout(300)
+    check(page.is_visible("settings-modal #setting-lowfps"), "configuracoes abriram")
+    shot(page, "04-configuracoes")
+    page.click("#settings-tab-keys")
+    page.wait_for_timeout(200)
+    check(page.locator("settings-modal .gs-kbd").count() > 20, "lista de atalhos")
+    page.keyboard.press("Escape")
+    page.wait_for_timeout(200)
+    # instrucoes
+    page.click("#help-button")
+    page.wait_for_timeout(300)
+    check(page.is_visible("#instructions-body"), "instrucoes abriram")
+    page.click("help-modal [data-tab='buildings']")
+    page.wait_for_timeout(200)
+    txt = page.inner_text("#instructions-body")
+    check("Mina de carvão" in txt and "R$ 125 mil" in txt and "Antiaérea" in txt, "instrucoes: construcoes com precos")
+    page.click("help-modal [data-tab='weapons']")
+    page.wait_for_timeout(200)
+    txt = page.inner_text("#instructions-body")
+    check(all(w in txt for w in ["Míssil Fabio", "Míssil Isac", "Míssil Ronaldo", "Drone", "Avião", "Navio de guerra", "Barco de transporte", "R$ 35 mi"]), "instrucoes: armas com precos")
+    shot(page, "05-instrucoes")
+    page.keyboard.press("Escape")
+    page.wait_for_timeout(200)
+    # sobre
+    page.click("#about-button")
+    page.wait_for_timeout(300)
+    txt = page.inner_text("about-modal")
+    check("CC BY-SA 4.0" in txt and "Josedar" in txt and "MIT License" in txt, "sobre: licencas e atribuicoes")
+    page.keyboard.press("Escape")
+    page.wait_for_timeout(200)
+
+
+def run_tutorial(browser, problems):
+    check = Check("Tutorial", problems)
+    errors = []
+    page = browser.new_page(viewport={"width": W, "height": H})
+    page.on("console", lambda m: errors.append(f"[{m.type}] {m.text}") if m.type == "error" else None)
+    page.on("pageerror", lambda e: errors.append(f"[pageerror] {e}"))
+    page.goto(URL + ("&" if "?" in URL else "?") + "gsc_test=1")
+    page.wait_for_selector("#tutorial-button")
+    page.wait_for_timeout(500)
+    page.click("#tutorial-button")
+    page.wait_for_function("() => !!window.__gscTest", timeout=60000)
+    page.wait_for_selector("#tutorial-panel", timeout=30000)
+    ev(page, HELPERS)
+    check(page.get_attribute("#tutorial-panel", "data-step") == "welcome", "tutorial abriu (boas-vindas)")
+    page.click("#tutorial-next")
+    page.wait_for_timeout(300)
+    check(page.get_attribute("#tutorial-panel", "data-step") == "spawn", "tutorial avancou pelo botao")
+    sp = ev(page, "() => __h.spawnTile(null, null)")
+    ev(page, "t => __h.center(__h.g.x(t), __h.g.y(t), 1.6)", sp)
+    page.wait_for_timeout(400)
+    shot(page, "06-tutorial")
+    click_tile(page, sp)
+    ok = wait_until(page, "() => document.querySelector('#tutorial-panel')?.dataset.step === 'expand'", 15)
+    check(ok, "tutorial avancou sozinho ao nascer")
+    page.wait_for_timeout(500)
+    shot(page, "07-tutorial-passo2")
+    check(not errors, f"zero erros no console ({len(errors)}: {errors[:5]})")
+    page.close()
+
+
+def run_layouts(browser, problems):
+    """Menu em 1366x768 e no celular (sem rolagem horizontal)."""
+    check = Check("Telas", problems)
+    for name, vw, vh, mobile in [("08-menu-1366x768", 1366, 768, False), ("09-menu-celular", 390, 844, True), ("10-criar-partida-celular", 390, 844, True)]:
+        ctx = browser.new_context(viewport={"width": vw, "height": vh}, is_mobile=mobile, has_touch=mobile, device_scale_factor=2 if mobile else 1)
+        page = ctx.new_page()
+        errors = []
+        page.on("pageerror", lambda e: errors.append(str(e)))
+        page.goto(URL)
+        page.wait_for_selector("#single-player")
+        page.wait_for_timeout(700)
+        if "criar" in name:
+            page.click("#single-player")
+            page.wait_for_timeout(400)
+        sw = ev(page, "() => document.documentElement.scrollWidth")
+        check(sw <= vw, f"{name}: sem rolagem horizontal ({sw}px)")
+        if not mobile:
+            b = page.locator("#single-player").bounding_box()
+            check(b and b["y"] + b["height"] <= vh, f"{name}: botao Um jogador visivel sem rolar")
+        shot(page, name)
+        check(not errors, f"{name}: sem erros")
+        ctx.close()
+
+
 def run_map(browser, key, label, coast, problems):
     check = Check(key, problems)
     errors = []
@@ -209,15 +320,12 @@ def run_map(browser, key, label, coast, problems):
     page.wait_for_selector("#single-player")
     page.wait_for_timeout(800)
     if key == "SantaCatarina":
-        shot(page, "01-menu")
+        menu_checks(page, check)
     page.click("#single-player")
-    page.wait_for_timeout(600)
-    page.click(f"map-display >> text={label}")
+    page.wait_for_timeout(500)
+    page.click(f"single-player-modal .gs-map-choice[data-map='{label}']")
     page.wait_for_timeout(200)
-    # dificuldade: 3a opcao (Dificil) da 2a secao
-    page.locator("single-player-modal .options-section").nth(1).locator(".option-card").nth(2).click()
-    for cb in ["instant-build", "infinite-gold", "infinite-troops"]:
-        page.click(f"single-player-modal label[for='{cb}']")
+    page.click("single-player-modal [data-difficulty='Hard']")
     # menos bots para caber no tempo do teste; maximo do mapa conferido
     mx = page.get_attribute("single-player-modal #bots-count", "max")
     check(mx == ("150" if key == "SantaCatarina" else "60"), f"limite de bots na tela solo = {mx}")
@@ -225,8 +333,8 @@ def run_map(browser, key, label, coast, problems):
     page.dispatch_event("single-player-modal #bots-count", "input")
     page.wait_for_timeout(300)
     if key == "SantaCatarina":
-        shot(page, "02-solo-modal")
-    page.click("single-player-modal button:has-text('Iniciar')")
+        shot(page, "02-criar-partida")
+    page.click("#start-single-player")
     page.wait_for_selector("canvas", timeout=60000)
     page.wait_for_function("() => !!window.__gscTest", timeout=60000)
     ev(page, HELPERS)
@@ -406,6 +514,15 @@ def run_map(browser, key, label, coast, problems):
     ev(page, "() => __h.center(__h.g.width()/2, __h.g.height()/2, Math.min(1350/__h.g.width(), 700/__h.g.height()))")
     page.wait_for_timeout(1200)
     shot(page, f"{key}-20-overview")
+    # rotulos dos lugares com zoom medio
+    ev(page, "() => { const c = __h.centroid(); __h.center(c[0], c[1], 1.4); }")
+    page.wait_for_timeout(800)
+    shot(page, f"{key}-21-rotulos")
+    if key == "Criciuma":
+        ev(page, "() => document.querySelector('win-modal').showResult(true, 'Vitória!')")
+        page.wait_for_timeout(500)
+        check(page.is_visible("#win-modal"), "tela de vitoria")
+        shot(page, "11-vitoria")
 
     external = [u for u in requests if not u.startswith(URL.split("?")[0].rstrip("/")) and not u.startswith("data:") and not u.startswith("blob:")]
     check(not external, f"sem requisicoes externas ({len(external)})")
@@ -417,6 +534,9 @@ def main():
     problems = []
     with sync_playwright() as p:
         browser = p.chromium.launch(executable_path=CHROME, headless=True, args=["--use-gl=swiftshader", "--enable-unsafe-swiftshader"])
+        if not ONLY:
+            run_layouts(browser, problems)
+            run_tutorial(browser, problems)
         for key, label, coast in MAPS:
             if ONLY and key != ONLY:
                 continue

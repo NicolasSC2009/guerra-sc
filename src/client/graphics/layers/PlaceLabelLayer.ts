@@ -49,7 +49,20 @@ export class PlaceLabelLayer implements Layer {
       .catch(() => (this.places = []));
   }
 
-  tick() {}
+  private taken = new Set<string>();
+
+  tick() {
+    // a cada ~1 s: lugares cujo nome ja aparece como jogador vivo
+    // ("Republica de X", "Tribo de X") nao ganham rotulo repetido
+    if (this.game.ticks() % 10 !== 0) return;
+    const taken = new Set<string>();
+    for (const p of this.game.playerViews()) {
+      if (!p.isAlive()) continue;
+      const m = /^(?:República|Tribo) de (.+)$/.exec(p.name());
+      if (m) taken.add(m[1]);
+    }
+    this.taken = taken;
+  }
 
   renderLayer(ctx: CanvasRenderingContext2D) {
     const settings = this.game.config().userSettings();
@@ -80,6 +93,7 @@ export class PlaceLabelLayer implements Layer {
     const pad = 6;
     for (const p of this.places) {
       if (shown >= budget) break;
+      if (this.taken.has(p.name)) continue;
       const c = this.transform.worldToCanvas(p.x + 0.5, p.y + 0.5);
       if (c.x < -50 || c.y < -20 || c.x > w + 50 || c.y > h + 20) continue;
       const tw = ctx.measureText(p.name).width;

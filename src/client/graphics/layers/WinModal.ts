@@ -1,5 +1,6 @@
 import { translateText } from "../../Utils";
-import { LitElement, html, css } from "lit";
+import { LitElement, html } from "lit";
+import { goToMenu } from "../../Utils";
 import { customElement, property, state } from "lit/decorators.js";
 import { Player } from "../../../core/game/Game";
 import { ClientID } from "../../../core/Schemas";
@@ -10,9 +11,6 @@ import { PseudoRandom } from "../../../core/PseudoRandom";
 import { simpleHash } from "../../../core/Util";
 import { EventBus } from "../../../core/EventBus";
 import { SendWinnerEvent } from "../../Transport";
-
-// Add this at the top of your file
-// Add this at the top of your file
 
 @customElement("win-modal")
 export class WinModal extends LitElement implements Layer {
@@ -28,132 +26,64 @@ export class WinModal extends LitElement implements Layer {
 
   private _title: string;
   private won: boolean;
+  private died = false;
 
   // Override to prevent shadow DOM creation
   createRenderRoot() {
     return this;
   }
 
-  static styles = css`
-    .win-modal {
-      display: none;
-      position: fixed;
-      top: 50%;
-      left: 50%;
-      transform: translate(-50%, -50%);
-      background-color: rgba(30, 30, 30, 0.7);
-      padding: 25px;
-      border-radius: 10px;
-      z-index: 9999;
-      box-shadow: 0 0 20px rgba(0, 0, 0, 0.5);
-      backdrop-filter: blur(5px);
-      color: white;
-      width: 300px;
-      transition:
-        opacity 0.3s ease-in-out,
-        visibility 0.3s ease-in-out;
-    }
-
-    .win-modal.visible {
-      display: block;
-      animation: fadeIn 0.3s ease-out;
-    }
-
-    @keyframes fadeIn {
-      from {
-        opacity: 0;
-        transform: translate(-50%, -48%);
-      }
-      to {
-        opacity: 1;
-        transform: translate(-50%, -50%);
-      }
-    }
-
-    .win-modal h2 {
-      margin: 0 0 15px 0;
-      font-size: 24px;
-      text-align: center;
-      color: white;
-    }
-
-    .win-modal p {
-      margin: 0 0 20px 0;
-      text-align: center;
-      background-color: rgba(0, 0, 0, 0.3);
-      padding: 10px;
-      border-radius: 5px;
-    }
-
-    .button-container {
-      display: flex;
-      justify-content: space-between;
-      gap: 10px;
-    }
-
-    .win-modal button {
-      flex: 1;
-      padding: 12px;
-      font-size: 16px;
-      cursor: pointer;
-      background: rgba(0, 150, 255, 0.6);
-      color: white;
-      border: none;
-      border-radius: 5px;
-      transition:
-        background-color 0.2s ease,
-        transform 0.1s ease;
-    }
-
-    .win-modal button:hover {
-      background: rgba(0, 150, 255, 0.8);
-      transform: translateY(-1px);
-    }
-
-    .win-modal button:active {
-      transform: translateY(1px);
-    }
-
-    @media (max-width: 768px) {
-      .win-modal {
-        width: 90%;
-        max-width: 300px;
-        padding: 20px;
-      }
-
-      .win-modal h2 {
-        font-size: 20px;
-      }
-
-      .win-modal button {
-        padding: 10px;
-        font-size: 14px;
-      }
-    }
-  `;
-
-  constructor() {
-    super();
-    // Add styles to document
-    const styleEl = document.createElement("style");
-    styleEl.textContent = WinModal.styles.toString();
-    document.head.appendChild(styleEl);
-  }
-
+  // GUERRA SC (fase 3): estilos em page.css (.gs-win*), sem <style> injetado
+  // no <head> (CSP sem 'unsafe-inline').
   render() {
+    if (!this.isVisible) return html``;
     return html`
-      <div class="win-modal ${this.isVisible ? "visible" : ""}">
-        <h2>${this._title || ""}</h2>
-        <div class="button-container">
-          <button @click=${this._handleExit}>
+      <div
+        class="gs-win ${this.won ? "is-won" : "is-lost"}"
+        id="win-modal"
+        role="dialog"
+        aria-modal="true"
+      >
+        <div class="gs-win__kicker">
+          ${this.won
+            ? translateText("win_modal.kicker_won")
+            : translateText("win_modal.kicker_lost")}
+        </div>
+        <h2 class="gs-win__title">${this._title || ""}</h2>
+        <p class="gs-win__text">
+          ${translateText(
+            this.won
+              ? "win_modal.text_won"
+              : this.died
+                ? "win_modal.text_died"
+                : "win_modal.text_other",
+          )}
+        </p>
+        <div class="gs-win__actions">
+          <button
+            type="button"
+            class="gs-btn gs-btn--primary"
+            @click=${this._handleExit}
+          >
             ${translateText("win_modal.exit")}
           </button>
-          <button @click=${this.hide}>
+          <button
+            type="button"
+            class="gs-btn gs-btn--secondary"
+            @click=${this.hide}
+          >
             ${translateText("win_modal.keep")}
           </button>
         </div>
       </div>
     `;
+  }
+
+  /** mostra o resultado (tambem usado pelo teste de fumaca) */
+  showResult(won: boolean, title: string) {
+    this.won = won;
+    this._title = title;
+    this.show();
   }
 
   show() {
@@ -168,7 +98,7 @@ export class WinModal extends LitElement implements Layer {
 
   private _handleExit() {
     this.hide();
-    window.location.href = "/";
+    goToMenu();
   }
 
   init() {
@@ -186,6 +116,7 @@ export class WinModal extends LitElement implements Layer {
       this.hasShownDeathModal = true;
       this._title = translateText("win_modal.died");
       this.won = false;
+      this.died = true;
       this.show();
     }
     this.game.updatesSinceLastTick()[GameUpdateType.Win].forEach((wu) => {
@@ -203,6 +134,7 @@ export class WinModal extends LitElement implements Layer {
           player: wu.winnerName ?? "?",
         });
         this.won = false;
+        this.died = !(me?.isAlive() ?? false);
       }
       this.show();
     });
