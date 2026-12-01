@@ -4,7 +4,7 @@
 // mapa constroi/lanca ali. Esc cancela. Escrito para este projeto (MIT).
 import { LitElement, css, html } from "lit";
 import { customElement, state } from "lit/decorators.js";
-import { styleMap } from "lit/directives/style-map.js";
+import { cspStyle } from "../../utilities/CspStyle";
 import { EventBus } from "../../../core/EventBus";
 import { BuildableUnit, UnitType } from "../../../core/game/Game";
 import { TileRef } from "../../../core/game/GameMap";
@@ -237,7 +237,7 @@ export class BuildBar extends LitElement implements Layer {
       ${ghostItem
         ? html`<div
             class="tip"
-            style=${styleMap({
+            ${cspStyle({
               left: `${this.mouse.x + 14}px`,
               top: `${this.mouse.y + 14}px`,
             })}

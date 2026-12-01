@@ -109,6 +109,16 @@ HELPERS = r"""
           if (g.isOcean(t) && !g.isLand(t) && !g.isShoreline(t) && this.onScreen(t)) return t;
         }
       }
+      // porto na margem de um rio sem mar por perto: o rio tambem e navegavel
+      for (let r = 1; r < 40; r++) {
+        for (let dx = -r; dx <= r; dx++) for (let dy = -r; dy <= r; dy++) {
+          if (Math.max(Math.abs(dx), Math.abs(dy)) !== r) continue;
+          const x = g.x(p) + dx, y = g.y(p) + dy;
+          if (!g.isValidCoord(x, y)) continue;
+          const t = g.ref(x, y);
+          if (g.isRiver(t) && this.onScreen(t)) return t;
+        }
+      }
       return null;
     },
     enemyTile(preferNation) {

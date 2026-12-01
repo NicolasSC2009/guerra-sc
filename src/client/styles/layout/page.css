@@ -853,6 +853,9 @@ body.in-game .gs-bg {
   .gs-side-btn.is-active {
     border-top-color: var(--gs-red);
   }
+  .gs-menu__main {
+    min-height: calc(100dvh - 64px);
+  }
   .gs-topbar {
     justify-content: center;
     padding: 10px;

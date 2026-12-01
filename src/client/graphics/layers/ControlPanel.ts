@@ -2,7 +2,7 @@
 // Mostra tropas, dinheiro (R$), proporcao de ataque e contadores de unidades.
 import { LitElement, html } from "lit";
 import { customElement, state } from "lit/decorators.js";
-import { styleMap } from "lit/directives/style-map.js";
+import { cspStyle } from "../../utilities/CspStyle";
 import { EventBus } from "../../../core/EventBus";
 import { UnitType } from "../../../core/game/Game";
 import { GameView } from "../../../core/game/GameView";
@@ -99,7 +99,7 @@ export class ControlPanel extends LitElement implements Layer {
           <div class="h-1.5 bg-white/20 rounded mb-2">
             <div
               class="h-1.5 bg-blue-500 rounded"
-              style=${styleMap({ width: `${troopPct}%` })}
+              ${cspStyle({ width: `${troopPct}%` })}
             ></div>
           </div>
           <div class="flex justify-between">
