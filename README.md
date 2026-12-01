@@ -41,7 +41,7 @@ No build estático (`STATIC_SOLO`):
 - a configuração vem da compilação, sem `fetch('/api/env')`;
 - os botões de multijogador e a lista de salas ficam escondidos;
 - o roteador `/join/...` fica desligado;
-- as traduções vão dentro do bundle JS; os mapas (`.bin`) saem como arquivos separados em `dist/binary/` e são baixados com `fetch` (caminho relativo). Nenhum `.js` leva bytes binários: alguns hosts recusam `.js` com bytes NUL/de controle. `python3 tools/check_dist_text.py dist` confere isso (falha se algum `.js .css .html .json .svg .txt .map` tiver byte de controle ou não for UTF-8).
+- as traduções vão dentro do bundle JS; os mapas saem como arquivos separados em `dist/binary/` e são baixados com `fetch` (caminho relativo). O host do build estático não aceita `.bin`, então no build estático cada mapa sai como `binary/<nome>.<hash>.bin.txt` com o conteúdo em base64 puro ASCII (loader `tools/webpack/base64-loader.cjs`) e o carregador (`TerrainMapFileLoader.ts`) decodifica quando a URL termina em `.txt`; o build de produção (`npm run build`) continua servindo `.bin` (com `.br`/`.gz`). Nenhum `.js` leva bytes binários: alguns hosts recusam `.js` com bytes NUL/de controle. `python3 tools/check_dist_text.py dist` confere o build: falha se algum arquivo tiver extensão fora da lista aceita pelo host (texto, `.wasm`, imagens, fontes, mídia), se algum arquivo de texto tiver byte de controle ou não for UTF-8, ou se algum `.bin.txt` não for base64 válido de um mapa.
 
 Qualquer host estático serve, inclusive num subdiretório (`publicPath: auto`). O teste de fumaça confere que **nenhuma requisição sai da origem**: não há CDN, analytics, anúncios, Discord nem telemetria.
 

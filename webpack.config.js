@@ -67,13 +67,25 @@ export default async (env, argv) => {
     },
     module: {
       rules: [
-        {
-          test: /\.bin$/,
-          type: "asset/resource", // Changed from raw-loader
-          generator: {
-            filename: "binary/[name].[contenthash][ext]", // Added content hash
-          },
-        },
+        // Mapas .bin: arquivo separado em binary/, baixado com fetch. No
+        // build estatico o host nao aceita .bin, entao o conteudo vira texto
+        // base64 (binary/<nome>.<hash>.bin.txt) e o carregador decodifica.
+        isStatic
+          ? {
+              test: /\.bin$/,
+              type: "asset/resource",
+              use: path.resolve(__dirname, "tools/webpack/base64-loader.cjs"),
+              generator: {
+                filename: "binary/[name].[contenthash].bin.txt",
+              },
+            }
+          : {
+              test: /\.bin$/,
+              type: "asset/resource", // Changed from raw-loader
+              generator: {
+                filename: "binary/[name].[contenthash][ext]", // Added content hash
+              },
+            },
         {
           test: /\.txt$/,
           type: "asset/resource", // Changed from raw-loader

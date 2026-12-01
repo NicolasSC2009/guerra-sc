@@ -2,6 +2,7 @@
 // webpack como arquivos separados (asset/resource, pasta binary/) e baixados
 // com fetch: embuti-los crus num chunk JS (binary-loader) gerava .js com
 // bytes NUL/controle, recusados por hosts que validam o conteudo dos .js.
+// No build estatico saem como .bin.txt em base64 (ver fetchBin abaixo).
 // Os arquivos de resources/maps/ seguem o formato descrito em data/MAPS.md:
 // <Nome>.bin e <Nome>Mini.bin com 4 bytes de cabecalho (largura e altura,
 // uint16 LE) + 1 byte por pixel, e <Nome>.json com nations/botNames/places.
@@ -15,11 +16,26 @@ interface BinModule {
   default: string;
 }
 
+// Decodifica base64 (padrao, com ou sem "=" e espacos) para bytes.
+export function decodeBase64(text: string): Uint8Array {
+  const clean = text.replace(/\s+/g, "");
+  const bin = atob(clean);
+  const out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+
+// No build estatico (`--env static`) o webpack emite os mapas como
+// binary/<nome>.<hash>.bin.txt com o conteudo em base64 (o host nao aceita
+// .bin); no build com servidor saem como .bin crus.
 async function fetchBin(mod: Promise<BinModule>): Promise<Uint8Array> {
   const url = (await mod).default;
   const res = await fetch(url);
   if (!res.ok) {
     throw new Error(`Falha ao baixar o mapa ${url}: HTTP ${res.status}`);
+  }
+  if (/\.txt(?:[?#]|$)/.test(url)) {
+    return decodeBase64(await res.text());
   }
   return new Uint8Array(await res.arrayBuffer());
 }
