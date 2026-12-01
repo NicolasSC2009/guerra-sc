@@ -1,3 +1,4 @@
+import "./ServerWake";
 import { ClientGameRunner, joinLobby } from "./ClientGameRunner";
 import favicon from "../../resources/images/Favicon.svg";
 import "./PublicLobby";

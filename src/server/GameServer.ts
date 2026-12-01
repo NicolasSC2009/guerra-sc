@@ -17,7 +17,7 @@ import {
 } from "../core/Schemas";
 import { createGameRecord } from "../core/Util";
 import { ServerConfig } from "../core/configuration/Config";
-import { GameType } from "../core/game/Game";
+import { GameMode, GameType } from "../core/game/Game";
 import { archive } from "./Archive";
 import { Client } from "./Client";
 import { slog } from "./StructuredLog";
@@ -82,6 +82,9 @@ export class GameServer {
     }
     if (gameConfig.gameMode != null) {
       this.gameConfig.gameMode = gameConfig.gameMode;
+      if (gameConfig.gameMode == GameMode.FFA) {
+        this.gameConfig.playerTeams = undefined;
+      }
     }
     if (gameConfig.playerTeams !== undefined) {
       this.gameConfig.playerTeams = gameConfig.playerTeams;

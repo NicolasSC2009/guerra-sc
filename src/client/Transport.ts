@@ -1,3 +1,4 @@
+import { setServerNotice } from "./ServerWake";
 import { Config, ServerConfig } from "../core/configuration/Config";
 import { EventBus, GameEvent } from "../core/EventBus";
 import {
@@ -179,6 +180,10 @@ export class Transport {
   private onmessage: (msg: ServerMessage) => void;
 
   private pingInterval: number | null = null;
+  // GUERRA SC (fase 4): reconexao com espera crescente (internet da escola).
+  private reconnectAttempts = 0;
+  private reconnectTimer: number | null = null;
+  private stopped = false;
   private isLocal: boolean;
   private tileOf: (cell: Cell) => number = () => {
     throw new Error("mapa ainda nao carregado");
@@ -335,6 +340,8 @@ export class Transport {
     this.onmessage = onmessage;
     this.socket.onopen = () => {
       console.log("Connected to game server!");
+      this.reconnectAttempts = 0;
+      setServerNotice(null);
       while (this.buffer.length > 0) {
         console.log("sending dropped message");
         this.sendMsg(this.buffer.pop());
@@ -344,6 +351,9 @@ export class Transport {
     this.socket.onmessage = (event: MessageEvent) => {
       try {
         const serverMsg = ServerMessageSchema.parse(JSON.parse(event.data));
+        if (serverMsg.type == "error") {
+          setServerNotice(serverMsg.message ?? serverMsg.error, 12000);
+        }
         this.onmessage(serverMsg);
       } catch (error) {
         console.error(
@@ -359,9 +369,19 @@ export class Transport {
       console.log(
         `WebSocket closed. Code: ${event.code}, Reason: ${event.reason}`,
       );
-      if (event.code != 1000) {
-        console.log(`reconnecting`);
-        this.connect(onconnect, onmessage);
+      if (event.code != 1000 && !this.stopped) {
+        // GUERRA SC: espera 0,5 s, 1 s, 2 s... ate 5 s entre tentativas.
+        const delay = Math.min(500 * 2 ** this.reconnectAttempts, 5000);
+        this.reconnectAttempts++;
+        console.log(`reconnecting in ${delay} ms`);
+        if (this.reconnectAttempts > 1) {
+          setServerNotice("Conexão perdida. Reconectando…");
+        }
+        if (this.reconnectTimer !== null) clearTimeout(this.reconnectTimer);
+        this.reconnectTimer = window.setTimeout(() => {
+          this.reconnectTimer = null;
+          if (!this.stopped) this.connect(onconnect, onmessage);
+        }, delay);
       }
     };
   }
@@ -388,6 +408,12 @@ export class Transport {
       return;
     }
     this.stopPing();
+    this.stopped = true;
+    if (this.reconnectTimer !== null) {
+      clearTimeout(this.reconnectTimer);
+      this.reconnectTimer = null;
+    }
+    setServerNotice(null);
     if (this.socket.readyState === WebSocket.OPEN) {
       console.log("on stop: leaving game");
       this.socket.close();
