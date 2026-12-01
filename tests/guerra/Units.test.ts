@@ -23,14 +23,15 @@ describe("Niveis", () => {
       .buildableUnits(game.ref(22, 21))
       .find((b) => b.type === UnitType.City)!;
     expect(bu.canUpgrade).toBe(city.id());
-    expect(bu.cost).toBe(250_000n);
+    // 2a cidade/nivel: metade do preco normal da 1a (125 mil / 2)
+    expect(bu.cost).toBe(62_500n);
     const gold = a.gold();
     game.addExecution(new UpgradeStructureExecution(a, city.id()));
     ticks(game, 2);
     expect(city.level()).toBe(2);
     // ganha renda passiva (100/tick) enquanto isso
-    expect(gold - a.gold()).toBeGreaterThan(249_000n);
-    expect(gold - a.gold()).toBeLessThanOrEqual(250_000n);
+    expect(gold - a.gold()).toBeGreaterThan(61_500n);
+    expect(gold - a.gold()).toBeLessThanOrEqual(62_500n);
     expect(game.config().maxTroops(a) - before).toBe(250_000);
     // sem limite de nivel
     for (let i = 0; i < 5; i++) {

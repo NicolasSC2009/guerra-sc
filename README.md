@@ -53,7 +53,7 @@ O `dist/index.html` **não tem script nem `<style>` inline**, e desde a fase 3 o
 - o `styleMap` do lit grava `style="..."` na primeira renderização (bloqueado). Foi trocado pela diretiva `cspStyle` (`src/client/utilities/CspStyle.ts`), que sempre usa `element.style.setProperty` (CSSOM, permitido);
 - a barra de progresso do tutorial usa `data-w` + classes; a janela de erro usa classes.
 
-Testado com `tools/serve_csp.py` (`default-src 'none'; script-src 'self'; worker-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'self'`): **o teste de fumaça inteiro passa sem nenhum erro no console** (menu, modais, tutorial, partidas nos dois mapas). **Não é preciso `'unsafe-inline'`.** Resta uma violação de `script-src` *relatada* (não é erro no console nem quebra nada): uma biblioteca do bundle testa se `new Function("")` é permitido dentro de `try/catch` e segue sem ele.
+Testado com `tools/serve_csp.py` (`default-src 'none'; script-src 'self'; worker-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'self'`): **o teste de fumaça inteiro passa sem nenhum erro no console** (menu, modais, tutorial, partidas nos dois mapas). **Não é preciso `'unsafe-inline'`.** Resta uma violação de `script-src` _relatada_ (não é erro no console nem quebra nada): uma biblioteca do bundle testa se `new Function("")` é permitido dentro de `try/catch` e segue sem ele.
 
 O iframe precisa de `worker-src 'self'`, ou de `script-src 'self'` como fallback, para o Web Worker da simulação.
 
@@ -67,28 +67,29 @@ O iframe precisa de `worker-src 'self'`, ou de `script-src 'self'` como fallback
 - **Instruções** (`HelpModal.ts`): regras, construções e armas com preços/efeitos de `DefaultConfig`, atalhos. Textos em `resources/lang/pt-BR.json` (`instructions.*`).
 - **Tutorial** (`TutorialOverlay.ts`): partida em Criciúma (12 bots, sem nações, tudo grátis, construção instantânea) com 14 passos que avançam sozinhos quando o jogador faz a ação.
 - **Mapa:** `PlaceLabelLayer.ts` desenha os nomes de `places` conforme o zoom, sem sobrepor e sem repetir o nome de quem está vivo no mapa; a água fora da região (`TerrainType.Lake`) aparece cinza com hachura nos temas (`PastelTheme*.ts`).
+- **Ícones das construções** (`StructureLayer.ts`): desenhados na tela, não no mapa: pequenos (10 a 22 px conforme o zoom), sólidos, com a cor do dono um pouco mais escura, contorno fino e pictograma branco próprio (cidade, picareta, âncora, escudo, foguete, cúpula antimíssil, mira antiaérea, avião). Nível num selo no canto; construindo = cinza com contorno tracejado; recarregando = cor apagada com anel amarelo de progresso. Capturas: `python3 tools/icon_shots.py` (grava `screenshots/icons-*.png`).
 - **HUD:** mesmos componentes da fase 2, recoloridos (CSS em `page.css` e `static styles`); tela de vitória/derrota nova (`WinModal.ts`).
 
 ## Regras e unidades (fase 2)
 
-O motor é o do OpenFront `9d5c108` (o mesmo do FrontWars), portado de `src/core` (MIT; ver `LICENSES.md`), com as mudanças do GUERRA SC. Preços em reais (iguais aos do FrontWars):
+O motor é o do OpenFront `9d5c108` (o mesmo do FrontWars), portado de `src/core` (MIT; ver `LICENSES.md`), com as mudanças do GUERRA SC. Preços em reais. Armas e navios custam como no FrontWars; **as construções começam mais baratas**: sendo normal(n) o preço FrontWars da n-ésima unidade/nível (n = 0 a primeira), a 1ª custa normal(0)/4, a 2ª normal(0)/2 e a partir da 3ª normal(n−2). Conta unidades + níveis (Mina e Porto juntos); a barra de construção mostra sempre o próximo preço (`structureCostWrapper` em `DefaultConfig.ts`).
 
-| Item            | Tecla | Preço                                          | Efeito                                                     |
-| --------------- | ----- | ---------------------------------------------- | ---------------------------------------------------------- |
-| Cidade          | 1     | R$ 125 mil, dobra a cada uma até R$ 1 mi       | +250 mil de população máxima por nível                     |
-| Mina de carvão  | 2     | conta junto com o Porto (R$ 125 mil → R$ 1 mi) | gera trens; trem que para nela rende dinheiro              |
-| Porto           | 3     | idem                                           | navios mercantes; barcos no mar e nos rios                 |
-| Defesa          | 4     | R$ 50 mil, +50 mil, até R$ 250 mil             | raio 30: 5× tropas e 3× tempo para conquistar              |
-| Base de mísseis | 5     | R$ 1 mi                                        | nível = mísseis/drones simultâneos; recarga 7,5 s          |
-| Antimíssil      | 6     | R$ 1,5 mi, depois R$ 3 mi                      | intercepta os mísseis Fabio, Isac (ogivas) e Ronaldo       |
-| Antiaérea       | Z     | R$ 1,125 mi, depois R$ 2,25 mi                 | derruba aviões e drones                                    |
-| Aeroporto       | X     | R$ 1 mi                                        | nível = aviões simultâneos                                 |
-| Navio de guerra | 7     | R$ 250 mil, +250 mil, até R$ 1 mi              | como no FrontWars                                          |
-| Míssil Fabio    | 8     | R$ 750 mil                                     | cratera: raio 12 tudo, até 30 metade                       |
-| Míssil Ronaldo  | 9     | R$ 1,5 mi                                      | nuvem de veneno permanente (raio 30): ninguém constrói     |
-| Míssil Isac     | 0     | R$ 35 mi                                       | várias ogivas espalhadas                                   |
-| Drone           | V     | R$ 400 mil                                     | −1 nível na maior construção inimiga num raio de 20        |
-| Avião           | B     | grátis                                         | leva 1/5 das tropas por cima de tudo e desembarca atacando |
+| Item            | Tecla | Preço                                                                  | Efeito                                                     |
+| --------------- | ----- | ---------------------------------------------------------------------- | ---------------------------------------------------------- |
+| Cidade          | 1     | R$ 31,25 mil → 62,5 mil → 125 mil → 250 mil → 500 mil → R$ 1 mi (teto) | +250 mil de população máxima por nível                     |
+| Mina de carvão  | 2     | igual à Cidade, contando junto com o Porto                             | gera trens; trem que para nela rende dinheiro              |
+| Porto           | 3     | idem                                                                   | navios mercantes; barcos no mar e nos rios                 |
+| Defesa          | 4     | R$ 12,5 → 25 → 50 → 100 → 150 → 200 → 250 mil                          | raio 30: 5× tropas e 3× tempo para conquistar              |
+| Base de mísseis | 5     | R$ 250 mil → 500 mil → R$ 1 mi                                         | nível = mísseis/drones simultâneos; recarga 7,5 s          |
+| Antimíssil      | 6     | R$ 375 mil → 750 mil → 1,5 mi → R$ 3 mi                                | intercepta os mísseis Fabio, Isac (ogivas) e Ronaldo       |
+| Antiaérea       | Z     | R$ 281,25 mil → 562,5 mil → 1,125 mi → R$ 2,25 mi                      | derruba aviões e drones                                    |
+| Aeroporto       | X     | R$ 250 mil → 500 mil → R$ 1 mi                                         | nível = aviões simultâneos                                 |
+| Navio de guerra | 7     | R$ 250 mil, +250 mil, até R$ 1 mi                                      | como no FrontWars                                          |
+| Míssil Fabio    | 8     | R$ 750 mil                                                             | cratera: raio 12 tudo, até 30 metade                       |
+| Míssil Ronaldo  | 9     | R$ 1,5 mi                                                              | nuvem de veneno permanente (raio 30): ninguém constrói     |
+| Míssil Isac     | 0     | R$ 35 mi                                                               | várias ogivas espalhadas                                   |
+| Drone           | V     | R$ 400 mil                                                             | −1 nível na maior construção inimiga num raio de 20        |
+| Avião           | B     | grátis                                                                 | leva 1/5 das tropas por cima de tudo e desembarca atacando |
 
 Barra de construção embaixo (tela larga): clique num item ou aperte a tecla e depois clique no mapa (Esc cancela). Clicar com o item escolhido em cima de uma construção igual sobe o nível. Botão direito abre o menu radial (construir/alvo, info, barco, avião). A proporção de ataque passou para **T** (−10 %) e **Y** (+10 %). Rios: ver `data/MAPS.md`.
 

@@ -12,7 +12,7 @@ import {
 } from "../../../core/game/Game";
 import { TileRef } from "../../../core/game/GameMap";
 import { GameView } from "../../../core/game/GameView";
-import { renderGold, translateText } from "../../Utils";
+import { renderPrice, translateText } from "../../Utils";
 import { actionState, performAction } from "../BuildActions";
 import { CATALOG, CatalogItem } from "../UnitCatalog";
 import { UIState } from "../UIState";
@@ -199,7 +199,7 @@ export class BuildMenu extends LitElement implements Layer {
                 <span class="cost" translate="no"
                   >${cost === 0n
                     ? translateText("build_menu.free")
-                    : renderGold(cost)}</span
+                    : renderPrice(cost)}</span
                 >
                 ${st === "upgrade"
                   ? html`<span class="tag"

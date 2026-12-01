@@ -1,167 +1,120 @@
-import { colord, Colord } from "colord";
+// GUERRA SC: icones das construcoes desenhados na TELA (nao no mapa), com
+// tamanho pequeno e constante que cresce pouco com o zoom: forma simples
+// (circulo, losango, quadrado, hexagono, octogono) preenchida com a cor do
+// dono, contorno fino escuro e um pictograma branco nitido no centro. O nivel
+// aparece num selo pequeno. Estados: construindo (cinza, contorno tracejado)
+// e recarregando (cor apagada e anel amarelo com o progresso da recarga).
+//
+// Os pictogramas sao desenhos proprios deste projeto (caminhos SVG simples num
+// quadro de 24x24), sob a licenca MIT do GUERRA SC; nenhuma imagem do
+// OpenFront/FrontWars e usada.
+import { colord } from "colord";
 import { Theme } from "../../../core/configuration/Config";
-import { Layer } from "./Layer";
 import { EventBus } from "../../../core/EventBus";
-
-import anchorIcon from "../../../../resources/images/buildings/port1.png";
-import missileSiloIcon from "../../../../resources/images/buildings/silo1.png";
-import SAMMissileIcon from "../../../../resources/images/buildings/silo4.png";
-import SAMMissileReloadingIcon from "../../../../resources/images/buildings/silo4-reloading.png";
-import shieldIcon from "../../../../resources/images/buildings/fortAlt2.png";
-import cityIcon from "../../../../resources/images/buildings/cityAlt1.png";
-import mineIcon from "../../../../resources/images/buildings/mine1.png";
-import airportIcon from "../../../../resources/images/buildings/airport1.png";
-import antiAirIcon from "../../../../resources/images/buildings/antiair1.png";
-import antiAirReloadingIcon from "../../../../resources/images/buildings/antiair1-reloading.png";
-import { GameView, UnitView } from "../../../core/game/GameView";
-import { Cell, UnitType } from "../../../core/game/Game";
+import { UnitType } from "../../../core/game/Game";
 import { GameUpdateType } from "../../../core/game/GameUpdates";
-import {
-  euclDistFN,
-  manhattanDistFN,
-  rectDistFN,
-  hexDistFN,
-} from "../../../core/game/GameMap";
+import { GameView, UnitView } from "../../../core/game/GameView";
+import { TransformHandler } from "../TransformHandler";
+import { Layer } from "./Layer";
 
-const underConstructionColor = colord({ r: 150, g: 150, b: 150 });
-const reloadingColor = colord({ r: 255, g: 0, b: 0 });
+type Shape = "circle" | "diamond" | "square" | "hexagon" | "octagon" | "shield";
 
-type DistanceFunction = typeof euclDistFN;
-
-enum UnitBorderType {
-  Round,
-  Diamond,
-  Square,
-  Hexagon,
+interface IconDef {
+  shape: Shape;
+  // pictograma em coordenadas 0..24 (centro 12,12)
+  glyph: string;
+  // partes desenhadas so com contorno (ex.: argola da ancora)
+  strokeGlyph?: string;
+  // janelas vazadas (regra par-impar)
+  evenOdd?: boolean;
 }
 
-interface UnitRenderConfig {
-  icon: string;
-  borderRadius: number;
-  territoryRadius: number;
-  borderType: UnitBorderType;
+const ICONS: Partial<Record<UnitType, IconDef>> = {
+  // predios baixos e um alto
+  [UnitType.City]: {
+    shape: "circle",
+    glyph:
+      "M3.5 20v-9l2.6-2 2.6 2v9zM9.6 20V6.4l2.9-2.9 2.9 2.9V20zM16.4 20v-7.6h4.1V20z" +
+      "M11.4 8h2.2v2h-2.2zM11.4 12h2.2v2h-2.2zM5 13h2.2v2H5zM17.4 14h2.1v2h-2.1z",
+    evenOdd: true,
+  },
+  // picareta
+  [UnitType.Factory]: {
+    shape: "diamond",
+    glyph:
+      "M4.6 9.4C8.4 5.6 15.6 5.6 19.4 9.4l-1.5 1.4C14.9 8 9.1 8 6.1 10.8z" +
+      "M10.8 7.4h2.4v11.5h-2.4z",
+  },
+  // ancora
+  [UnitType.Port]: {
+    shape: "circle",
+    glyph:
+      "M11 7.8h2v9.4c1.7-.3 3-1.3 3.7-2.7h-1.6l2.6-3 2.6 3h-1.5c-.9 3-3.7 5-6.8 5s-5.9-2-6.8-5H3.7l2.6-3 2.6 3H7.3c.7 1.4 2 2.4 3.7 2.7z" +
+      "M8.6 9.2h6.8v1.8H8.6z",
+    strokeGlyph: "M12 3.6a1.9 1.9 0 1 0 0.01 0z",
+  },
+  // escudo com faixa
+  [UnitType.DefensePost]: {
+    shape: "hexagon",
+    glyph:
+      "M12 4.5l6 2.2v4.6c0 3.7-2.5 6.4-6 7.7-3.5-1.3-6-4-6-7.7V6.7z" +
+      "M12 7v10.6c2.3-1.1 3.9-3.2 3.9-6V8.4z",
+  },
+  // foguete de pe
+  [UnitType.MissileSilo]: {
+    shape: "square",
+    glyph:
+      "M12 3.8c2.1 1.9 3.1 4.4 3.1 7.4v5.3H8.9v-5.3c0-3 1-5.5 3.1-7.4z" +
+      "M8.9 12.5l-2.6 3v3.2h2.6zM15.1 12.5l2.6 3v3.2h-2.6z" +
+      "M10.4 17.4h3.2l-.6 2.6h-2z",
+  },
+  // cupula sobre um missil (intercepta misseis)
+  [UnitType.SAMLauncher]: {
+    shape: "octagon",
+    glyph:
+      "M12 9.2c1.6 1.4 2.4 3.2 2.4 5.5V19H9.6v-4.3c0-2.3.8-4.1 2.4-5.5z" +
+      "M9.6 15.6l-2 2.2V20h2zM14.4 15.6l2 2.2V20h-2z",
+    strokeGlyph: "M3.6 12.4a8.4 8.4 0 0 1 16.8 0",
+  },
+  // mira (derruba avioes e drones)
+  [UnitType.AntiAir]: {
+    shape: "octagon",
+    glyph:
+      "M11 3.8h2v4.4h-2zM11 15.8h2v4.4h-2zM3.8 11h4.4v2H3.8zM15.8 11h4.4v2h-4.4z" +
+      "M12 10.2a1.8 1.8 0 1 1 0 3.6a1.8 1.8 0 1 1 0-3.6z",
+    strokeGlyph: "M12 6.6a5.4 5.4 0 1 1 0 10.8a5.4 5.4 0 1 1 0-10.8z",
+  },
+  // aviao visto de cima
+  [UnitType.Airport]: {
+    shape: "shield",
+    glyph:
+      "M11 3.5h2l.8 5.7 6.2 3.3v1.8l-6.2-1.6-.4 4 2 1.6v1.4L12 19l-3.4.7v-1.4l2-1.6-.4-4-6.2 1.6v-1.8l6.2-3.3z",
+  },
+};
+
+const CONSTRUCTION_FILL = colord({ r: 120, g: 120, b: 120 });
+const RELOAD_RING = "#ffc61a";
+
+interface Entry {
+  unit: UnitView;
 }
 
 export class StructureLayer implements Layer {
-  private canvas: HTMLCanvasElement;
-  private context: CanvasRenderingContext2D;
-  private unitIcons: Map<string, ImageData> = new Map();
-  private theme: Theme = null;
-
-  // Configuration for supported unit types only
-  private readonly unitConfigs: Partial<Record<UnitType, UnitRenderConfig>> = {
-    [UnitType.Port]: {
-      icon: anchorIcon,
-      borderRadius: 8.525,
-      territoryRadius: 6.525,
-      borderType: UnitBorderType.Round,
-    },
-    [UnitType.City]: {
-      icon: cityIcon,
-      borderRadius: 8.525,
-      territoryRadius: 6.525,
-      borderType: UnitBorderType.Round,
-    },
-    [UnitType.MissileSilo]: {
-      icon: missileSiloIcon,
-      borderRadius: 8.525,
-      territoryRadius: 6.525,
-      borderType: UnitBorderType.Square,
-    },
-    [UnitType.DefensePost]: {
-      icon: shieldIcon,
-      borderRadius: 8.525,
-      territoryRadius: 6.525,
-      borderType: UnitBorderType.Hexagon,
-    },
-    [UnitType.SAMLauncher]: {
-      icon: SAMMissileIcon,
-      borderRadius: 8.525,
-      territoryRadius: 6.525,
-      borderType: UnitBorderType.Square,
-    },
-    // GUERRA SC (fase 2)
-    [UnitType.Factory]: {
-      icon: mineIcon,
-      borderRadius: 8.525,
-      territoryRadius: 6.525,
-      borderType: UnitBorderType.Diamond,
-    },
-    [UnitType.Airport]: {
-      icon: airportIcon,
-      borderRadius: 8.525,
-      territoryRadius: 6.525,
-      borderType: UnitBorderType.Square,
-    },
-    [UnitType.AntiAir]: {
-      icon: antiAirIcon,
-      borderRadius: 8.525,
-      territoryRadius: 6.525,
-      borderType: UnitBorderType.Hexagon,
-    },
-  };
+  private theme: Theme;
+  private units = new Map<number, Entry>();
+  private sprites = new Map<string, HTMLCanvasElement>();
+  private glyphPaths = new Map<UnitType, { fill: Path2D; stroke?: Path2D }>();
 
   constructor(
     private game: GameView,
     private eventBus: EventBus,
+    private transform: TransformHandler,
   ) {
     this.theme = game.config().theme();
-    this.loadIconData();
-    this.loadIcon("reloadingAntiAir", {
-      icon: antiAirReloadingIcon,
-      borderRadius: 8.525,
-      territoryRadius: 6.525,
-      borderType: UnitBorderType.Hexagon,
-    });
-    this.loadIcon("reloadingSam", {
-      icon: SAMMissileReloadingIcon,
-      borderRadius: 8.525,
-      territoryRadius: 6.525,
-      borderType: UnitBorderType.Square,
-    });
-  }
-
-  private loadIcon(unitType: string, config: UnitRenderConfig) {
-    const image = new Image();
-    image.src = config.icon;
-    image.onload = () => {
-      // Create temporary canvas for icon processing
-      const tempCanvas = document.createElement("canvas");
-      const tempContext = tempCanvas.getContext("2d");
-      tempCanvas.width = image.width;
-      tempCanvas.height = image.height;
-
-      // Draw the unit icon
-      tempContext.drawImage(image, 0, 0);
-      const iconData = tempContext.getImageData(
-        0,
-        0,
-        tempCanvas.width,
-        tempCanvas.height,
-      );
-      this.unitIcons.set(unitType, iconData);
-      console.log(
-        `icon data width height: ${iconData.width}, ${iconData.height}`,
-      );
-    };
-  }
-
-  private loadIconData() {
-    Object.entries(this.unitConfigs).forEach(([unitType, config]) => {
-      this.loadIcon(unitType, config);
-    });
   }
 
   shouldTransform(): boolean {
-    return true;
-  }
-
-  tick() {
-    this.game
-      .updatesSinceLastTick()
-      [
-        GameUpdateType.Unit
-      ].forEach((u) => this.handleUnitRendering(this.game.unit(u.id)));
+    return false;
   }
 
   init() {
@@ -169,213 +122,300 @@ export class StructureLayer implements Layer {
   }
 
   redraw() {
-    console.log("structure layer redrawing");
-    this.canvas = document.createElement("canvas");
-    this.context = this.canvas.getContext("2d", { alpha: true });
-    this.canvas.width = this.game.width();
-    this.canvas.height = this.game.height();
-    this.game.units().forEach((u) => this.handleUnitRendering(u));
+    this.theme = this.game.config().theme();
+    this.sprites.clear();
+    this.units.clear();
+    for (const u of this.game.units()) this.track(u);
   }
 
-  renderLayer(context: CanvasRenderingContext2D) {
-    context.drawImage(
-      this.canvas,
-      -this.game.width() / 2,
-      -this.game.height() / 2,
-      this.game.width(),
-      this.game.height(),
-    );
+  tick() {
+    const updates = this.game.updatesSinceLastTick();
+    if (!updates) return;
+    for (const u of updates[GameUpdateType.Unit]) {
+      const unit = this.game.unit(u.id);
+      if (unit) this.track(unit);
+      else this.units.delete(u.id);
+    }
   }
 
-  private isUnitTypeSupported(unitType: UnitType): boolean {
-    return unitType in this.unitConfigs;
+  private static iconType(unit: UnitView): UnitType {
+    return unit.constructionType() ?? unit.type();
   }
 
-  private drawBorder(
-    unit: UnitView,
-    borderColor: Colord,
-    config: UnitRenderConfig,
-    distanceFN: DistanceFunction,
-  ) {
-    // Draw border and territory
-    for (const tile of this.game.bfs(
-      unit.tile(),
-      distanceFN(unit.tile(), config.borderRadius, true),
-    )) {
-      this.paintCell(
-        new Cell(this.game.x(tile), this.game.y(tile)),
-        borderColor,
-        255,
+  private track(unit: UnitView) {
+    if (!unit.isActive() || !(StructureLayer.iconType(unit) in ICONS)) {
+      this.units.delete(unit.id());
+      return;
+    }
+    this.units.set(unit.id(), { unit });
+  }
+
+  // lado do icone em pixels de tela, conforme o zoom
+  static iconSize(scale: number): number {
+    return Math.round(Math.max(10, Math.min(22, 10 + scale * 1.6)));
+  }
+
+  renderLayer(ctx: CanvasRenderingContext2D) {
+    if (this.units.size === 0) return;
+    const scale = this.transform.scale;
+    const size = StructureLayer.iconSize(scale);
+    const detailed = size >= 12;
+    const w = ctx.canvas.width;
+    const h = ctx.canvas.height;
+    const half = size / 2 + 2;
+    const levelSize = Math.max(7, Math.round(size * 0.48));
+    ctx.save();
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.imageSmoothingEnabled = true;
+    // de cima para baixo: os de baixo ficam por cima
+    const list: [number, number, UnitView][] = [];
+    for (const { unit } of this.units.values()) {
+      const t = unit.tile();
+      const c = this.transform.worldToCanvas(
+        this.game.x(t) + 0.5,
+        this.game.y(t) + 0.5,
       );
+      if (c.x < -half || c.y < -half || c.x > w + half || c.y > h + half) {
+        continue;
+      }
+      list.push([Math.round(c.x), Math.round(c.y), unit]);
     }
-
-    for (const tile of this.game.bfs(
-      unit.tile(),
-      distanceFN(unit.tile(), config.territoryRadius, true),
-    )) {
-      this.paintCell(
-        new Cell(this.game.x(tile), this.game.y(tile)),
-        unit.type() == UnitType.Construction
-          ? underConstructionColor
-          : this.theme.territoryColor(unit.owner()),
-        130,
-      );
+    list.sort((a, b) => a[1] - b[1]);
+    for (const [x, y, unit] of list) {
+      const sprite = this.sprite(unit, size, detailed);
+      const off = Math.floor(sprite.width / 2);
+      ctx.drawImage(sprite, x - off, y - off);
+      if (this.state(unit) === "reload") {
+        this.drawReload(ctx, unit, x, y, size);
+      }
+      if (
+        detailed &&
+        unit.type() !== UnitType.Construction &&
+        unit.level() > 1
+      ) {
+        this.drawLevel(
+          ctx,
+          unit.level(),
+          x + size / 2,
+          y + size / 2,
+          levelSize,
+        );
+      }
     }
+    ctx.restore();
   }
 
-  private getDrawFN(type: UnitBorderType) {
-    switch (type) {
-      case UnitBorderType.Round:
-        return euclDistFN;
-      case UnitBorderType.Diamond:
-        return manhattanDistFN;
-      case UnitBorderType.Square:
-        return rectDistFN;
-      case UnitBorderType.Hexagon:
-        return hexDistFN;
-    }
-  }
-
-  private handleUnitRendering(unit: UnitView) {
-    const unitType = unit.constructionType() ?? unit.type();
-    let iconType = unitType;
-    if (!this.isUnitTypeSupported(unitType)) return;
-
-    const config = this.unitConfigs[unitType];
-    let icon: ImageData;
-
-    if (unitType == UnitType.SAMLauncher && unit.isInCooldown()) {
-      icon = this.unitIcons.get("reloadingSam");
-    } else if (unitType == UnitType.AntiAir && unit.isInCooldown()) {
-      icon = this.unitIcons.get("reloadingAntiAir");
-    } else {
-      icon = this.unitIcons.get(iconType);
-    }
-
-    if (!config || !icon) return;
-
-    const drawFunction = this.getDrawFN(config.borderType);
-    // Clear previous rendering
-    for (const tile of this.game.bfs(
-      unit.tile(),
-      drawFunction(unit.tile(), config.borderRadius, true),
-    )) {
-      this.clearCell(new Cell(this.game.x(tile), this.game.y(tile)));
-    }
-
-    this.clearLevel(unit);
-    if (!unit.isActive()) return;
-
-    let borderColor = this.theme.borderColor(unit.owner());
+  private state(unit: UnitView): "build" | "reload" | "ok" {
+    if (unit.type() === UnitType.Construction) return "build";
+    const t = unit.type();
     if (
-      (unitType == UnitType.SAMLauncher || unitType == UnitType.AntiAir) &&
+      (t === UnitType.SAMLauncher ||
+        t === UnitType.AntiAir ||
+        t === UnitType.MissileSilo) &&
       unit.isInCooldown()
     ) {
-      borderColor = reloadingColor;
-    } else if (unit.type() == UnitType.Construction) {
-      borderColor = underConstructionColor;
+      return "reload";
     }
-
-    this.drawBorder(unit, borderColor, config, drawFunction);
-
-    const startX = this.game.x(unit.tile()) - Math.floor(icon.width / 2);
-    const startY = this.game.y(unit.tile()) - Math.floor(icon.height / 2);
-    // Draw the icon
-    this.renderIcon(icon, startX, startY, icon.width, icon.height, unit);
-    if (unit.type() !== UnitType.Construction && unit.level() > 1) {
-      this.drawLevel(unit);
-    }
+    return "ok";
   }
 
-  // GUERRA SC: nivel da construcao em algarismos de 3x5 pixels, abaixo dela
-  private static readonly DIGITS: Record<string, string[]> = {
-    "0": ["###", "#.#", "#.#", "#.#", "###"],
-    "1": [".#.", "##.", ".#.", ".#.", "###"],
-    "2": ["###", "..#", "###", "#..", "###"],
-    "3": ["###", "..#", "###", "..#", "###"],
-    "4": ["#.#", "#.#", "###", "..#", "..#"],
-    "5": ["###", "#..", "###", "..#", "###"],
-    "6": ["###", "#..", "###", "#.#", "###"],
-    "7": ["###", "..#", "..#", "..#", "..#"],
-    "8": ["###", "#.#", "###", "#.#", "###"],
-    "9": ["###", "#.#", "###", "..#", "###"],
-  };
-  private readonly levelBoxes = new Map<number, [number, number, number]>();
-
-  private clearLevel(unit: UnitView) {
-    const box = this.levelBoxes.get(unit.id());
-    if (box === undefined) return;
-    const [x0, y0, w] = box;
-    this.context.clearRect(x0, y0, w, 7);
-    this.levelBoxes.delete(unit.id());
-  }
-
-  private drawLevel(unit: UnitView) {
-    const text = String(unit.level());
-    const w = text.length * 4 + 1;
-    const x0 = this.game.x(unit.tile()) - Math.floor(w / 2);
-    const y0 = this.game.y(unit.tile()) + 9;
-    this.context.fillStyle = "rgba(0,0,0,0.75)";
-    this.context.fillRect(x0, y0, w, 7);
-    this.context.fillStyle = "#ffffff";
-    for (let i = 0; i < text.length; i++) {
-      const rows = StructureLayer.DIGITS[text[i]];
-      for (let r = 0; r < 5; r++) {
-        for (let c = 0; c < 3; c++) {
-          if (rows[r][c] === "#") {
-            this.context.fillRect(x0 + 1 + i * 4 + c, y0 + 1 + r, 1, 1);
-          }
-        }
-      }
-    }
-    this.levelBoxes.set(unit.id(), [x0, y0, w]);
-  }
-
-  private renderIcon(
-    iconData: ImageData,
-    startX: number,
-    startY: number,
-    width: number,
-    height: number,
+  private sprite(
     unit: UnitView,
-  ) {
-    let color = this.theme.borderColor(unit.owner());
-    // GUERRA SC: cores muito claras somem sobre o territorio; escurece
-    if (color.brightness() > 0.7) {
-      color = color.darken(0.45);
-    }
-    if (unit.type() == UnitType.Construction) {
-      color = underConstructionColor;
-    }
-    for (let y = 0; y < height; y++) {
-      for (let x = 0; x < width; x++) {
-        const iconIndex = (y * width + x) * 4;
-        const alpha = iconData.data[iconIndex + 3];
+    size: number,
+    detailed: boolean,
+  ): HTMLCanvasElement {
+    const type = StructureLayer.iconType(unit);
+    const state = this.state(unit);
+    const owner = unit.owner();
+    const key = `${type}|${state}|${owner.smallID()}|${size}|${detailed ? 1 : 0}`;
+    let c = this.sprites.get(key);
+    if (c) return c;
+    if (this.sprites.size > 4000) this.sprites.clear();
 
-        if (alpha > 0) {
-          const targetX = startX + x;
-          const targetY = startY + y;
+    const base = this.theme.territoryColor(owner);
+    // mais escura/saturada que o territorio; clara demais apaga o pictograma
+    let fill = base.saturate(0.25).darken(0.1);
+    for (let i = 0; i < 8 && fill.brightness() > 0.56; i++) {
+      fill = fill.darken(0.05).saturate(0.05);
+    }
+    if (fill.brightness() < 0.2) fill = fill.lighten(0.08);
+    let stroke: string = fill.darken(0.32).toHex();
+    let dashed = false;
+    if (state === "build") {
+      fill = CONSTRUCTION_FILL;
+      stroke = "#2b2b2b";
+      dashed = true;
+    } else if (state === "reload") {
+      // apagado; o anel amarelo (desenhado por cima) mostra a recarga
+      fill = fill.desaturate(0.6).darken(0.22);
+      stroke = "#151515";
+    }
 
-          if (
-            targetX >= 0 &&
-            targetX < this.game.width() &&
-            targetY >= 0 &&
-            targetY < this.game.height()
-          ) {
-            this.paintCell(new Cell(targetX, targetY), color, alpha);
-          }
-        }
+    const def = ICONS[type]!;
+    const pad = 2;
+    const px = size + pad * 2;
+    c = document.createElement("canvas");
+    c.width = px;
+    c.height = px;
+    const g = c.getContext("2d")!;
+    g.translate(pad, pad);
+    // contorno de fora (1px claro/escuro) para destacar do territorio
+    const outline = this.shapePath(def.shape, size);
+    g.lineJoin = "round";
+    g.fillStyle = fill.toRgbString();
+    g.fill(outline);
+    g.lineWidth = size >= 16 ? 1.5 : 1.2;
+    g.strokeStyle = stroke;
+    if (dashed) g.setLineDash([2.5, 1.8]);
+    g.stroke(outline);
+    g.setLineDash([]);
+
+    if (detailed) {
+      this.drawGlyph(g, type, def, size, state === "build" ? 0.75 : 1);
+    }
+    this.sprites.set(key, c);
+    return c;
+  }
+
+  private shapePath(shape: Shape, s: number): Path2D {
+    const p = new Path2D();
+    const m = 0.5; // meia linha de contorno
+    const r = s / 2 - m;
+    const cx = s / 2;
+    const cy = s / 2;
+    const poly = (n: number, rot: number, rr: number) => {
+      for (let i = 0; i < n; i++) {
+        const a = rot + (i * 2 * Math.PI) / n;
+        const x = cx + rr * Math.cos(a);
+        const y = cy + rr * Math.sin(a);
+        if (i === 0) p.moveTo(x, y);
+        else p.lineTo(x, y);
+      }
+      p.closePath();
+    };
+    switch (shape) {
+      case "circle":
+        p.arc(cx, cy, r, 0, Math.PI * 2);
+        break;
+      case "diamond":
+        poly(4, -Math.PI / 2, r * 1.08);
+        break;
+      case "square": {
+        const k = r * 0.9;
+        const q = Math.max(1, s * 0.12);
+        p.roundRect(cx - k, cy - k, 2 * k, 2 * k, q);
+        break;
+      }
+      case "hexagon":
+        poly(6, -Math.PI / 2, r * 1.02);
+        break;
+      case "octagon":
+        poly(8, Math.PI / 8, r * 1.02);
+        break;
+      case "shield": {
+        // escudo arredondado em baixo (aeroporto)
+        const k = r * 0.92;
+        p.moveTo(cx - k, cy - k);
+        p.lineTo(cx + k, cy - k);
+        p.lineTo(cx + k, cy + k * 0.15);
+        p.quadraticCurveTo(cx + k, cy + k, cx, cy + r);
+        p.quadraticCurveTo(cx - k, cy + k, cx - k, cy + k * 0.15);
+        p.closePath();
+        break;
       }
     }
+    return p;
   }
 
-  paintCell(cell: Cell, color: Colord, alpha: number) {
-    this.clearCell(cell);
-    this.context.fillStyle = color.alpha(alpha / 255).toRgbString();
-    this.context.fillRect(cell.x, cell.y, 1, 1);
+  private drawGlyph(
+    g: CanvasRenderingContext2D,
+    type: UnitType,
+    def: IconDef,
+    size: number,
+    alpha: number,
+  ) {
+    let paths = this.glyphPaths.get(type);
+    if (!paths) {
+      paths = {
+        fill: new Path2D(def.glyph),
+        stroke: def.strokeGlyph ? new Path2D(def.strokeGlyph) : undefined,
+      };
+      this.glyphPaths.set(type, paths);
+    }
+    // o pictograma ocupa ~70% do icone
+    const k = (size * 0.9) / 24;
+    const o = (size - 24 * k) / 2;
+    const draw = (color: string, dx: number, dy: number) => {
+      g.save();
+      g.translate(o + dx, o + dy);
+      g.scale(k, k);
+      g.fillStyle = color;
+      g.fill(paths!.fill, def.evenOdd ? "evenodd" : "nonzero");
+      if (paths!.stroke) {
+        g.strokeStyle = color;
+        g.lineWidth = 2.4;
+        g.stroke(paths!.stroke);
+      }
+      g.restore();
+    };
+    g.globalAlpha = 0.4 * alpha;
+    draw("#000", 0, size >= 16 ? 1 : 0.6);
+    g.globalAlpha = alpha;
+    draw("#fff", 0, 0);
+    g.globalAlpha = 1;
   }
 
-  clearCell(cell: Cell) {
-    this.context.clearRect(cell.x, cell.y, 1, 1);
+  // anel de recarga: parte cheia = quanto ja recarregou
+  private drawReload(
+    ctx: CanvasRenderingContext2D,
+    unit: UnitView,
+    x: number,
+    y: number,
+    size: number,
+  ) {
+    const r = size / 2 + 1.5;
+    const p = Math.max(0, Math.min(1, unit.missileReadinesss()));
+    ctx.lineWidth = size >= 16 ? 2.5 : 2;
+    ctx.strokeStyle = "rgba(0,0,0,0.55)";
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.strokeStyle = RELOAD_RING;
+    ctx.beginPath();
+    ctx.arc(
+      x,
+      y,
+      r,
+      -Math.PI / 2,
+      -Math.PI / 2 + Math.max(0.15, p) * Math.PI * 2,
+    );
+    ctx.stroke();
+  }
+
+  private drawLevel(
+    ctx: CanvasRenderingContext2D,
+    level: number,
+    x: number,
+    y: number,
+    fs: number,
+  ) {
+    const text = String(level);
+    ctx.font = `bold ${fs}px system-ui, "Segoe UI", Roboto, Arial, sans-serif`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    const tw = Math.ceil(ctx.measureText(text).width);
+    const bw = Math.max(fs, tw + 4);
+    const bh = fs + 1;
+    const bx = Math.round(x - bw * 0.45);
+    const by = Math.round(y - bh * 0.55);
+    ctx.fillStyle = "rgba(15,15,15,0.88)";
+    ctx.beginPath();
+    ctx.roundRect(bx, by, bw, bh, 3);
+    ctx.fill();
+    ctx.strokeStyle = "rgba(255,255,255,0.55)";
+    ctx.lineWidth = 1;
+    ctx.stroke();
+    ctx.fillStyle = "#fff";
+    ctx.fillText(text, bx + bw / 2, by + bh / 2 + 0.5);
   }
 }

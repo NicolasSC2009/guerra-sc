@@ -346,7 +346,7 @@ export class DefaultConfig implements Config {
         };
       case UnitType.Port:
         return {
-          cost: this.costWrapper(
+          cost: this.structureCostWrapper(
             (numUnits: number) =>
               Math.min(1_000_000, Math.pow(2, numUnits) * 125_000),
             UnitType.Port,
@@ -379,7 +379,7 @@ export class DefaultConfig implements Config {
         };
       case UnitType.Airport:
         return {
-          cost: this.costWrapper(() => 1_000_000, UnitType.Airport),
+          cost: this.structureCostWrapper(() => 1_000_000, UnitType.Airport),
           territoryBound: true,
           constructionDuration: this.instantBuild() ? 0 : 10 * 10,
           upgradable: true,
@@ -387,7 +387,7 @@ export class DefaultConfig implements Config {
       case UnitType.AntiAir:
         // 25% mais barata que o Antimissil: 1,125 mi e depois 2,25 mi
         return {
-          cost: this.costWrapper(
+          cost: this.structureCostWrapper(
             (numUnits: number) =>
               Math.min(2_250_000, (numUnits + 1) * 1_125_000),
             UnitType.AntiAir,
@@ -413,14 +413,17 @@ export class DefaultConfig implements Config {
         };
       case UnitType.MissileSilo:
         return {
-          cost: this.costWrapper(() => 1_000_000, UnitType.MissileSilo),
+          cost: this.structureCostWrapper(
+            () => 1_000_000,
+            UnitType.MissileSilo,
+          ),
           territoryBound: true,
           constructionDuration: this.instantBuild() ? 0 : 10 * 10,
           upgradable: true,
         };
       case UnitType.DefensePost:
         return {
-          cost: this.costWrapper(
+          cost: this.structureCostWrapper(
             (numUnits: number) => Math.min(250_000, (numUnits + 1) * 50_000),
             UnitType.DefensePost,
           ),
@@ -429,7 +432,7 @@ export class DefaultConfig implements Config {
         };
       case UnitType.SAMLauncher:
         return {
-          cost: this.costWrapper(
+          cost: this.structureCostWrapper(
             (numUnits: number) =>
               Math.min(3_000_000, (numUnits + 1) * 1_500_000),
             UnitType.SAMLauncher,
@@ -440,7 +443,7 @@ export class DefaultConfig implements Config {
         };
       case UnitType.City:
         return {
-          cost: this.costWrapper(
+          cost: this.structureCostWrapper(
             (numUnits: number) =>
               Math.min(1_000_000, Math.pow(2, numUnits) * 125_000),
             UnitType.City,
@@ -452,7 +455,7 @@ export class DefaultConfig implements Config {
         };
       case UnitType.Factory:
         return {
-          cost: this.costWrapper(
+          cost: this.structureCostWrapper(
             (numUnits: number) =>
               Math.min(1_000_000, Math.pow(2, numUnits) * 125_000),
             UnitType.Factory,
@@ -478,6 +481,19 @@ export class DefaultConfig implements Config {
       default:
         assertNever(type);
     }
+  }
+
+  // GUERRA SC: construcoes (nao armas/navios) comecam mais baratas.
+  // Sendo normal(n) o custo da n-esima unidade/nivel (n = 0 a primeira):
+  // custo(0) = normal(0)/4, custo(1) = normal(0)/2, custo(n>=2) = normal(n-2).
+  private structureCostWrapper(
+    normal: (units: number) => number,
+    ...types: UnitType[]
+  ): (p: Player) => bigint {
+    return this.costWrapper(
+      (n) => discountedStructureCost(normal, n),
+      ...types,
+    );
   }
 
   private costWrapper(
@@ -922,4 +938,14 @@ export class DefaultConfig implements Config {
   allianceExtensionPromptOffset(): number {
     return 300; // 30 seconds before expiration
   }
+}
+
+// GUERRA SC: regra de preco das construcoes (ver structureCostWrapper).
+export function discountedStructureCost(
+  normal: (units: number) => number,
+  n: number,
+): number {
+  if (n <= 0) return Math.floor(normal(0) / 4);
+  if (n === 1) return Math.floor(normal(0) / 2);
+  return normal(n - 2);
 }

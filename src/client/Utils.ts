@@ -46,6 +46,20 @@ export function renderGold(input: number | bigint): string {
   return `R$ ${n}`;
 }
 
+// Preco exato (sem arredondar para baixo): 31.250 -> "R$ 31,25 mil",
+// 281.250 -> "R$ 281,25 mil", 1.125.000 -> "R$ 1,125 mi".
+export function renderPrice(input: number | bigint): string {
+  const n = Math.max(0, Math.floor(Number(input)));
+  const fmt = (v: number) =>
+    v.toLocaleString("pt-BR", {
+      minimumFractionDigits: 0,
+      maximumFractionDigits: 3,
+    });
+  if (n >= 1_000_000) return `R$ ${fmt(n / 1_000_000)} mi`;
+  if (n >= 1000) return `R$ ${fmt(n / 1000)} mil`;
+  return `R$ ${n}`;
+}
+
 export function createCanvas(): HTMLCanvasElement {
   const canvas = document.createElement("canvas");
 

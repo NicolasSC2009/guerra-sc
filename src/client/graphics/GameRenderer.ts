@@ -150,7 +150,7 @@ export function createRenderer(
     new TerritoryLayer(game, eventBus),
     new PoisonLayer(game),
     new RailroadLayer(game),
-    new StructureLayer(game, eventBus),
+    new StructureLayer(game, eventBus, transformHandler),
     new UnitLayer(game, eventBus, clientID, transformHandler),
     new UILayer(game, eventBus, clientID, transformHandler),
     new PlaceLabelLayer(game, transformHandler),

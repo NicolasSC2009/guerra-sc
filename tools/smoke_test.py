@@ -247,7 +247,7 @@ def menu_checks(page, check):
     page.click("help-modal [data-tab='buildings']")
     page.wait_for_timeout(200)
     txt = page.inner_text("#instructions-body")
-    check("Mina de carvão" in txt and "R$ 125 mil" in txt and "Antiaérea" in txt, "instrucoes: construcoes com precos")
+    check("Mina de carvão" in txt and "R$ 31,25 mil" in txt and "Antiaérea" in txt, "instrucoes: construcoes com precos")
     page.click("help-modal [data-tab='weapons']")
     page.wait_for_timeout(200)
     txt = page.inner_text("#instructions-body")

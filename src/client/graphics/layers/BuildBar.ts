@@ -10,7 +10,7 @@ import { BuildableUnit, UnitType } from "../../../core/game/Game";
 import { TileRef } from "../../../core/game/GameMap";
 import { GameView } from "../../../core/game/GameView";
 import { CloseViewEvent, MouseMoveEvent } from "../../InputHandler";
-import { renderGold, translateText } from "../../Utils";
+import { renderPrice, translateText } from "../../Utils";
 import { TransformHandler } from "../TransformHandler";
 import { CATALOG, CatalogItem, catalogItem } from "../UnitCatalog";
 import { UIState } from "../UIState";
@@ -54,7 +54,7 @@ export class BuildBar extends LitElement implements Layer {
     }
     button {
       position: relative;
-      width: 50px;
+      min-width: 50px;
       height: 54px;
       border: 1px solid #333;
       background: #181818;
@@ -64,7 +64,7 @@ export class BuildBar extends LitElement implements Layer {
       flex-direction: column;
       align-items: center;
       justify-content: flex-end;
-      padding: 2px 1px 3px;
+      padding: 2px 3px 3px;
       font: inherit;
     }
     button:hover {
@@ -215,7 +215,7 @@ export class BuildBar extends LitElement implements Layer {
       <span class="cost" translate="no"
         >${cost === 0n
           ? translateText("build_menu.free")
-          : renderGold(cost).replace("R$ ", "")}</span
+          : renderPrice(cost).replace("R$ ", "")}</span
       >
     </button>`;
   }
