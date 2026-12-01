@@ -252,7 +252,10 @@ export class NameLayer implements Layer {
     render.element.style.display = "flex";
     // GUERRA SC: com muito zoom o nome fica enorme e cobre as construcoes;
     // vai ficando transparente
-    const screenFont = render.fontSize * this.transformHandler.scale;
+    const screenFont =
+      render.fontSize *
+      Math.min(baseSize * 0.25, 3) *
+      this.transformHandler.scale;
     render.element.style.opacity =
       screenFont > 60 ? String(Math.max(0.25, 60 / screenFont)) : "1";
 

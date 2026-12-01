@@ -1,6 +1,5 @@
 import { z } from "zod";
-import quickChatData from "../../resources/QuickChat.json";
-import countries from "../client/data/countries.json";
+import { QUICK_CHAT_DATA as quickChatData } from "./QuickChatData";
 import { PatternSchema } from "./CosmeticSchemas";
 import {
   AllPlayers,
@@ -195,20 +194,17 @@ export const ID = z
 export const AllPlayersStatsSchema = z.record(ID, PlayerStatsSchema);
 
 export const UsernameSchema = SafeString;
-const countryCodes = (countries as { code: string; restricted?: boolean }[])
-  .filter((c) => !c.restricted)
-  .map((c) => c.code);
+// GUERRA SC: as bandeiras sao arquivos proprios (resources/flags/<codigo>.svg);
+// aceita so codigos simples (sem caminho), sem bandeiras personalizadas.
 export const FlagSchema = z
   .string()
-  .max(128)
+  .max(64)
   .optional()
   .refine(
-    (val) => {
-      if (val === undefined || val === "") return true;
-      if (val.startsWith("!")) return true;
-      return countryCodes.includes(val);
+    (val) => val === undefined || val === "" || /^[a-z0-9-]+$/.test(val),
+    {
+      message: "Invalid flag",
     },
-    { message: "Invalid flag: must be a valid country code or start with !" },
   );
 
 export const QuickChatKeySchema = z.enum(

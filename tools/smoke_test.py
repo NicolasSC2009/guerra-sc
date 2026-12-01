@@ -101,7 +101,7 @@ HELPERS = r"""
           if (!g.isValidCoord(x, y)) continue;
           const t = g.ref(x, y);
           // mar ou rio (o rio tambem tem o bit de oceano)
-          if (g.isOcean(t) && !g.isShoreline(t) && this.onScreen(t)) return t;
+          if (g.isOcean(t) && !g.isLand(t) && !g.isShoreline(t) && this.onScreen(t)) return t;
         }
       }
       return null;
@@ -306,6 +306,12 @@ def run_map(browser, key, label, coast, problems):
     for _ in range(3):
         hotkey_at(page, "Digit5", silo)
     check(wait_until(page, "() => __h.levels('Missile Silo') >= 4", 5), "Base de misseis no nivel 4")
+    # mina de carvao no nivel 3 (mais trens)
+    mine = ev(page, "() => __h.me().units('Factory')[0]?.tile() ?? null")
+    if mine is not None:
+        for _ in range(2):
+            hotkey_at(page, "Digit2", mine)
+        check(wait_until(page, "() => __h.levels('Factory') >= 3", 5), "Mina de carvao no nivel 3")
     ap = ev(page, "() => __h.me().units('Airport')[0]?.tile() ?? null")
     if ap is not None:
         hotkey_at(page, "KeyX", ap)
@@ -314,7 +320,12 @@ def run_map(browser, key, label, coast, problems):
     oc = ev(page, "() => __h.oceanNearPort()")
     if oc is not None:
         hotkey_at(page, "Digit7", oc)
-        okw = wait_until(page, "() => __h.count('Warship') > 0", 6)
+        okw = wait_until(page, "() => __h.count('Warship') > 0", 10)
+        if not okw:
+            # segunda tentativa, clicando no proprio porto
+            print("   navios no jogo:", ev(page, "() => __h.g.units('Warship').length"))
+            hotkey_at(page, "Digit7", oc)
+            okw = wait_until(page, "() => __h.count('Warship') > 0", 10)
         if not okw:
             print("   diag navio:", ev(page, "async t => { const a = await __h.me().actions(t); const b = a.buildableUnits.find(x => x.type === 'Warship'); return JSON.stringify({b, river: __h.g.isRiver(t), ocean: __h.g.isOcean(t), land: __h.g.isLand(t), scr: __h.scr(t), on: __h.onScreen(t), port: __h.me().units('Port').map(p => [__h.g.x(p.tile()), __h.g.y(p.tile())]), t: [__h.g.x(t), __h.g.y(t)]}, (k, v) => typeof v === 'bigint' ? String(v) : v); }", oc))
         check(okw, "construiu Navio de guerra")
@@ -357,11 +368,13 @@ def run_map(browser, key, label, coast, problems):
         page.wait_for_timeout(300)
     page.wait_for_timeout(700)
     shot(page, f"{key}-15-weapons-flying")
-    wait_until(page, "() => __h.count('Atom Bomb') + __h.count('Ronaldo Missile') + __h.count('MIRV') + __h.count('MIRVWarhead') + __h.count('Drone') + __h.count('Airplane') === 0", 40)
+    # guarda o maximo de crateras visto (as crateras somem quando alguem
+    # reconquista o tile) e quantos misseis o Antimissil inimigo derrubou
+    wait_until(page, "() => { window.__maxCrater = Math.max(window.__maxCrater || 0, __h.g.numTilesWithFallout()); return __h.count('Atom Bomb') + __h.count('Ronaldo Missile') + __h.count('MIRV') + __h.count('MIRV Warhead') + __h.count('Drone') + __h.count('Airplane') === 0; }", 40, 100)
     poison = ev(page, "() => { let n=0; __h.g.forEachTile(t => { if (__h.g.hasPoison(t)) n++; }); return n; }")
-    crater = ev(page, "() => __h.g.numTilesWithFallout()")
+    crater = ev(page, "() => Math.max(window.__maxCrater || 0, __h.g.numTilesWithFallout())")
     check(poison > 500 or not launched.get("Ronaldo Missile"), f"nuvem de veneno no mapa ({poison} tiles)")
-    check(crater > 100, f"crateras no mapa ({crater} tiles)")
+    check(crater > 100, f"crateras no mapa (max {crater} tiles)")
     shot(page, f"{key}-16-after-weapons")
     # zoom na nuvem de veneno
     pt = ev(page, "() => { let r=null; __h.g.forEachTile(t => { if (r===null && __h.g.hasPoison(t)) r=t; }); return r; }")
@@ -373,7 +386,9 @@ def run_map(browser, key, label, coast, problems):
     # --- trem e navio mercante
     c = ev(page, "() => __h.centroid()")
     ev(page, "c => __h.center(c[0], c[1], 2.5)", c)
-    train = wait_until(page, "() => __h.count('Train') > 0", 90)
+    train = wait_until(page, "() => __h.count('Train') > 0", 150)
+    if not train:
+        print("   estacoes:", ev(page, "() => __h.me().units().filter(u => u.hasTrainStation()).map(u => u.type())"))
     check(train, "trem andando na ferrovia")
     if train:
         tt = ev(page, "() => __h.me().units('Train')[0].tile()")

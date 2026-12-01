@@ -276,7 +276,7 @@ async function schedulePublicGame() {
 }
 
 // Map rotation management (moved from GameManager)
-const mapsPlaylist: GameMapType[] = [];
+let mapsPlaylist: GameMapType[] = [];
 const random = new PseudoRandom(123);
 
 // Get the next map in rotation
@@ -299,12 +299,12 @@ function getNextMap(): GameMapType {
     }
   });
 
-  while (true) {
-    random.shuffleArray(mapsPlaylist);
-    if (allNonConsecutive(mapsPlaylist)) {
-      return mapsPlaylist.shift()!;
-    }
+  // GUERRA SC: o shuffleArray do nucleo 9d5c108 devolve uma copia
+  for (let i = 0; i < 100; i++) {
+    mapsPlaylist = random.shuffleArray(mapsPlaylist);
+    if (allNonConsecutive(mapsPlaylist)) break;
   }
+  return mapsPlaylist.shift()!;
 }
 
 // Check for consecutive duplicates in the maps array
