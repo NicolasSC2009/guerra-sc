@@ -45,25 +45,29 @@ No build estático (`STATIC_SOLO`):
 
 Qualquer host estático serve, inclusive num subdiretório (`publicPath: auto`). O teste de fumaça confere que **nenhuma requisição sai da origem**: não há CDN, analytics, anúncios, Discord nem telemetria.
 
-### Iframe com CSP: estado atual
+### Iframe com CSP: estado atual (fase 3)
 
-O `dist/index.html` **não tem script nem `<style>` inline**: os scripts inline do original foram para `src/client/I18n.ts` e `Main.ts`, e o CSS foi para `src/client/styles/layout/page.css`, extraído em `css/*.css` pelo `mini-css-extract-plugin`. Não há `eval`.
+O `dist/index.html` **não tem script nem `<style>` inline**, e desde a fase 3 o cliente também **não usa atributos `style=`**:
 
-O webpack runtime tem um `new Function("return this")`, que só roda como fallback e não foi bloqueado no teste.
+- o `WinModal` não injeta mais `<style>` no `<head>` (estilos em `page.css`, classes `.gs-win*`); os outros componentes com shadow DOM usam `static styles` do lit (`adoptedStyleSheets`, permitido pela CSP);
+- o `styleMap` do lit grava `style="..."` na primeira renderização (bloqueado). Foi trocado pela diretiva `cspStyle` (`src/client/utilities/CspStyle.ts`), que sempre usa `element.style.setProperty` (CSSOM, permitido);
+- a barra de progresso do tutorial usa `data-w` + classes; a janela de erro usa classes.
 
-Testado com `tools/serve_csp.py`:
-
-- `default-src 'none'; script-src 'self'; worker-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'self'`: **o jogo funciona** (spawn, expansão, bots). O console mostra violações de **estilo inline**: atributos `style="..."` em templates lit e o `<style>` que o `WinModal` injeta no `<head>`. Alguns detalhes visuais se perdem.
-- Com `style-src 'self' 'unsafe-inline'` (`--relaxed`): **zero erros**.
-
-Para tirar o `'unsafe-inline'` de `style-src`, a fase de interface precisa:
-
-1. trocar o `<style>` injetado em `src/client/graphics/layers/WinModal.ts` pelo `static styles` do lit (`adoptedStyleSheets`);
-2. trocar os atributos `style="..."` / `style=${...}` dos componentes lit (`HelpModal`, `SinglePlayerModal`, `HostLobbyModal`, `PlayerPanel`, `NameLayer`, `ClientGameRunner` e outros) por classes CSS ou pela `styleMap` do lit (que usa CSSOM e não é bloqueada).
-
-Atribuições `element.style.x = ...` por JS são permitidas pela CSP.
+Testado com `tools/serve_csp.py` (`default-src 'none'; script-src 'self'; worker-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'self'`): **o teste de fumaça inteiro passa sem nenhum erro no console** (menu, modais, tutorial, partidas nos dois mapas). **Não é preciso `'unsafe-inline'`.** Resta uma violação de `script-src` *relatada* (não é erro no console nem quebra nada): uma biblioteca do bundle testa se `new Function("")` é permitido dentro de `try/catch` e segue sem ele.
 
 O iframe precisa de `worker-src 'self'`, ou de `script-src 'self'` como fallback, para o Web Worker da simulação.
+
+## Interface (fase 3)
+
+- **Identidade:** preto, vermelho (`#e01010`) e branco, títulos em caixa alta com fonte pesada (`Anton`/`Impact`/`Arial Black` do sistema; nenhuma fonte é baixada), botões com cantos cortados. Logotipo e fundo (SC em pontos vermelhos com a grade de meridianos) gerados por `tools/make_menu_assets.py`. Tokens em `src/client/styles/layout/page.css` (`--gs-*`).
+- **Menu** (`index.html`, `Main.ts`): barra lateral (Início, Configurações, Sobre; vira barra de baixo no celular), bandeira + nome, logotipo, cartão "Próxima partida pública" (só com servidor), Um jogador, Criar sala / Entrar em sala (só com servidor), Tutorial, Instruções.
+- **Criar partida** (`components/GameSetupForm.ts`, usado por `SinglePlayerModal` e `HostLobbyModal`): mapa, modo (Todos contra todos / Times = 2 times), bots (até 150 em SC, 60 em Criciúma) e dificuldade; a última escolha fica salva. Com `?gsc_test` a partida solo liga dinheiro/tropas infinitos e construção instantânea (só para o teste de fumaça).
+- **Bandeiras:** `FlagInput.ts` + `Flags.ts` (29 cidades; ver `LICENSES.md` seção 8).
+- **Configurações** (`SettingsModal.ts`, também pela engrenagem dentro do jogo): idioma, modo desempenho (30 quadros/s), nomes dos lugares, mapa escuro, emojis, clique esquerdo abre o menu; aba Atalhos (`Shortcuts.ts`). Sem som.
+- **Instruções** (`HelpModal.ts`): regras, construções e armas com preços/efeitos de `DefaultConfig`, atalhos. Textos em `resources/lang/pt-BR.json` (`instructions.*`).
+- **Tutorial** (`TutorialOverlay.ts`): partida em Criciúma (12 bots, sem nações, tudo grátis, construção instantânea) com 14 passos que avançam sozinhos quando o jogador faz a ação.
+- **Mapa:** `PlaceLabelLayer.ts` desenha os nomes de `places` conforme o zoom, sem sobrepor e sem repetir o nome de quem está vivo no mapa; a água fora da região (`TerrainType.Lake`) aparece cinza com hachura nos temas (`PastelTheme*.ts`).
+- **HUD:** mesmos componentes da fase 2, recoloridos (CSS em `page.css` e `static styles`); tela de vitória/derrota nova (`WinModal.ts`).
 
 ## Regras e unidades (fase 2)
 
