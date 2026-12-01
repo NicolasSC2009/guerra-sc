@@ -41,7 +41,7 @@ No build estático (`STATIC_SOLO`):
 - a configuração vem da compilação, sem `fetch('/api/env')`;
 - os botões de multijogador e a lista de salas ficam escondidos;
 - o roteador `/join/...` fica desligado;
-- os mapas e as traduções vão dentro do bundle JS.
+- as traduções vão dentro do bundle JS; os mapas (`.bin`) saem como arquivos separados em `dist/binary/` e são baixados com `fetch` (caminho relativo). Nenhum `.js` leva bytes binários: alguns hosts recusam `.js` com bytes NUL/de controle. `python3 tools/check_dist_text.py dist` confere isso (falha se algum `.js .css .html .json .svg .txt .map` tiver byte de controle ou não for UTF-8).
 
 Qualquer host estático serve, inclusive num subdiretório (`publicPath: auto`). O teste de fumaça confere que **nenhuma requisição sai da origem**: não há CDN, analytics, anúncios, Discord nem telemetria.
 

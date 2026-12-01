@@ -50,7 +50,8 @@ export default async (env, argv) => {
   const isStatic = Boolean(env && env.static);
   const extractCss = isProduction;
   // So o que e referenciado por URL em tempo de execucao precisa ser copiado
-  // (bandeiras e imagens). Mapas e traducoes vao dentro do bundle.
+  // (bandeiras e imagens). Traducoes vao dentro do bundle; os mapas .bin
+  // saem em binary/ (regra asset/resource abaixo) e sao baixados com fetch.
   const copyPatterns = [
     { from: "resources/flags", to: "flags", noErrorOnMissing: true },
     { from: "resources/images", to: "images", noErrorOnMissing: true },

@@ -1,4 +1,7 @@
-// GUERRA SC: carregador dos mapas empacotados no bundle (binary-loader).
+// GUERRA SC: carregador dos mapas do cliente. Os .bin sao emitidos pelo
+// webpack como arquivos separados (asset/resource, pasta binary/) e baixados
+// com fetch: embuti-los crus num chunk JS (binary-loader) gerava .js com
+// bytes NUL/controle, recusados por hosts que validam o conteudo dos .js.
 // Os arquivos de resources/maps/ seguem o formato descrito em data/MAPS.md:
 // <Nome>.bin e <Nome>Mini.bin com 4 bytes de cabecalho (largura e altura,
 // uint16 LE) + 1 byte por pixel, e <Nome>.json com nations/botNames/places.
@@ -8,7 +11,17 @@ import { GameMapLoader, MapData } from "./GameMapLoader";
 import { MapManifest, MapMetadata, Nation } from "./TerrainMapLoader";
 
 interface BinModule {
+  // URL do arquivo emitido (relativa ao publicPath do build).
   default: string;
+}
+
+async function fetchBin(mod: Promise<BinModule>): Promise<Uint8Array> {
+  const url = (await mod).default;
+  const res = await fetch(url);
+  if (!res.ok) {
+    throw new Error(`Falha ao baixar o mapa ${url}: HTTP ${res.status}`);
+  }
+  return new Uint8Array(await res.arrayBuffer());
 }
 
 interface MapJson {
@@ -63,18 +76,22 @@ export class BundledGameMapLoader implements GameMapLoader {
     }> | null = null;
     const load = () => {
       all ??= Promise.all([
-        import(
-          `!!binary-loader!../../../resources/maps/${fileName}.bin`
-        ) as Promise<BinModule>,
-        import(
-          `!!binary-loader!../../../resources/maps/${fileName}Mini.bin`
-        ) as Promise<BinModule>,
+        fetchBin(
+          import(
+            `../../../resources/maps/${fileName}.bin`
+          ) as Promise<BinModule>,
+        ),
+        fetchBin(
+          import(
+            `../../../resources/maps/${fileName}Mini.bin`
+          ) as Promise<BinModule>,
+        ),
         import(`../../../resources/maps/${fileName}.json`) as Promise<{
           default: MapJson;
         }>,
       ]).then(([b, m, j]) => ({
-        bin: parseMapBin(b.default),
-        mini: parseMapBin(m.default),
+        bin: parseMapBin(b),
+        mini: parseMapBin(m),
         json: j.default,
       }));
       return all;
