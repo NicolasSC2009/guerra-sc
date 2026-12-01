@@ -4,21 +4,14 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
         with:
-          submodules: false
-      - name: Setup node
-        uses: actions/setup-node@v4
-        with:
-          node-version: 20
-      - name: Setup npm
-        run: npm install
-      - name: Run tests
-        run: npm test
-      - name: Build
-        run: npm run build-prod
-      - uses: actions/upload-artifact@v4
-        with:
-          path: out/index.html
-          retention-days: 1
+          node-version: 22
+          cache: npm
+      - run: npm ci
+        env:
+          HUSKY: "0"
+      - run: npx tsc --noEmit
+      - run: npm test
+      - run: npm run build

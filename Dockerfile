@@ -1,40 +1,28 @@
-# Use an official Node runtime as the base image
-FROM node:18
+# GUERRA SC - imagem para rodar o servidor (Render com Docker, ou local).
+# O render.yaml usa o modo Node nativo do Render; este Dockerfile e a
+# alternativa (e o que o teste local usa para simular o Render).
+#
+#   docker build -t guerra-sc .
+#   docker run --rm -p 3000:10000 guerra-sc     ->  http://localhost:3000
 
-ARG GIT_COMMIT=unknown
-ENV GIT_COMMIT=$GIT_COMMIT
-
-# Install Nginx, Supervisor and Git (for Husky)
-RUN apt-get update && apt-get install -y nginx supervisor git && \
-    rm -rf /var/lib/apt/lists/*
-
-# Set the working directory in the container
-WORKDIR /usr/src/app
-
-# Copy package.json and package-lock.json
-COPY package*.json ./
-
-# Install dependencies while bypassing Husky hooks
-ENV HUSKY=0 
-ENV NPM_CONFIG_IGNORE_SCRIPTS=1
-RUN mkdir -p .git && npm install
-
-# Copy the rest of the application code
+# ---- 1) build: instala tudo e compila cliente + servidor ----
+FROM node:22-bookworm-slim AS build
+WORKDIR /app
+ENV HUSKY=0
+COPY package.json package-lock.json ./
+RUN npm ci --ignore-scripts --no-audit --no-fund
 COPY . .
+RUN npm run build
 
-# Build the client-side application
-RUN npm run build-prod
-
-# Copy Nginx configuration and ensure it's used instead of the default
-COPY nginx.conf /etc/nginx/conf.d/default.conf
-RUN rm -f /etc/nginx/sites-enabled/default
-
-# Setup supervisor configuration
-RUN mkdir -p /var/log/supervisor
-COPY supervisord.conf /etc/supervisor/conf.d/supervisord.conf
-
-# Expose only the Nginx port
-EXPOSE 80 443
-
-# Start Supervisor to manage both Node.js and Nginx
-CMD ["/usr/bin/supervisord", "-c", "/etc/supervisor/conf.d/supervisord.conf"]
+# ---- 2) execucao: so o Node, o servidor em 1 arquivo e o cliente ----
+FROM node:22-bookworm-slim
+WORKDIR /app
+ENV NODE_ENV=production \
+    GAME_ENV=prod \
+    PORT=10000
+COPY --from=build /app/build ./build
+COPY --from=build /app/static ./static
+COPY LICENSE LICENSES.md ./
+USER node
+EXPOSE 10000
+CMD ["node", "--max-old-space-size=384", "build/server.mjs"]

@@ -1,0 +1,37 @@
+# GUERRA SC - Blueprint do Render (New -> Blueprint).
+# Um unico servico web gratuito: o Node serve o site, a API das salas e o
+# WebSocket das partidas na porta que o Render escolhe ($PORT). HTTPS/WSS
+# ficam por conta do Render. Detalhes e limites: DEPLOY.md.
+services:
+  - type: web
+    name: guerra-sc
+    runtime: node
+    plan: free
+    # virginia (leste dos EUA) e a regiao do Render mais perto do Brasil
+    region: virginia
+    buildCommand: npm ci --no-audit --no-fund && npm run build
+    startCommand: node --max-old-space-size=384 build/server.mjs
+    healthCheckPath: /healthz
+    autoDeployTrigger: commit
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: GAME_ENV
+        value: prod
+      - key: HUSKY
+        value: "0"
+      # Limites (ver DEPLOY.md, "Variaveis de ambiente")
+      - key: MAX_GAMES
+        value: "6"
+      - key: MAX_PLAYERS_PER_GAME
+        value: "30"
+      - key: MAX_TOTAL_CLIENTS
+        value: "80"
+      - key: PUBLIC_LOBBY_SECONDS
+        value: "60"
+      - key: PUBLIC_BOTS_SC
+        value: "80"
+      - key: PUBLIC_BOTS_CRICIUMA
+        value: "30"
+      - key: RECONNECT_GRACE_SECONDS
+        value: "120"

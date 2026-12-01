@@ -9,3 +9,5 @@ resources/.DS_Store
 .DS_Store
 dist/
 game-archive/
+upload-github/
+guerra-sc*.zip
