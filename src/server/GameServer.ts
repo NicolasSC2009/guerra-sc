@@ -453,8 +453,11 @@ export class GameServer {
     }
     // GUERRA SC: contagem acabou e ninguem entrou: nao comeca a partida (o
     // rodizio cria a proxima).
+    // (3 s de tolerancia para quem clicou no ultimo segundo.)
     if (!this._hasStarted && noActive) {
-      return GamePhase.Finished;
+      return now < this.createdAt + this.lobbyMs() + 3000
+        ? GamePhase.Lobby
+        : GamePhase.Finished;
     }
     const warmupOver = now > this.createdAt + this.lobbyMs() + 30 * 1000;
     if (noActive && warmupOver && noRecentPings) {

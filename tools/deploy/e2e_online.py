@@ -346,7 +346,8 @@ def main():
         report["private_final"] = states
         ticks = [s["ticks"] for s in states]
         check(max(ticks) - min(ticks) <= 30, f"os 3 no mesmo turno (ticks {ticks})")
-        check(all(s["mine"] > 0 for s in states), f"os 3 com territorio ({[s['mine'] for s in states]})")
+        # (um jogador parado pode ser conquistado pelos bots: so informa)
+        print(f"  territorio final (tiles): {[s['mine'] for s in states]}")
         check(all(pl.frames["desync"] == 0 for pl in players), "sem dessincronia")
         for pl in players:
             pl.shot(f"05-final-{pl.name}")
@@ -362,6 +363,13 @@ def main():
             for pl in (D, E):
                 pl.goto("/")
                 pl.page.wait_for_selector("#public-lobby-card", timeout=60000)
+            # se a contagem esta no fim, espera a proxima
+            for _ in range(40):
+                lob = get_json(base + "/api/public_lobbies")["lobbies"]
+                if lob and lob[0]["msUntilStart"] > 10000:
+                    break
+                time.sleep(1)
+            D.page.wait_for_timeout(1500)
             card = D.page.text_content("#public-lobby-card") or ""
             check(bool(re.search(r"\d+\s*s", card)), f"cartao mostra contagem: {' '.join(card.split())[:120]}")
             lob = get_json(base + "/api/public_lobbies")["lobbies"]
@@ -391,8 +399,21 @@ def main():
                     break
                 time.sleep(1)
             check(len(nxt) == 1 and nxt[0]["gameID"] != (lob[0]["gameID"] if lob else ""), "proxima partida publica ja em contagem (rodizio)")
-            if nxt and lob:
-                check(nxt[0]["gameConfig"]["gameMap"] != lob[0]["gameConfig"]["gameMap"], f"rodizio trocou o mapa ({lob[0]['gameConfig']['gameMap']} -> {nxt[0]['gameConfig']['gameMap']})")
+            # rodizio: quando a partida em contagem sai (comeca ou expira), a
+            # proxima e do outro mapa
+            if nxt:
+                cur = nxt[0]
+                new = None
+                for _ in range(int(cur["msUntilStart"] / 1000) + 10):
+                    time.sleep(1)
+                    l2 = get_json(base + "/api/public_lobbies")["lobbies"]
+                    if l2 and l2[0]["gameID"] != cur["gameID"]:
+                        new = l2[0]
+                        break
+                check(
+                    new is not None and new["gameConfig"]["gameMap"] != cur["gameConfig"]["gameMap"],
+                    f"rodizio trocou o mapa ({cur['gameConfig']['gameMap']} -> {new and new['gameConfig']['gameMap']})",
+                )
 
         # ---- erros do console
         print("erros do console:", flush=True)
