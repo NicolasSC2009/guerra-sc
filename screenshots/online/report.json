@@ -1,0 +1,103 @@
+{
+ "problems": [
+  "os 3 com territorio ([0, 52, 44])"
+ ],
+ "private_config": {
+  "gameMap": "Santa Catarina",
+  "gameType": "Private",
+  "difficulty": "Medium",
+  "gameMode": "Free For All",
+  "donateGold": false,
+  "donateTroops": false,
+  "disableNPCs": false,
+  "disabledUnits": [],
+  "infiniteGold": false,
+  "infiniteTroops": false,
+  "instantBuild": false,
+  "bots": 100
+ },
+ "private_alive_after_spawn": 143,
+ "private_final": [
+  {
+   "ticks": 2593,
+   "spawn": false,
+   "alive": 52,
+   "humans": 3,
+   "mine": 0
+  },
+  {
+   "ticks": 2590,
+   "spawn": false,
+   "alive": 52,
+   "humans": 3,
+   "mine": 52
+  },
+  {
+   "ticks": 2598,
+   "spawn": false,
+   "alive": 52,
+   "humans": 3,
+   "mine": 44
+  }
+ ],
+ "frames_A": {
+  "turn": 2645,
+  "start": 2,
+  "desync": 0,
+  "error": 0
+ },
+ "frames_B": {
+  "turn": 2647,
+  "start": 2,
+  "desync": 0,
+  "error": 0
+ },
+ "frames_C": {
+  "turn": 2413,
+  "start": 3,
+  "desync": 0,
+  "error": 0
+ },
+ "public_lobby": {
+  "gameID": "9iacwhml",
+  "numClients": 0,
+  "gameConfig": {
+   "gameMap": "Crici\u00fama",
+   "gameType": "Public",
+   "difficulty": "Medium",
+   "gameMode": "Free For All",
+   "donateGold": false,
+   "donateTroops": false,
+   "disableNPCs": false,
+   "disabledUnits": [],
+   "infiniteGold": false,
+   "infiniteTroops": false,
+   "instantBuild": false,
+   "bots": 30,
+   "maxPlayers": 20
+  },
+  "msUntilStart": 10036
+ },
+ "public_final": [
+  {
+   "ticks": 640,
+   "spawn": false,
+   "alive": 62,
+   "humans": 2,
+   "mine": 52
+  },
+  {
+   "ticks": 655,
+   "spawn": false,
+   "alive": 62,
+   "humans": 2,
+   "mine": 52
+  }
+ ],
+ "server": {
+  "rss_start": 79.44140625,
+  "rss_max": 88.3046875,
+  "cpu_s": 1.7200000000000002,
+  "dur_s": 375.4827494621277
+ }
+}
