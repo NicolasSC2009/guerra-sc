@@ -28,7 +28,7 @@ export class SpawnTimer implements Layer {
     context.fillStyle = "rgba(0, 0, 0, 0.5)";
     context.fillRect(0, 0, barBackgroundWidth, barHeight);
 
-    context.fillStyle = "rgba(0, 128, 255, 0.7)";
+    context.fillStyle = "rgba(224, 16, 16, 0.85)";
     context.fillRect(0, 0, barBackgroundWidth * ratio, barHeight);
   }
 }

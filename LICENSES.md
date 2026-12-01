@@ -63,10 +63,10 @@ Todo o código de `src/`, `tests/`, os arquivos de configuração e `src/scripts
   - `Favicon.svg`;
   - 6 sprites 16×16 de construções (`resources/images/buildings/*.png`; máscaras alfa que o jogo pinta com a cor do dono);
   - `RandomMap.png`;
-  - 14 bandeiras geométricas em `resources/flags/*.svg`, mais `xx.svg` ("sem bandeira"), com a lista em `src/client/data/countries.json`.
+  - (fase 2) 14 bandeiras geométricas; **na fase 3 foram trocadas pelas bandeiras das cidades** (ver seção 8). `xx.svg` ("sem bandeira") continua sendo deste projeto.
 - Mapas `resources/maps/SantaCatarina.*` e `Criciuma.*`, gerados por `tools/maps/build_maps.py` (ver `data/MAPS.md`). Os dados de origem são públicos (IBGE, ANA, ANADEM/Copernicus) e são citados na tela Sobre e no `MAPS.md`.
 - Tradução `resources/lang/pt-BR.json` (idioma padrão), escrita para este projeto.
-- Fundo do menu: gradiente em CSS, sem imagem.
+- Fundo do menu (fase 3): `resources/images/menu/bg-sc.png` (silhueta de SC em pontos, gerada do próprio mapa) e logotipo `resources/images/menu/logo.png`, gerados por `tools/make_menu_assets.py`. As letras do logotipo foram rasterizadas a partir da fonte Anton (SIL OFL 1.1); a fonte não é distribuída nem embutida, só a imagem resultante. A identidade visual (preto, vermelho e branco, letras gastas, bomba) segue a referência enviada pelo usuário, sem copiar a arte dela.
 
 ## 5. Dependências npm de execução (licenças)
 
@@ -91,3 +91,16 @@ Dependências novas de execução (licenças permissivas): `seedrandom` (MIT), `
 
 - O filtro de palavrões (`obscenity`, MIT) continua ativo para nomes de jogadores humanos. Ele é para inglês; bots e nações ficaram fora do filtro.
 - Os nomes `GameMapType`/`PlayerType` e os textos internos em inglês vêm do upstream. Não são marca, mas a fase 3 (interface) deve traduzir o restante da UI do jogo (classificação, painéis), que ainda está em inglês.
+
+## 8. Fase 3: bandeiras das cidades de SC
+
+O seletor de bandeiras usa 29 bandeiras municipais (as cidades mais populosas de SC; Brusque e Imbituba ficaram de fora por não haver bandeira no repositório de origem). Origem: repositório [StrategicProjects/flags-brasil](https://github.com/StrategicProjects/flags-brasil) (commit `1de19db`), que copia os arquivos do Wikimedia Commons. Os originais estão em `data/flags/original/`, os PNGs 64×43 em `data/flags/<id IBGE>.png` (`tools/converter_bandeiras.py`), e a lista com autor e licença de cada uma em `data/flags/sources.json` (`tools/build_sources.py`). `tools/make_flags.py` copia os PNGs para `resources/flags/` e gera `src/client/data/flags.json`.
+
+| Bandeira | Licença | Exigência |
+| --- | --- | --- |
+| Blumenau | CC BY-SA 4.0 (Josedar, conversão para SVG) | atribuição e mesma licença: a versão reduzida é distribuída sob CC BY-SA 4.0; crédito na tela **Sobre** |
+| Chapecó | CC BY-SA 4.0 (Josedar; desenho de Lauro Sant'Anna e Homero M. Franco, Prefeitura de Chapecó) | idem |
+| São José | CC0 (Sjofrk) | nenhuma |
+| as outras 26 | domínio público segundo o repositório de origem | nenhuma (a página do Commons não foi conferida: domínio bloqueado pelo proxy) |
+
+Florianópolis: o autor do SVG avisa que o desenho pode não ser 100% exato; a nota aparece na tela Sobre. A pasta `raw/` (downloads brutos) não vai para o git.

@@ -1,13 +1,20 @@
 {
   "main": {
-    "create_lobby": "Create Lobby",
-    "join_lobby": "Join Lobby",
-    "single_player": "Single Player",
+    "create_lobby": "Create room",
+    "join_lobby": "Join room",
+    "single_player": "Single player",
     "instructions": "Instructions",
     "title": "GUERRA SC",
     "about": "About",
     "based_on": "Based on OpenFront (MIT)",
-    "language": "Language"
+    "language": "Language",
+    "home": "Home",
+    "settings": "Settings",
+    "tutorial": "Tutorial",
+    "tagline": "Conquer Santa Catarina, city by city.",
+    "single_player_sub": "Against bots and nations",
+    "create_lobby_sub": "Play with friends",
+    "join_lobby_sub": "With the room code"
   },
   "help_modal": {
     "hotkeys": "Hotkeys",
@@ -80,7 +87,7 @@
     "icon_ally": "Handshake - Ally. This player is your ally."
   },
   "single_modal": {
-    "title": "Single Player",
+    "title": "Single player",
     "map": "Map",
     "difficulty": "difficulty",
     "allow_alliances": "Allow alliances",
@@ -92,7 +99,7 @@
     "infinite_gold": "Infinite gold",
     "infinite_troops": "Infinite troops",
     "disable_nukes": "Disable missiles",
-    "start": "Start Game",
+    "start": "Start game",
     "mode": "Game mode",
     "mode_ffa": "Free for all",
     "mode_teams": "Teams",
@@ -104,32 +111,42 @@
   "map": {
     "santacatarina": "Santa Catarina",
     "criciuma": "Criciúma",
-    "random": "Random"
+    "random": "Random",
+    "santacatarina_sub": "295 municipalities · up to {bots} bots",
+    "criciuma_sub": "95 neighborhoods · up to {bots} bots"
   },
   "private_lobby": {
-    "title": "Join Private Lobby",
-    "enter_id": "Enter Lobby ID",
+    "title": "Join room",
+    "enter_id": "e.g. aB3dE9xZ",
     "player": "Player",
     "players": "Players",
-    "join_lobby": "Join Lobby",
+    "join_lobby": "Join",
     "checking": "Checking lobby...",
     "not_found": "Lobby not found. Please check the ID and try again.",
     "error": "An error occurred. Please try again.",
-    "joined_waiting": "Joined successfully! Waiting for game to start..."
+    "joined_waiting": "Joined successfully! Waiting for game to start...",
+    "code_label": "Room code",
+    "paste": "Paste",
+    "version_mismatch": "This game was created with another version."
   },
   "public_lobby": {
-    "join": "Join next Game",
-    "waiting": "players waiting"
+    "join": "Click to join",
+    "waiting": "players waiting",
+    "next": "Next public game",
+    "joined": "You are in the queue",
+    "players": "players",
+    "leave": "Click to leave"
   },
   "username": {
     "enter_username": "Enter your username",
     "not_string": "Username must be a string.",
     "too_short": "Username must be at least {min} characters long.",
     "too_long": "Username must not exceed {max} characters.",
-    "invalid_chars": "Username can only contain letters, numbers, spaces, underscores, and [square brackets]."
+    "invalid_chars": "Username can only contain letters, numbers, spaces, underscores, and [square brackets].",
+    "label": "Your name"
   },
   "host_modal": {
-    "title": "Private Lobby",
+    "title": "Create room",
     "map": "Map",
     "difficulty": "Difficulty",
     "options_title": "Options",
@@ -141,15 +158,26 @@
     "infinite_troops": "Infinite troops",
     "disable_nukes": "Disable Nukes",
     "player": "Player",
-    "players": "Players",
+    "players": "Players in the room ({n})",
     "waiting": "Waiting for players...",
-    "start": "Start Game"
+    "start": "Start game",
+    "code": "Room code",
+    "copy_code": "Copy code",
+    "copy_link": "Copy link",
+    "copied": "Copied!",
+    "share_hint": "Send the code to your friends: they use “Join room”.",
+    "start_alone": "Start (just you)",
+    "error_create": "Could not create the room. Is the server running?"
   },
   "difficulty": {
     "Relaxed": "Relaxed",
     "Balanced": "Balanced",
     "Intense": "Intense",
-    "Impossible": "Impossible"
+    "Impossible": "Impossible",
+    "easy": "Easy",
+    "medium": "Medium",
+    "hard": "Hard",
+    "impossible": "Impossible"
   },
   "about": {
     "title": "About GUERRA SC",
@@ -213,11 +241,16 @@
     "start_trade": "Start trading"
   },
   "win_modal": {
-    "you_won": "You won!",
-    "other_won": "{player} has won!",
-    "died": "You died",
-    "exit": "Exit game",
-    "keep": "Keep watching"
+    "you_won": "Victory!",
+    "other_won": "{player} won",
+    "died": "You were defeated",
+    "exit": "Back to menu",
+    "keep": "Keep watching",
+    "kicker_won": "Game over",
+    "kicker_lost": "Game over for you",
+    "text_won": "Santa Catarina is yours. Well done, commander!",
+    "text_died": "Your territory has fallen. Keep watching or go back to the menu.",
+    "text_other": "The game is over. Keep watching or go back to the menu."
   },
   "events_display": {
     "unit_voluntarily_deleted": "Building removed",
@@ -240,5 +273,58 @@
     "retreating": "(retreating...)",
     "hide": "Hide",
     "events": "Events"
+  },
+  "flags": {
+    "title": "Choose your flag",
+    "choose": "Choose flag",
+    "none": "No flag",
+    "search": "Search city…",
+    "credit_hint": "Municipal flags of Santa Catarina. Sources and licenses in About."
+  },
+  "game_setup": {
+    "map": "Map",
+    "mode": "Mode",
+    "mode_ffa": "Free for all",
+    "mode_ffa_sub": "Every one for themselves",
+    "mode_teams": "Teams",
+    "mode_teams_sub": "Two teams",
+    "bots": "Bots (tribes)",
+    "bots_hint": "Up to {max} on this map.",
+    "difficulty": "Difficulty"
+  },
+  "settings": {
+    "title": "Settings",
+    "tab_general": "General",
+    "tab_keys": "Shortcuts",
+    "language": "Language",
+    "language_desc": "Interface language",
+    "low_fps": "Performance mode",
+    "low_fps_desc": "Caps rendering at 30 frames per second",
+    "labels": "Place names",
+    "labels_desc": "Shows city and neighborhood names on the map, by zoom",
+    "dark": "Dark map",
+    "dark_desc": "Dark colors for the map and territories",
+    "emojis": "Player emojis",
+    "emojis_desc": "Shows emojis sent by players",
+    "left_click": "Left click opens the menu",
+    "left_click_desc": "Off: left click attacks and right click opens the menu",
+    "no_sound": "The game has no sound."
+  },
+  "game": {
+    "exit_confirm": "Leave the game?",
+    "pause": "Pause",
+    "resume": "Resume",
+    "exit": "Leave",
+    "settings": "Settings",
+    "time": "Game time",
+    "starting": "Preparing for war…",
+    "starting_text": "Loading the map and troops.",
+    "crashed": "The game crashed!",
+    "copy": "Copy",
+    "copied": "Copied!",
+    "copy_failed": "Copy failed",
+    "reload": "Reload",
+    "close": "Close",
+    "desync": "You are out of sync with the other players."
   }
 }

@@ -1218,3 +1218,11 @@ events-display .bg-black {
   gap: 8px;
   margin-top: 10px;
 }
+o-modal .gs-modal-actions {
+  position: sticky;
+  bottom: -20px;
+  margin: 14px -20px -20px;
+  padding: 12px 20px 16px;
+  background: linear-gradient(to top, #111 75%, rgba(17, 17, 17, 0));
+  z-index: 2;
+}

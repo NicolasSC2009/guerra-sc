@@ -74,7 +74,7 @@ export class PlaceLabelLayer implements Layer {
     const minScale = isCity ? 0.45 : 0.9;
     if (scale < minScale) return;
     const budget = Math.round(
-      Math.min(60, Math.max(6, (isCity ? 14 : 10) * scale * scale)),
+      Math.min(40, Math.max(5, (isCity ? 11 : 6) * scale * scale)),
     );
     const w = ctx.canvas.width;
     const h = ctx.canvas.height;

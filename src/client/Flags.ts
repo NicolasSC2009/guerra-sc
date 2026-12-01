@@ -21,9 +21,13 @@ export function flagName(code: string): string {
   return BY_CODE.get(code)?.name ?? "";
 }
 
+// Com servidor, caminho absoluto (a pagina pode ser /join/<codigo>); no build
+// estatico (que pode ficar num subdiretorio), relativo.
+const FLAG_BASE = process.env.STATIC_SOLO ? "flags/" : "/flags/";
+
 /** URL da imagem da bandeira; "" quando o codigo nao e conhecido. */
 export function flagUrl(code: string | undefined | null): string {
-  return isKnownFlag(code) ? `flags/${code}.png` : "";
+  return isKnownFlag(code) ? `${FLAG_BASE}${code}.png` : "";
 }
 
-export const NO_FLAG_URL = "flags/xx.svg";
+export const NO_FLAG_URL = `${FLAG_BASE}xx.svg`;

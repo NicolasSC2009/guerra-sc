@@ -197,7 +197,7 @@ export class HostLobbyModal extends LitElement {
   private async copy(what: "code" | "link") {
     const text =
       what === "code"
-        ? this.lobbyId
+        ? this.lobbyId.toUpperCase()
         : `${location.origin}/join/${this.lobbyId}`;
     try {
       await navigator.clipboard.writeText(text);
