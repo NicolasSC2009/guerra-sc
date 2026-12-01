@@ -23,6 +23,7 @@ import { Client } from "./Client";
 import { slog } from "./StructuredLog";
 import { gatekeeper } from "./Gatekeeper";
 import { Logger } from "winston";
+import { Limits } from "./Limits";
 export enum GamePhase {
   Lobby = "LOBBY",
   Active = "ACTIVE",
@@ -31,8 +32,6 @@ export enum GamePhase {
 
 export class GameServer {
   private sentDesyncMessageClients = new Set<ClientID>();
-
-  private maxGameDuration = 3 * 60 * 60 * 1000; // 3 hours
 
   private turns: Turn[] = [];
   private intents: Intent[] = [];
@@ -58,8 +57,14 @@ export class GameServer {
     public readonly createdAt: number,
     private config: ServerConfig,
     public gameConfig: GameConfig,
+    private limits: Limits,
   ) {
     this.log = log_.child({ gameID: id });
+  }
+
+  // GUERRA SC: duracao da contagem regressiva da partida publica.
+  private lobbyMs(): number {
+    return this.limits.publicLobbyMs;
   }
 
   public updateGameConfig(gameConfig: Partial<GameConfig>): void {
@@ -101,7 +106,8 @@ export class GameServer {
     }
   }
 
-  public addClient(client: Client, lastTurn: number) {
+  // GUERRA SC: devolve null se entrou, ou o motivo da recusa.
+  public addClient(client: Client, lastTurn: number): string | null {
     this.log.info(`adding client ${client.clientID}`);
     slog({
       logKey: "client_joined_game",
@@ -117,16 +123,37 @@ export class GameServer {
       gameID: this.id,
     });
 
+    // GUERRA SC: limite por IP desligado por padrao (na escola todos saem
+    // pelo mesmo IP). MAX_CLIENTS_PER_IP liga.
+    const maxPerIp = this.limits.maxClientsPerIp;
     if (
+      maxPerIp > 0 &&
       this.gameConfig.gameType == GameType.Public &&
       this.activeClients.filter(
         (c) => c.ip == client.ip && c.clientID != client.clientID,
-      ).length >= 3
+      ).length >= maxPerIp
     ) {
       this.log.info(
-        `cannot add client ${client.clientID}, already have 3 ips (${client.ip})`,
+        `cannot add client ${client.clientID}, already have ${maxPerIp} from ip`,
       );
-      return;
+      return "too_many_from_ip";
+    }
+    const isKnown = this.allClients.has(client.clientID);
+    const maxPlayers = Math.min(
+      this.limits.maxPlayersPerGame,
+      this.gameConfig.maxPlayers ?? this.limits.maxPlayersPerGame,
+    );
+    const current = this._hasStarted
+      ? this.allClients.size
+      : this.activeClients.filter((c) => c.clientID != client.clientID).length;
+    if (!isKnown && current >= maxPlayers) {
+      this.log.info(`cannot add client ${client.clientID}, game is full`);
+      return "game_full";
+    }
+    if (!isKnown && this._hasStarted) {
+      // A partida ja comecou: so quem estava nela pode voltar (um jogador
+      // novo nao esta na lista de quem ja joga e causaria dessincronia).
+      return "game_already_started";
     }
 
     // Remove stale client if this is a reconnect
@@ -199,6 +226,11 @@ export class GameServer {
     if (this._hasStarted) {
       this.sendStartGameMsg(client.ws, lastTurn);
     }
+    return null;
+  }
+
+  public hasClient(clientID: unknown): boolean {
+    return typeof clientID === "string" && this.allClients.has(clientID);
   }
 
   public numClients(): number {
@@ -210,11 +242,13 @@ export class GameServer {
       return this._startTime;
     } else {
       //game hasn't started yet, only works for public games
-      return this.createdAt + this.config.gameCreationRate();
+      return this.createdAt + this.lobbyMs();
     }
   }
 
   public start() {
+    // GUERRA SC: quem saiu do lobby antes do inicio nao entra como jogador.
+    this.allClients = new Map(this.activeClients.map((c) => [c.clientID, c]));
     this._hasStarted = true;
     this._startTime = Date.now();
     // Set last ping to start so we don't immediately stop the game
@@ -293,7 +327,9 @@ export class GameServer {
     }
 
     this.activeClients.forEach((c) => {
-      c.ws.send(msg);
+      if (c.ws.readyState === WebSocket.OPEN) {
+        c.ws.send(msg);
+      }
     });
   }
 
@@ -375,15 +411,22 @@ export class GameServer {
       }
     }
     this.activeClients = alive;
-    if (now > this.createdAt + this.maxGameDuration) {
+    if (now > this.createdAt + this.limits.maxGameMs) {
       this.log.warn(`${this.id}: game past max duration ${this.id}`);
       return GamePhase.Finished;
     }
 
-    const noRecentPings = now > this.lastPingUpdate + 20 * 1000;
+    // GUERRA SC: espera ate RECONNECT_GRACE_SECONDS (padrao 120 s) antes de
+    // encerrar uma partida em que todo mundo caiu (internet da escola).
+    const noRecentPings =
+      now > this.lastPingUpdate + this.limits.reconnectGraceMs;
     const noActive = this.activeClients.length == 0;
 
     if (this.gameConfig.gameType != GameType.Public) {
+      if (!this._hasStarted && now > this.createdAt + this.limits.lobbyIdleMs) {
+        this.log.info(`${this.id}: private lobby never started, removing`);
+        return GamePhase.Finished;
+      }
       if (this._hasStarted) {
         if (noActive && noRecentPings) {
           this.log.info(`${this.id}: private game: ${this.id} complete`);
@@ -397,7 +440,7 @@ export class GameServer {
     }
 
     const msSinceCreation = now - this.createdAt;
-    const lessThanLifetime = msSinceCreation < this.config.gameCreationRate();
+    const lessThanLifetime = msSinceCreation < this.lobbyMs();
     const notEnoughPlayers =
       this.gameConfig.gameType == GameType.Public &&
       this.gameConfig.maxPlayers &&
@@ -405,8 +448,12 @@ export class GameServer {
     if (lessThanLifetime && notEnoughPlayers) {
       return GamePhase.Lobby;
     }
-    const warmupOver =
-      now > this.createdAt + this.config.gameCreationRate() + 30 * 1000;
+    // GUERRA SC: contagem acabou e ninguem entrou: nao comeca a partida (o
+    // rodizio cria a proxima).
+    if (!this._hasStarted && noActive) {
+      return GamePhase.Finished;
+    }
+    const warmupOver = now > this.createdAt + this.lobbyMs() + 30 * 1000;
     if (noActive && warmupOver && noRecentPings) {
       return GamePhase.Finished;
     }
@@ -427,7 +474,7 @@ export class GameServer {
       })),
       gameConfig: this.gameConfig,
       msUntilStart: this.isPublic()
-        ? this.createdAt + this.config.gameCreationRate()
+        ? this.createdAt + this.lobbyMs()
         : undefined,
     };
   }
